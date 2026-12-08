@@ -8,6 +8,14 @@ from .spoonmaster.onboarding import ONBOARD_SCHEMA, Onboarding
 from .spoonmaster.outing import dining_context
 from .spoonmaster.research_flow import PRESENT, RESEARCH, START, ResearchFlow
 from .spoonmaster.taste_service import FEEDBACK_SCHEMA, TasteService, owner_key
+from .spoonmaster.venue_facts import (
+    HOTPEPPER_KEY,
+    HOTPEPPER_SCHEMA,
+    PLACES_KEY,
+    PLACES_SCHEMA,
+    VenueFacts,
+    optional_secret,
+)
 
 
 def register(ctx):
@@ -20,7 +28,16 @@ def register(ctx):
     locales = LocaleService(
         taste, getattr(ctx, "ask_choice", None), getattr(ctx, "has_plugin", None)
     )
-    dining = ResearchFlow(getattr(ctx, "dispatch_tool", None), taste, locales=locales)
+    hotpepper_on = optional_secret(HOTPEPPER_KEY) is not None
+    places_on = optional_secret(PLACES_KEY) is not None
+    dining = ResearchFlow(
+        getattr(ctx, "dispatch_tool", None),
+        taste,
+        locales=locales,
+        hotpepper=hotpepper_on,
+        places=places_on,
+    )
+    facts = VenueFacts(dining)
     taste.invalidate_context = dining.invalidate_tastes
     companions = CompanionService(taste, dining)
     for research_schema, handler in (
@@ -59,6 +76,20 @@ def register(ctx):
     ):
         ctx.register_tool(
             name=schema["name"], toolset="spoonmaster", schema=schema, handler=handler
+        )
+    if hotpepper_on:
+        ctx.register_tool(
+            name=HOTPEPPER_SCHEMA["name"],
+            toolset="spoonmaster",
+            schema=HOTPEPPER_SCHEMA,
+            handler=facts.hotpepper_tool,
+        )
+    if places_on:
+        ctx.register_tool(
+            name=PLACES_SCHEMA["name"],
+            toolset="spoonmaster",
+            schema=PLACES_SCHEMA,
+            handler=facts.places_tool,
         )
 
     def command(raw_args, **kwargs):

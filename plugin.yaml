@@ -20,4 +20,15 @@ provides_hooks:
   - transform_llm_output
 capabilities: []
 requires_env: []
+# These keys are optional. spoon_hotpepper and spoon_places register only when the
+# matching secret is set, so provides_tools stays the eight tools of a keyless install.
+optional_env:
+  - name: HOTPEPPER_API_KEY
+    description: "Free Recruit HotPepper Gourmet API key. Japan hours, closing days, budget, genre and address. Off when unset."
+    prompt: "HotPepper Gourmet API key (optional)"
+    password: true
+  - name: GOOGLE_PLACES_API_KEY
+    description: "Google Places API (New) key for finalist hours only. A billing account is required even on the free tier. Off when unset."
+    prompt: "Google Places API key (optional)"
+    password: true
 python_dependencies: []

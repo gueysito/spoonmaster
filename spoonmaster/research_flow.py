@@ -21,6 +21,8 @@ from .locales import bundled, source_url
 from .taste import TasteError, text
 
 TOOLS = ("research_search", "research_read", "web_search", "web_extract")
+HOTPEPPER_CREDIT = "Powered by ホットペッパーグルメ Webサービス"
+GOOGLE_ATTRIBUTION = "Attribution: Google"
 
 
 def schema(name, description, properties, required):
@@ -289,9 +291,13 @@ def retained_evidence(raw, parameters, *, preview=False):
 
 
 class ResearchFlow:
-    def __init__(self, dispatch, taste, clock=time.monotonic, locales=None):
+    def __init__(
+        self, dispatch, taste, clock=time.monotonic, locales=None, *, hotpepper=False, places=False
+    ):
         self.dispatch, self.taste, self.clock = dispatch, taste, clock
         self.locales = locales
+        self.hotpepper = hotpepper
+        self.places = places
         self.requests = {}
         self.messages = {}
         self.turns = {}
@@ -477,10 +483,92 @@ class ResearchFlow:
                     "converted locally. "
                     "Before finalizing, check this request still matches the latest user message. "
                     "Use spoon_present to retain comparisons for /why and produce the normal reply."
-                ),
+                )
+                + self._optional_source_instruction(),
             },
             ensure_ascii=False,
         )
+
+    def _optional_source_instruction(self):
+        parts = []
+        if self.hotpepper:
+            parts.append(
+                " For Japan, when you have latitude and longitude, call spoon_hotpepper with "
+                "lat, lng, range and an optional keyword. It returns labeled hours, closing "
+                "days, budget, genre and address with source and retrieval time. Cached rows "
+                "expire within 24 hours. It is not a quality ranking. The final reply must keep "
+                f"the credit: {HOTPEPPER_CREDIT}."
+            )
+        if self.places:
+            parts.append(
+                " After choosing the final pick and at most two alternatives, call spoon_places "
+                "once with only those places. Never use it for broad discovery. It matches each "
+                "with an IDs-only Text Search, then reads current and regular opening hours, "
+                "business status and price level. Reviews are not requested. Keep the Google "
+                "attribution on the reply."
+            )
+        return "".join(parts)
+
+    def begin_venue_fact(self, session_id, request_id, tool, limit):
+        with self.lock:
+            record = self._get(session_id, request_id)
+            uses = record.setdefault("fact_uses", {})
+            if uses.get(tool, 0) >= limit:
+                raise ValueError("venue_fact_budget_reached")
+            uses[tool] = uses.get(tool, 0) + 1
+            location = record["request"].get("location")
+            return (
+                self.party_context(session_id, request_id),
+                location if isinstance(location, str) else "",
+                record["request"].get("country_code"),
+            )
+
+    def mark_source_credit(self, session_id, request_id, party, credit):
+        with self.lock:
+            record = self._get(session_id, request_id)
+            if self.party_context(session_id, request_id) != party:
+                raise ValueError("companions_changed")
+            if credit == "hotpepper":
+                record["show_hotpepper_credit"] = True
+            elif credit == "google":
+                record["show_google_attribution"] = True
+
+    def remember_place_id(self, session_id, request_id, place_id, party):
+        with self.lock:
+            record = self._get(session_id, request_id)
+            if self.party_context(session_id, request_id) != party:
+                raise ValueError("companions_changed")
+            ids = record.setdefault("place_ids", [])
+            if place_id not in ids and len(ids) < 3:
+                ids.append(place_id)
+            record["show_google_attribution"] = True
+
+    def remember_evidence(
+        self, session_id, request_id, *, tool, body, party, retrieved_at, place_id=None, credit=None
+    ):
+        with self.lock:
+            record = self._get(session_id, request_id)
+            if self.party_context(session_id, request_id) != party:
+                raise ValueError("companions_changed")
+            captured = retained_evidence(body, {})
+            if not captured["urls"]:
+                raise ValueError("evidence_url_missing")
+            record["fact_ids"] = record.get("fact_ids", 0) + 1
+            evidence_id = f"f{record['fact_ids']}"
+            record["evidence"][evidence_id] = {
+                **captured,
+                "tool": tool,
+                "retrieved_at": retrieved_at,
+            }
+            if place_id:
+                ids = record.setdefault("place_ids", [])
+                if place_id not in ids and len(ids) < 3:
+                    ids.append(place_id)
+            if credit == "hotpepper":
+                record["show_hotpepper_credit"] = True
+            elif credit == "google":
+                record["show_google_attribution"] = True
+            return evidence_id, captured["urls"]
 
     def before_browser(
         self,
@@ -851,6 +939,10 @@ class ResearchFlow:
                 if profile != record["profile"]:
                     raise ValueError("preferences_changed_restart_with_current_context")
                 result = render(args, record["request"])
+                if record.get("show_hotpepper_credit"):
+                    result += "\n\n" + HOTPEPPER_CREDIT
+                if record.get("show_google_attribution"):
+                    result += "\n\n" + GOOGLE_ATTRIBUTION
                 if party:
                     result += "\n\nConfirmed company for this meal: " + party_summary(party)
                 record["result"] = copy.deepcopy(args)
@@ -936,6 +1028,10 @@ class ResearchFlow:
                         f"Source: {url}"
                         for url in dict.fromkeys(e["url"] for e in item["evidence"])
                     ]
+                if record.get("show_hotpepper_credit"):
+                    lines.append(HOTPEPPER_CREDIT)
+                if record.get("show_google_attribution"):
+                    lines.append(GOOGLE_ATTRIBUTION)
                 return "\n\n".join(line for line in lines if line)
         except (ValueError, TasteError):
             return None

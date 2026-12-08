@@ -83,7 +83,7 @@ class LocaleTests(unittest.TestCase):
         result = self.tool()
         self.assertEqual(result["status"], "bundled")
         self.assertEqual(result["ladder"]["sources"][0]["name"], "Tabelog")
-        self.assertEqual(result["ladder"]["sources"][-1]["access"], "disabled")
+        self.assertEqual(result["ladder"]["sources"][-1]["access"], "free_api")
         self.assertEqual(result["ladder"]["sources"][1]["access"], "link_only")
         self.assertFalse(self.calls)
         self.assertFalse(self.path.exists())

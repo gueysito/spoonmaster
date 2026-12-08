@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "reviewed_on": "2026-11-09",
+  "reviewed_on": "2026-12-08",
   "basis": "Approved field ladders plus researched NYC/SF priorities; source reputation does not grant extraction rights.",
   "baseline": [
     {
@@ -44,7 +44,7 @@
         "google.com"
       ],
       "access": "link_only",
-      "reason": "Directions links; no Places API or inferred travel time."
+      "reason": "Directions links and no inferred travel time. Optional Places finalist hours are a separate adapter and stay off unless GOOGLE_PLACES_API_KEY is set."
     }
   ],
   "countries": {
@@ -102,14 +102,15 @@
         {
           "name": "HotPepper Gourmet",
           "roles": [
+            "current_facts",
             "discovery",
             "booking"
           ],
           "domains": [
             "hotpepper.jp"
           ],
-          "access": "disabled",
-          "reason": "Account/free-tier eligibility has not been verified."
+          "access": "free_api",
+          "reason": "Optional free HotPepper Gourmet API when HOTPEPPER_API_KEY is set: hours, closing days, budget, genre and address. Off without the key. Not a quality ranking. Credit required when results use it."
         }
       ],
       "notes": [
@@ -303,7 +304,7 @@
             "navigation"
           ],
           "access": "link_only",
-          "reason": "User-facing maps and review cross-check links; no Places API or scraping."
+          "reason": "User-facing maps and review cross-check links. No scraping and no inferred travel time. Optional Places finalist hours stay off unless GOOGLE_PLACES_API_KEY is set."
         },
         {
           "name": "Yelp",
@@ -403,7 +404,7 @@
             "navigation"
           ],
           "access": "link_only",
-          "reason": "User-facing maps and review cross-check links; no Places API or scraping."
+          "reason": "User-facing maps and review cross-check links. No scraping and no inferred travel time. Optional Places finalist hours stay off unless GOOGLE_PLACES_API_KEY is set."
         },
         {
           "name": "Yelp",

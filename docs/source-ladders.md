@@ -30,7 +30,8 @@ controls. No custom fetcher, geocoder or map-first admission remains.
 2. Google Maps: tappable link, current open status, navigation, recent photo check.
 3. Official site, TableCheck, Gurunavi, NAVITIME, the venue's social accounts: hours,
    last order, booking, closures, menu.
-4. HotPepper Gourmet API: search by area, genre and budget (only if free; to verify).
+4. HotPepper Gourmet API: optional free API for hours, closing days, budget, genre and
+   address when `HOTPEPPER_API_KEY` is set. Off without the key. Not a quality ranking.
 
 Behavior: verify open at arrival. A field-tested default skips chains, cafes and family
 restaurants unless asked or in rescue triage; it ships as a profile option, not a rule.
@@ -69,8 +70,8 @@ In order of preference. A source enters a ladder only through one of these:
 
 1. **User-provided:** the user shares a link or screenshot; the plugin reads what they
    shared, including through image input.
-2. **Licensed free APIs:** for example HotPepper Gourmet, Google Places, if free tiers
-   cover the use and terms allow the display.
+2. **Licensed free APIs:** HotPepper Gourmet when its free key is set, and Google Places
+   for finalist hours when its key is set. Terms still govern display, credit and storage.
 3. **Search snippets:** the host's web search returns a result for the venue page; use
    only what the snippet shows (score, count). Never infer review text.
 4. **One page on demand through the host's browser tool:** a single page the user is
@@ -113,4 +114,5 @@ Public HTTPS list URLs have no credentials, queries or fragments. Citation evide
 can contain public HTTP(S) URLs including query strings/parenthesized paths. Both are
 references, not access grants. The host owns fetch permission and transport controls.
 Restricted sources use permitted snippets or user-provided content unless an allowed
-host route is established. No new accounts, paid APIs or protection bypasses.
+host route is established. Optional HotPepper and Places keys are separate, off by
+default, and are not granted by saving a city list. No protection bypasses.

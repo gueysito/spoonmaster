@@ -279,3 +279,24 @@ when to revisit. Agent recommendations are noted as such.
 - Limits: supported text results only, no image capture or proof of source truth/privacy.
   Missing host fields fail closed. No browser provider setup or live-profile upgrade.
   The optional non-dining prompt optimization remains separate.
+
+## D-024: Optional HotPepper and Places finalist checks (2026-12-08)
+
+- Decision: keep the keyless host-research path unchanged. When `HOTPEPPER_API_KEY`
+  is set, register `spoon_hotpepper` for a Japan lat/lng/range/keyword lookup of
+  hours, closing days, budget, genre and address. When `GOOGLE_PLACES_API_KEY` is
+  set, register `spoon_places` for the final pick and at most two alternatives only:
+  IDs-only Text Search, then Place Details for current and regular opening hours,
+  business status and price level. Reviews stay out of the field mask.
+- Why: D-005 allows these sources when a free tier covers the use. Published hours
+  from OpenStreetMap were sparse in the Shibuya probe, and S-06/S-07 were the open
+  items. HotPepper's key is free after email registration. Places IDs-only search
+  stays on the Essentials (IDs Only) SKU; the details mask is Place Details
+  Enterprise, which has a free monthly cap and still requires a billing account.
+- Alternatives: require the keys for every install; use Places for broad discovery;
+  request reviews; scrape Tabelog; cache Google place content.
+- Limits: neither tool exists without its key. HotPepper rows expire within 24 hours
+  in process memory. Google content is not cached; place IDs may remain on the active
+  request only. Show the HotPepper credit and Google attribution when those results
+  are used. No new paid dependency, scraper, background job or secret in the repo.
+  Revisit if Google's free Enterprise cap or Recruit's terms no longer cover this use.
