@@ -88,7 +88,7 @@ profile; saved tastes unchanged. Local suite has one host-only skip.
 | V1 | Can a plugin send images in Telegram? | Throwaway bot or final check | planned |
 | V2 | Do Telegram expandable quotes, `ask_choice` buttons and `tel:` links work? | Channel check; visible phone number remains the portable fallback | planned |
 | V3 | SemVer value for `requires_hermes` | [v2026.9.24 package metadata](https://github.com/NousResearch/hermes-agent/blob/v2026.9.24/pyproject.toml): 0.21.5; manifest declares >=0.21.5. Installed-runtime compatibility passed T3; a pristine minimum-version matrix was not run. | done |
-| V4 | Free tiers for Google Places and HotPepper | Official pricing and terms pages | planned |
+| V4 | Free tiers for Google Places and HotPepper | Official pricing and terms pages | done | D-024. HotPepper key is free after email registration; credit and no-resale rules apply. Places IDs-only Text Search is Essentials (IDs Only). Place Details hours/price mask is Enterprise: 1,000 free events/month on the 2026-11-19 price list, billing account required, quota cap recommended. Reviews excluded from the mask. |
 | V5 | Tabelog terms on automated access | Official terms | planned |
 | V6 | Host web tool names for `dispatch_tool` | `web_search` with `query` and `limit` verified from the installed schema; public dispatcher/response contract inspected at 2bd378ed1b8d. Live provider call remains unverified. | done |
 | V7 | `a2a` between two private installs | Spike in T10 | planned |
@@ -207,3 +207,10 @@ absence checks. The retained owner test profile was preserved and not upgraded.
 Owner clarified acceptance: no repeated long replay or consistent-speed gate. The
 recorded HTTP 400 remains unresolved, not an established plugin defect. Publish the
 verified implementation and adopt it with bounded native installation/startup checks.
+
+## Optional hours sources (S-06, S-07)
+
+| ID | Task | Acceptance | Est | Status | Evidence |
+|---|---|---|---|---|---|
+| S-07 | HotPepper Gourmet optional tool | Japan lat/lng/range/keyword lookup returns labeled hours, closing days, budget, genre and address; 24h memory expiry; credit on results that use it; off with no key | 2 | done | D-024; mocked HTTP tests |
+| S-06 | Google Places finalist check | IDs-only Text Search then minimal Place Details for the pick and alternatives only; no review fields; place IDs only; Google attribution; off with no key | 2 | done | D-024; mocked HTTP tests |

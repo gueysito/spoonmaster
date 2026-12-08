@@ -42,8 +42,8 @@ Feature detail lives in [prd.md](prd.md); choices with alternatives in
 | S-03 | Japan, Thailand, Indonesia ladders from field use | adopted | Field-tested |
 | S-04 | Korea ladder | maybe | Used in the field, never written down; research needed |
 | S-05 | Instagram and other social sources focused on the user's area | roadmap | Only through permitted routes |
-| S-06 | Google Places | maybe | Only if a free tier covers use |
-| S-07 | HotPepper Gourmet API | maybe | Only if free; Japan coverage |
+| S-06 | Google Places | adopted | Optional finalist hours only, D-024. Off without a key |
+| S-07 | HotPepper Gourmet API | adopted | Optional free Japan API, D-024. Off without a key |
 | S-08 | Tabelog through legitimate tiers | adopted | D-006 |
 | S-09 | Bulk scraping of review platforms | dismissed | Terms, bot protection, catalog review |
 | S-10 | Averaging ratings across platforms | dismissed | Different scales and audiences |

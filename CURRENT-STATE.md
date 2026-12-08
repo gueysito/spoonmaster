@@ -17,6 +17,14 @@ The repository is public under MIT. Long-chat limitations remain documented.
 - End-to-end latency improvement is not established; compaction still occurred.
 - Measurements and limits: [TRACKER](TRACKER.md#owner-approved-research-quality-and-context-efficiency-d-022).
 
+## Optional hours sources
+
+HotPepper Gourmet and Google Places finalist checks register only when their keys are
+set. With neither key set, registration and the meal path stay as before. They are not
+in the published catalog pin until the owner merges that change. See D-024.
+Local suite for this change: 133 tests, two host-only skips. Ruff passes here.
+Hermes doctor/validate was not re-run in this environment.
+
 ## Next action
 
 Await maintainer re-review of [catalog PR #153203](https://github.com/NousResearch/hermes-agent/pull/153203),

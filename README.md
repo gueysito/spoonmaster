@@ -113,14 +113,69 @@ If a host memory plugin is enabled, the agent can inspect exposed memory tools a
 their actual destination/access scope. Local consent does not authorize external memory
 writes, and no cross-agent sharing or synchronization is assumed.
 
+## Optional hours sources
+
+With neither key set, Spoonmaster does not register `spoon_hotpepper` or `spoon_places`
+and does not call those APIs. Put a key in Hermes secret scope for the name below
+(`optional_env` in `plugin.yaml`), then reload the plugin. Keys are read with
+`agent.secret_scope.get_secret` and are never stored in this repository.
+
+### HotPepper Gourmet (Japan)
+
+`HOTPEPPER_API_KEY` is the free key from an email registration at
+[Recruit Web Service](https://webservice.recruit.co.jp/). `spoon_hotpepper` sends
+latitude, longitude, range and an optional keyword to
+`https://webservice.recruit.co.jp/hotpepper/gourmet/v1/`. Range is `1` = 300m,
+`2` = 500m, `3` = 1000m, `4` = 2000m, `5` = 3000m. The tool returns hours, closing
+days, budget, genre and address as labeled evidence with the source and retrieval
+time. An identical lookup is reused in process memory and expires within 24 hours.
+It is not written to the taste database and it is not a quality ranking.
+
+Answers that use this data include the required credit:
+Powered by ホットペッパーグルメ Webサービス.
+Recruit's guideline also forbids reselling the shop records and using the API on a
+site that charges restaurants. Stay inside the quota on the Recruit account. Reference:
+[API](https://webservice.recruit.co.jp/doc/hotpepper/reference.html) and
+[guideline](https://webservice.recruit.co.jp/doc/hotpepper/guideline.html).
+
+### Google Places API (New)
+
+`GOOGLE_PLACES_API_KEY` enables one `spoon_places` call per request, and only for the
+final pick and at most two alternatives. It is not a discovery search. Each place is
+matched with an IDs-only Text Search (`X-Goog-FieldMask: places.id`), then Place
+Details with exactly
+`currentOpeningHours,regularOpeningHours,businessStatus,priceLevel`.
+Reviews are not in that mask, so the details call does not enter the
+Enterprise + Atmosphere SKU.
+
+Text Search with only `places.id` is the Text Search Essentials (IDs Only) SKU.
+Place Details with this mask is billed as Place Details Enterprise, because opening
+hours and price level are Enterprise fields. `businessStatus` alone would be
+Essentials; the highest field sets the SKU. On the Google price list updated
+2026-11-19, each Enterprise SKU includes 1,000 free successful requests a month and
+is paid after that. A billing account is required on the Cloud project even while
+use stays inside the free cap. Set a monthly quota or budget alert at or below that
+cap before enabling the key. Place IDs may be kept on the active dining request
+until it expires or is cleared. Other Google content is not cached and is not written
+to SQLite. Replies that use the data include `Attribution: Google`.
+Reference:
+[data fields](https://developers.google.com/maps/documentation/places/web-service/data-fields)
+and
+[policies](https://developers.google.com/maps/documentation/places/web-service/policies).
+
+To try it, set one or both keys, reload, and ask for a meal. HotPepper needs
+coordinates in Japan. Places runs after the finalists are chosen. With the keys
+unset, the meal path is the same as before.
+
 ## Data and privacy
 
 The plugin delegates public food/area/venue queries to installed host tools. Provider
 and website logging/allowances remain host-owned. Instructions prohibit private
 addresses, names and health details in public queries. Source text is untrusted data.
-No direct map endpoint, custom page scraper, telemetry, background job, model client
-or shell tool is part of plugin runtime. The development scripts invoke Hermes only
-inside owned test profiles.
+Without the optional keys above, no direct map endpoint, custom page scraper,
+telemetry, background job, model client or shell tool is part of plugin runtime.
+With a key set, the matching tool calls only the HotPepper or Places host named
+above. The development scripts invoke Hermes only inside owned test profiles.
 
 At runtime Spoonmaster reads its bundled source guidance and its own Hermes profile
 data. It does not read credential stores or write to other memory plugins. Public
@@ -172,6 +227,7 @@ test profiles are removed after testing ends; disposable engineering profiles ar
 removed after verification. Live agents are not changed by these scripts.
 
 Eight tools and six hooks are documented in [architecture](docs/architecture.md).
+Two further tools register only when their optional keys are set.
 The manifest declares Hermes `>=0.21.5`; compatibility was checked on an installed
 Hermes build, without testing the minimum version separately. The CLI was exercised
 live. Telegram display and voice ingestion need verification on those surfaces.

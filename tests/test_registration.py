@@ -119,6 +119,63 @@ with patch('urllib.request.OpenerDirector.open', side_effect=AssertionError('une
         self.assertEqual(set(result.stdout.split()), set(self.ctx.tools))
         self.assertEqual(before, sorted(str(p) for p in package.rglob("*")))
 
+    def test_optional_tools_register_only_when_secret_scope_has_keys(self):
+        package = Path(self.temp.name) / "optional_plugin"
+        package.mkdir()
+        shutil.copy2(self.root / "__init__.py", package)
+        shutil.copytree(
+            self.root / "spoonmaster",
+            package / "spoonmaster",
+            ignore=shutil.ignore_patterns("__pycache__"),
+        )
+        script = """
+import json, sys, types
+from unittest.mock import patch
+agent = types.ModuleType("agent")
+scope = types.ModuleType("agent.secret_scope")
+keys = {
+    "HOTPEPPER_API_KEY": "hotpepper-test-key",
+    "GOOGLE_PLACES_API_KEY": "google-places-test-key",
+}
+scope.get_secret = lambda name, default=None: keys.get(name, default)
+sys.modules["agent"] = agent
+sys.modules["agent.secret_scope"] = scope
+with patch("urllib.request.OpenerDirector.open", side_effect=AssertionError("network")):
+    import optional_plugin
+    class Context:
+        def __init__(self):
+            self.tools = {}
+        def register_tool(self, **kwargs):
+            self.tools[kwargs["name"]] = kwargs["handler"]
+        def register_command(self, *args, **kwargs):
+            pass
+        def register_hook(self, *args, **kwargs):
+            pass
+    ctx = Context()
+    optional_plugin.register(ctx)
+    print(",".join(sorted(ctx.tools)))
+    started = json.loads(ctx.tools["spoon_dine"](
+        {"location": "Shibuya", "meal": "noodles", "country_code": "JP"},
+        session_id="s", platform="cli"))
+    instruction = started["instruction"]
+    ready = "spoon_hotpepper" in instruction and "spoon_places" in instruction
+    print("mentioned" if ready else "missing")
+"""
+        result = subprocess.run(
+            [sys.executable, "-B", "-c", script],
+            cwd=self.temp.name,
+            capture_output=True,
+            text=True,
+            timeout=10,
+        )
+        self.assertEqual(result.returncode, 0, result.stderr)
+        names, mentioned = result.stdout.splitlines()
+        self.assertEqual(
+            set(names.split(",")),
+            set(self.ctx.tools) | {"spoon_hotpepper", "spoon_places"},
+        )
+        self.assertEqual(mentioned, "mentioned")
+
     def test_registrations_do_not_share_requests_or_reset_one_another(self):
         other = self.context("other")
         started = self.tool("spoon_dine", {"location": "Tokyo", "meal": "noodles"})

@@ -13,14 +13,19 @@ a different time. The model converts to the destination's local time.
 
 ## Public host surfaces
 
-Eight tools: `spoon_dine`, `spoon_research`, `spoon_present`, `spoon_ledger`,
-`spoon_onboard`, `spoon_profile`, `spoon_feedback`, `spoon_companions`.
+Eight tools when no optional keys are set: `spoon_dine`, `spoon_research`,
+`spoon_present`, `spoon_ledger`, `spoon_onboard`, `spoon_profile`, `spoon_feedback`,
+`spoon_companions`. `spoon_hotpepper` and `spoon_places` register only when
+`HOTPEPPER_API_KEY` or `GOOGLE_PLACES_API_KEY` is available through
+`agent.secret_scope.get_secret` at load. Those two call fixed HTTPS hosts with the
+standard library. They are not added to the read-only host dispatch allowlist.
 Commands: `/spoon` and `/why`. Six hooks: `pre_llm_call`, `on_session_reset`,
 `on_session_finalize`, `transform_llm_output`, `pre_tool_call`, `post_tool_call`.
 No core patches or private dispatch APIs. `ctx.dispatch_tool` directly invokes only
 the four allowlisted read-only research/search/extract tools. It does not enforce
 session toolset selection or invoke pre-tool guards. Execution tools are excluded.
-No provider is installed. Provider allowance and source access remain host-owned.
+No provider package is installed. Provider allowance and source access remain
+host-owned. With neither optional key set, no HotPepper or Places request is made.
 
 ## Research and concurrency
 
