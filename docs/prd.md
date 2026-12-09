@@ -88,8 +88,26 @@ consent/deletion and matched Tokyo/Canggu/SF/NYC/El Paso latency and quality obs
 Preserve coverage of privacy and user flows when removing obsolete tests. No readiness
 claim based only on tool registration or a passing mocked test. Report limitations.
 
-Remaining tracked work includes T10 cross-agent profile merge, T11 order cards, T12 channel
-checks, T13 catalog disclosures and T14 public-boundary review. Image-assisted requests,
-voice replies, social integrations and review drafts remain conditional/roadmap items in
-the idea register. Public visibility, license, submission and live-agent installs require
-separate owner decisions. None is silently added to T12d acceptance.
+The [next-version sequence](../TRACKER.md#next-version-sequence-d-024-2026-12-09)
+is approved in D-024; these additions are planned, not implemented:
+
+- T11 order cards are required: evidence-backed top dishes and useful local-language
+  text, with explicit unknowns and no safety promises. This is the next build task.
+- T18 expands beyond Google Places/HotPepper to several owner-selected additional
+  cities. Each needs reputable specialized local references, dated evidence,
+  neighborhood/cuisine context, permitted access and fresh cited recommendations.
+  City choices remain open; preserve the existing source system and free-source rules.
+- T10/V7 profile merging comes late. V5 Tabelog research also comes late; inclusion
+  in this version depends on access evidence and the owner's decision.
+- Finish T12 acceptance and V1/V2 Telegram images, quotes, buttons and phone-link
+  checks after all included features, then run the substantial T14 security review.
+  Keep focused verification during development and retest affected behavior after fixes.
+- T17 product/Marketplace presentation follows final checks and owner satisfaction,
+  with accurate copy, an eye-catching banner, readable screenshot and quick start.
+  Final owner review and catalog-publication approval remain separate.
+
+A Telegram app connected to the plugin (P-17) is a later-version possibility only.
+Image-assisted requests, voice replies, social integrations and review drafts retain
+their conditional/roadmap status unless separately selected. This plan does not
+reopen completed T12d acceptance or authorize new accounts, paid APIs or live-agent
+installs. Existing T13 disclosures remain mandatory for the final presentation.
