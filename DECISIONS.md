@@ -279,3 +279,32 @@ when to revisit. Agent recommendations are noted as such.
 - Limits: supported text results only, no image capture or proof of source truth/privacy.
   Missing host fields fail closed. No browser provider setup or live-profile upgrade.
   The optional non-dining prompt optimization remains separate.
+
+## D-024: Next-version scope and finishing order (2026-12-09)
+
+- Owner requires order cards (T11) in this version. Start there, then expand sources
+  and bring several additional cities online through T18. Explore beyond Google
+  Places and HotPepper, emphasizing reputable local references specialized to each
+  city and fresh recommendations. City selection/count and estimates remain open;
+  do not invent a city list or treat existing generic discovery as verified coverage.
+- Profile merging (T10/V7) comes late, after the core feature work. Tabelog access
+  research (V5) also comes late; inclusion depends on permitted access evidence and
+  the owner's release decision. Existing free-source/account boundaries still apply.
+- Finish acceptance (T12) after all included new features. Verify Telegram images,
+  quotes, buttons and tappable phone links (V1/V2) in that final stage. Continue
+  focused checks during development; final sequencing does not defer discovered
+  security defects or replace required per-change verification.
+- Owner chose to run a substantial public-boundary security review (T14) near the
+  end, after functional/channel checks. Record scope, findings, remediation/retests
+  and residual limits. Review evidence cannot establish an absolute safety guarantee.
+- Product and Marketplace presentation (T17/P-16) is last, once implementation and
+  final checks are complete and the owner is satisfied. Produce accurate compelling
+  copy, an eye-catching banner and a readable real-use screenshot; owner visual
+  review and separate catalog-publication approval remain required.
+- A connected Telegram app is a later-version possibility (P-17), not part of this
+  version. Its form and architecture remain undecided; do not assume a standalone
+  bot, new hosting or a Mini App implementation.
+- This order replaces the expired hackathon cutoff and the previous undecided
+  placement of presentation work. The current change records the plan only; it
+  neither implements features nor verifies the next release. TRACKER owns task
+  states and evidence; CURRENT-STATE points to the next incomplete task.
