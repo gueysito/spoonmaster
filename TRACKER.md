@@ -207,3 +207,13 @@ absence checks. The retained owner test profile was preserved and not upgraded.
 Owner clarified acceptance: no repeated long replay or consistent-speed gate. The
 recorded HTTP 400 remains unresolved, not an established plugin defect. Publish the
 verified implementation and adopt it with bounded native installation/startup checks.
+
+## Owner-requested next-session backlog: Marketplace presentation
+
+This is a planning record, not approval to create assets, change runtime behavior,
+open a catalog PR or publish. Preserve the existing unfinished-feature priorities;
+sequence this work with the owner when development resumes.
+
+| ID | Task | Acceptance | Est | Status | Evidence |
+|---|---|---|---|---|---|
+| T17 | Polish Marketplace README and visual presentation | Owner reviews benefit-led copy and visual direction; one 1200 x 600 (2:1) banner and one public-safe real-use screenshot; concise quick start; truthful release status, privacy and limitations; technical detail remains linked; catalog-update handoff records exact SHA, matching version/metadata and commit-pinned image URLs after rechecking current catalog requirements. Publication is a separately approved step. | TBD before execution | planned | Owner-requested planning integration, 2026-12-09; [brief P-16](docs/idea-register.md#marketplace-presentation-brief-p-16). Presentation work is not implemented or published. |

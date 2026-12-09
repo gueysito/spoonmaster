@@ -67,3 +67,32 @@ Feature detail lives in [prd.md](prd.md); choices with alternatives in
 | P-13 | Full travel operating system (itineraries, briefs, transit) | postponed | Would swallow the dining plugin |
 | P-14 | Worldwide coverage claims | dismissed | Honest bounded coverage instead |
 | P-15 | Forkmate, Forkcast, Tablemate, Palate Atlas as names | dismissed | D-002 |
+| P-16 | Polished Marketplace presentation: benefit-led README, banner and real-use screenshot | roadmap | Owner requested this alongside unfinished features for the next work session; documentation now, creative production and catalog submission later. Tracked as [T17](../TRACKER.md#owner-requested-next-session-backlog-marketplace-presentation). |
+
+## Marketplace presentation brief (P-16)
+
+Goal: make Spoonmaster's listing easier to understand and more visually distinctive
+without changing runtime behavior or overstating verification or coverage.
+
+- Lead with the dining benefit. Candidate opening:
+  "Less scrolling. A better answer to 'where should we eat?'" Final copy is not approved.
+- Start with one distinctive 1200 x 600 (2:1) banner and one readable real-use
+  screenshot of the pick, alternatives, reasoning and source links. Preview the
+  visual direction with the owner before finalizing. Additional images are optional.
+- Order the README around the promise, a real example, short benefits, installation
+  and one example request. Keep privacy, limitations and required disclosures clear;
+  link lengthy architecture and verification material to its existing documentation.
+- Remove stale local-pilot/unreleased wording only where current release evidence
+  supports the correction. Distinguish shipped capabilities from planned features.
+- Use public-safe or explicitly synthetic demonstration content. Exclude private
+  tastes, companion details, dietary needs, names, location history and credentials.
+- Use supported Markdown and catalog image/gallery fields. Custom page styling,
+  telemetry, analytics and feedback systems are outside this task.
+- Before implementation/publication, recheck the current [catalog documentation](https://hermesagent.com/docs/user-guide/features/plugin-catalog)
+  and [submission requirements](https://hermesagent.com/docs/developer-guide/plugins/catalog-submission)
+  for image dimensions, gallery limits, allowed HTTPS image hosts and reviewed-commit
+  rendering. The handoff reports up to six screenshots; confirm that limit then.
+- Plan publication as a separately approved catalog-update PR with the full
+  40-character source SHA, matching version/metadata and commit-pinned image URLs.
+  Recheck the update process then; a source push alone must not be treated as a
+  reviewed listing update or a silent update of installed copies.
