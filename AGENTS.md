@@ -2,6 +2,14 @@
 
 Standards baseline: adopted 2026-11-08
 
+## Branch policy
+
+Work and commit directly on `main` in this repository. Before starting, verify
+the checkout and preserve any local changes. If another branch is necessary,
+explain why and get explicit owner approval before creating or using it.
+Existing branches and pull requests do not grant that approval. Read-only
+comparisons are fine. The fetch, overlap and publication rules below still apply.
+
 ## Reading order
 
 1. Read [CURRENT-STATE.md](CURRENT-STATE.md), [README.md](README.md) and this file.

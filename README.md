@@ -1,7 +1,7 @@
 # Spoonmaster
 
 A Hermes plugin for choosing where to eat using local reviews, current venue facts
-and your optional tastes. Status: local pilot, not a released catalog plugin.
+and your optional tastes. [Spoonmaster 0.1.0 is listed in the Hermes Marketplace](https://hermesagent.com/marketplace/spoonmaster).
 Current implementation and verification: [CURRENT-STATE](CURRENT-STATE.md) and [TRACKER](TRACKER.md).
 
 Tell the agent where you are or plan to be and what sounds good. A city or neighborhood

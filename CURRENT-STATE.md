@@ -27,9 +27,10 @@ security checks → owner satisfaction → product/Marketplace presentation.
 Tabelog inclusion is conditional; a Telegram app connection is for a later version.
 Update the owning tracker rows with implementation and verification evidence as work proceeds.
 
-Last recorded catalog status awaited [PR #153203](https://github.com/NousResearch/hermes-agent/pull/153203)
-re-review; it has not been refreshed for this planning checkpoint. Confirm current
-release/catalog facts before publication claims. Demo/form submission was owner-confirmed.
+Hermes merged [catalog PR #153203](https://github.com/NousResearch/hermes-agent/pull/153203)
+on 2026-11-12. The [Marketplace listing](https://hermesagent.com/marketplace/spoonmaster)
+pins version 0.1.0 at `20d0b11`. Changes on `main` reach the listing only after a
+catalog update. The owner confirmed the demo and form submission.
 
 ## Boundaries
 

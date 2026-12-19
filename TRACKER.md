@@ -35,6 +35,12 @@ idea P-17; no app architecture or implementation is included here.
 spine (T1 to T9) did not work end to end by 2026-11-09, T10 and T11 were to be cut
 in favor of reliability. T11 is now explicitly required and T10 is sequenced late.
 
+## Repository maintenance
+
+| Date | Work | Status | Evidence |
+|---|---|---|---|
+| 2026-12-19 | Consolidate work on `main` and reconcile catalog records | done | All 48 paired snapshots matched apart from standards evidence. Release `20d0b11` covers the outstanding disclosure and submission notes. Planning commits through `e9a8c8d` follow that release. AGENTS.md requires owner approval for branch exceptions. T11 remains next. |
+
 ## Phase 0: Repository
 
 | ID | Task | Acceptance | Est | Status | Evidence |
@@ -80,9 +86,9 @@ Local-pilot exposure; estimate 6 hours total, reforecast before exceeding 12 hou
 | T12b | Discovery latency and repeat-request consistency | Live same-area search returns map candidates; a second cuisine seconds later still gets cards; no cooldown error paths; timeouts classified | 2 | done | D-019. Client/server deadlines 45/30 s from measured 33 to 38 s responses; 10-minute recentered area cache; waiting cooldowns and locks; map query beside the web pass; parallel finalist page reads; 504/socket timeouts report `source_timeout`. 230 local tests pass (one host-only skip), Ruff/standards/diff-check pass. Live Shibuya: first discovery 37.8 s with 853 venues (failed at 15 s before), second cuisine 0.0 s from cache. Hermes host rerun pending. |
 | T13 | README disclosures and catalog entry draft | Disclose host delegation, storage and capabilities; match the catalog entry to the release commit | 1 | done | README disclosures and catalog entry prepared against the public release. The source-led runtime has no direct Overpass backend. |
 | T14 | Security review at the public boundary | Review the completed release candidate for identity/data isolation, consent/export/deletion, source-text injection, host/browser permissions, sensitive-data leaks, input/URL handling, bounded calls and dependencies; assess other applicable public-exposure risks; record findings, fixes, affected retests and residual limits; resolve release-blocking findings before owner acceptance | TBD before review | planned | D-024: owner chose a substantial review at the end of feature work, after final functional/channel checks and before T17. Reforecast the former 1h placeholder; no security review or safety claim is established by this planning update. |
-| T15 | Public visibility, license, catalog PR | Owner approval for each | 1 | done | Public MIT release; [catalog PR #153203](https://github.com/NousResearch/hermes-agent/pull/153203) opened. Maintainer admission awaits T13b. |
+| T15 | Public visibility, license, catalog PR | Owner approval for each | 1 | done | Public MIT release. Hermes merged [catalog PR #153203](https://github.com/NousResearch/hermes-agent/pull/153203) on 2026-11-12 with version 0.1.0 at `20d0b11`. |
 | T16 | Demo video, X post, submission form | Owner records, posts and submits | 2 | done | Owner confirmed demo and form submission on 2026-11-11. |
-| T13b | Catalog browser permission fix | No browser proxy; native guarded execution with request-bound post-tool evidence; regression/native checks; corrected disclosures and catalog pin | 2 | done | D-023; published `4ef303a`, catalog commit `77f897f`, [reviewer reply](https://github.com/NousResearch/hermes-agent/pull/153203#issuecomment-6812561666). 124 local tests (two host-only skips), all 124 native tests, doctor/validate/scanner, Ruff/standards/diff and catalog validation pass; synthetic native hook-to-citation/blocked-result checks and cleanup verified. Maintainer admission remains pending. |
+| T13b | Catalog browser permission fix | No browser proxy; native guarded execution with request-bound post-tool evidence; regression/native checks; corrected disclosures and catalog pin | 2 | done | D-023; published `4ef303a`, catalog commit `77f897f`, [reviewer reply](https://github.com/NousResearch/hermes-agent/pull/153203#issuecomment-6812561666). 124 local tests (two host-only skips), all 124 native tests, doctor/validate/scanner, Ruff/standards/diff and catalog validation pass; synthetic native hook-to-citation/blocked-result checks and cleanup verified. See T15 for admission. |
 
 T13b live verification (2026-11-11): the published runtime passed a one-page native
 agent test against `https://www.ichiranusa.com/`: one real browser call (7.9s), exact
