@@ -5,10 +5,11 @@ Estimates are hours of build time; reforecast when a task passes twice its estim
 
 ## Next-version sequence
 
-**Phases 1–3 are implemented. Phase 4 is next.**
+**Phases 1–3 are implemented. Phase 4 is in progress.**
 
 | Checkpoint | Status | Evidence |
 |---|---|---|
+| Named restaurant questions | done | One brief answer from name or clues. For closures, seek a nearby chef connection first, then the closest local match. Model-free tests cover one result, a successor and no verified match. Live selection remains unverified. |
 | Phase 3 personalization | done | Three optional questions, feedback invitation, occasion-aware recommendations, familiar flavors and editable drafts with memory off. [Implementation and limits](CURRENT-STATE.md#phase-3). |
 | Phase 1 and 2 review corrections | done | Scoped search continuation, browser and native reads, branch numbers, city guidance and lookup, quiz resume and translated hours. See [verification](CURRENT-STATE.md#review-corrections). |
 
@@ -23,7 +24,7 @@ the same update. Complete them before seeking catalog review.
 | 1 | T11 recommendations | One useful reply. Keep the evidence behind it. Use only routes the current Hermes session allows. |
 | 2 | T18/V4 city coverage | Bundle and verify 21 additions and two refreshed guides. Reuse the current source format. |
 | 3 | I-23 and I-21 personalization | Find familiar flavors at new places. Turn volunteered feedback into editable reviews on request. Keep taste memory optional. |
-| 4 | V5 and release checks | Decide whether permitted Tabelog access adds value. Complete T12, V1/V2 Telegram checks and T14 security review. Resolve blockers. |
+| 4 | Performance and release checks | Test real requests with ChatGPT. Keep Tabelog for Japan. Review permitted access methods, T12, V1/V2 Telegram and T14 security at the end. |
 | 5 | T17 Marketplace | After owner satisfaction, finalize the orange mascot, real example, quick start and listing. Publication needs separate approval. |
 
 T10/V7 and richer companion features are deferred. Existing saved groups remain
@@ -123,7 +124,7 @@ profile; saved tastes unchanged. Local suite has one host-only skip.
 | V2 | Do Telegram expandable quotes, `ask_choice` buttons and `tel:` links work? | Final-stage channel checks after new features; verify display, button actions and phone-link taps; retain text/visible-number fallbacks | planned |
 | V3 | SemVer value for `requires_hermes` | [v2026.9.24 package metadata](https://github.com/NousResearch/hermes-agent/blob/v2026.9.24/pyproject.toml): 0.21.5; manifest declares >=0.21.5. Installed-runtime compatibility passed T3; a pristine minimum-version matrix was not run. | done |
 | V4 | Permitted free sources beyond Google Places and HotPepper | T18 research: compare broader local/regional sources and APIs for credibility, freshness, coverage, free access, terms and attribution; those two providers are candidates, not the source boundary | done · [Access comparison](docs/source-ladders.md#access-and-attribution-comparison). Use existing permitted host tools. No new API, account or payment. |
-| V5 | Tabelog terms on automated access | Late-stage research of official terms and permitted access routes; owner decides inclusion in this version or deferral based on evidence; no bypass or assumed access | planned |
+| V5 | Tabelog access for Japan | Retain Tabelog as a source. Review terms and permitted routes late in the release. No bypass or assumed direct access. | planned |
 | V6 | Host web tool names for `dispatch_tool` | `web_search` with `query` and `limit` verified from the installed schema; public dispatcher/response contract inspected at 2bd378ed1b8d. Live provider call remains unverified. | done |
 | V7 | Sharing between private installs | Revisit with T10 only if needed | postponed |
 

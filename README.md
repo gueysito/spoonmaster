@@ -19,6 +19,11 @@ evidence supports them. Each explains why it fits, highlights a dish or drink wh
 relevant, and includes approximate cost, local hours and a Google Maps venue link.
 Ask `/why` for the sources, other places considered and gaps in the research.
 
+**Remember a restaurant but can't place it?** Try “Was ALMA in Lisbon or Porto?
+Did it have Michelin stars?” Spoonmaster answers about that one restaurant.
+If it moved, you get the current address. If it closed, Spoonmaster looks for
+the chef's next local kitchen or one nearby place with a similar feel and menu.
+
 ## How it works
 
 1. `spoon_dine` starts a request with your area, intent and the public queries Hermes

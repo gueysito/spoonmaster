@@ -16,7 +16,7 @@ from urllib.parse import urlencode, urlsplit
 from .cards import plain
 from .ledger import session_key
 from .locales import bundled, place, source_url
-from .outing import DINING_GUIDANCE
+from .outing import DINING_GUIDANCE, VENUE_GUIDANCE
 from .taste import TasteError, text
 
 TOOLS = ("research_search", "research_read", "web_search", "web_extract")
@@ -46,7 +46,8 @@ TARGETS = {
 START = schema(
     "spoon_dine",
     (
-        "Find places for food, drinks or atmosphere. Start with the stated area and intent "
+        "For questions about one restaurant, set venue to its name or clues. Location and "
+        "meal are optional then. For discovery, start with the stated area and intent "
         "(meal), plus targets for initial native searches. Ask only for essential missing context. "
         "Include city and country_code when clear. Use local-language queries from the start. "
         "Use transcribed speech like text. No personal details in public queries. "
@@ -57,6 +58,7 @@ START = schema(
         "action": {"type": "string", "enum": ["start", "cancel"]},
         "request_id": STRING,
         "targets": TARGETS,
+        "venue": STRING,
         "location": STRING,
         "meal": STRING,
         "constraints": STRING,
@@ -147,8 +149,9 @@ CANDIDATE["properties"]["name"] = {
 PRESENT = schema(
     "spoon_present",
     (
-        "Return one ranked shortlist of up to three distinct places. Never pad. Include actual "
-        "rejections and gaps for /why. Lead with why each fits this person and occasion, including "
+        "For venue inquiries give the subject first, with status in why. Only if closed, "
+        "add one local alternative. For discovery rank up to three picks. Never pad. "
+        "Include actual rejections and gaps for /why. Lead with personal fit, including "
         "drinks or atmosphere. In food give one or two independently praised dishes or drinks. "
         "Include branch address, approximate price with currency and basis, local hours for the "
         "requested time, and only material caveats. Omit unsupported details. Never promise "
@@ -369,8 +372,12 @@ class ResearchFlow:
             or set(args) - set(START["parameters"]["properties"])
             or args.get("action", "start") != "start"
             or "request_id" in args
-            or not text(args.get("location"), 200)
-            or not text(args.get("meal"), 200)
+            or ("venue" in args and not text(args["venue"], 200))
+            or any(
+                not text(args.get(k), 200)
+                for k in ("location", "meal")
+                if "venue" not in args or k in args
+            )
             or any(not text(v, 1000) for k, v in args.items() if k != "targets")
             or ("targets" in args and not valid_targets(args["targets"]))
         ):
@@ -409,7 +416,7 @@ class ResearchFlow:
         # Public source priorities are guidance, never an access grant or membership gate.
         country = args.get("country_code")
         city = args.get("city")
-        if not city and country:
+        if not city and country and args.get("location"):
             try:
                 place(country, args["location"])
                 city = args["location"]
@@ -431,7 +438,7 @@ class ResearchFlow:
                 "current_utc": datetime.now(timezone.utc).isoformat(),
                 "taste_profile": profile if profile and profile.get("enabled") else None,
                 "source_priorities": priorities,
-                "instruction": DINING_GUIDANCE,
+                "instruction": DINING_GUIDANCE + (VENUE_GUIDANCE if args.get("venue") else ""),
             },
             ensure_ascii=False,
         )
@@ -804,7 +811,9 @@ class ResearchFlow:
                 if not result:
                     return "Research is still in progress; no comparison has been presented yet."
                 lines = [
-                    f"Compared {len(result['candidates'])} places, not every restaurant nearby.",
+                    "Restaurant research"
+                    if record["request"].get("venue")
+                    else f"Compared {len(result['candidates'])} places in this search.",
                     plain(result["coverage"], 1500),
                 ]
                 if party:
@@ -842,55 +851,85 @@ def party_summary(party):
     return plain("; ".join(members + rules), 8000)
 
 
+def place_block(item, request, prefix):
+    venue = request.get("venue")
+    lines = [f"**{prefix}{plain(item['name'])}**", plain(item["why"], 1500)]
+    if item["food"]:
+        lines.append(plain(item["food"]))
+    if item["open_status"] == "closed":
+        if item["caveat"]:
+            lines.append(plain(item["caveat"], 1500))
+        return "  \n".join(lines)
+    location = "" if venue else request["location"]
+    address = item["address"]
+    query = ", ".join(
+        filter(
+            None,
+            (
+                item["name"],
+                address,
+                location if normal(location) not in normal(address) else "",
+            ),
+        )
+    )
+    params = {"api": 1, "query": query}
+    if item.get("place_id"):
+        params["query_place_id"] = item["place_id"]
+    maps = "https://www.google.com/maps/search/?" + urlencode(params)
+    price = plain(item["price"]) if item["price"] else "💰 ?"
+    hours = plain(item["hours"]) if item["hours"] else "🕒 ?"
+    if (
+        item["open_status"] == "unknown"
+        and any(char.isdigit() for char in item["hours"])
+        and "?" not in hours
+    ):
+        hours += " (?)"
+    if not venue or item["price"] or item["hours"]:
+        lines.append(f"{price} · {hours}")
+    if item["caveat"]:
+        lines.append(plain(item["caveat"], 1500))
+    if item["constraint_fit"] == "unknown" and request.get("constraints"):
+        lines.append("⚠ (?)")
+    if not venue or address or item.get("place_id"):
+        lines.append(f"[Google Maps]({maps})")
+    return "  \n".join(lines)
+
+
 def render(result, request):
+    candidates = result["candidates"]
+    subject = None
     blocks = []
-    shown, brands = 0, set()
-    for item in result["candidates"]:
+    if request.get("venue"):
+        if not candidates:
+            return "I couldn't verify this restaurant from the available sources."
+        subject, *candidates = candidates
+        closed = subject["open_status"] == "closed"
+        blocks.append(place_block(subject, request, "Closed · " if closed else ""))
+        if not closed:
+            return blocks[0]
+
+    brands = set()
+    for item in candidates:
         if (
             item["rejection"]
             or item["open_status"] == "closed"
             or item["constraint_fit"] == "conflict"
         ):
             continue
+        if subject:
+            if all(normal(item[k]) == normal(subject[k]) for k in ("name", "address")):
+                continue
+            blocks.append(place_block(item, request, "Nearby alternative · "))
+            break
         names = {normal(item["name"]), normal(item["brand"] or item["name"])}
-        if names & brands or shown >= 3:
+        if names & brands:
             continue
         brands.update(names)
-        shown += 1
-        location = request["location"]
-        address = item["address"]
-        query = ", ".join(
-            filter(
-                None,
-                (
-                    item["name"],
-                    address,
-                    location if normal(location) not in normal(address) else "",
-                ),
-            )
-        )
-        params = {"api": 1, "query": query}
-        if item.get("place_id"):
-            params["query_place_id"] = item["place_id"]
-        maps = "https://www.google.com/maps/search/?" + urlencode(params)
-        lines = [f"**{shown}. {plain(item['name'])}**", plain(item["why"], 1500)]
-        if item["food"]:
-            lines.append(plain(item["food"]))
-        price = plain(item["price"]) if item["price"] else "💰 ?"
-        hours = plain(item["hours"]) if item["hours"] else "🕒 ?"
-        if (
-            item["open_status"] == "unknown"
-            and any(char.isdigit() for char in item["hours"])
-            and "?" not in hours
-        ):
-            hours += " (?)"
-        lines.append(f"{price} · {hours}")
-        if item["caveat"]:
-            lines.append(plain(item["caveat"], 1500))
-        if item["constraint_fit"] == "unknown" and request.get("constraints"):
-            lines.append("⚠ (?)")
-        lines.append(f"[Google Maps]({maps})")
-        blocks.append("  \n".join(lines))
+        blocks.append(place_block(item, request, f"{len(blocks) + 1}. "))
+        if len(blocks) == 3:
+            break
+    if subject and len(blocks) == 1:
+        blocks.append("I couldn't verify a close local alternative.")
     return (
         "\n\n".join(blocks)
         or "I haven't established a suitable recommendation from these sources yet."

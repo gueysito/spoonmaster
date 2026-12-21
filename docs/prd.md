@@ -12,6 +12,13 @@ must work without a saved profile. Independent sources establish quality; menus 
 current venue information establish practical fit. Show uncertainty rather than
 inventing completeness.
 
+For a question about one restaurant, start with the name or clues. Answer
+briefly with its location, status, reputation, relevant history and signature
+dishes. Match the details to the diner's question. Separate past awards from
+current recognition. Distinguish a move, a temporary break and a permanent
+closure. If closed, look for one local successor or comparable experience
+and explain the connection. Leave out unsupported alternatives.
+
 1. Reuse stated context. A neighborhood and city are sufficient. Ask only for
    missing details that would materially change the recommendation.
 2. Use the current time unless the user specifies another time. Interpret it in the
@@ -105,8 +112,8 @@ The tracker records completion by phase.
   recorded for verification. See the [city list](source-ladders.md#city-roadmap).
 - I-23 uses familiar tastes to explain new food or drink options. I-21 drafts
   a review on request from the diner's own account, even with taste memory off.
-- T10/V7 profile merging is deferred. V5 Tabelog research comes late. Inclusion
-  in this version depends on access evidence and the owner's decision.
+- T10/V7 profile merging is deferred. Keep Tabelog for Japan. Review permitted
+  access options in V5 before changing how the plugin uses it.
 - Finish T12 acceptance and V1/V2 Telegram images, quotes, buttons and phone-link
   checks after all included features, then run the substantial T14 security review.
   Keep focused verification during development and retest affected behavior after fixes.

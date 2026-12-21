@@ -33,6 +33,13 @@ conversation scope, evidence retention, consent, bounded calls and presentation.
 A city or neighborhood is enough. Current UTC is supplied unless the user specifies
 a different time. The model converts to the destination's local time.
 
+For a single restaurant, `spoon_dine(venue=...)` accepts clues without a meal
+or location. Hermes resolves the branch, checks status and ranks a local
+successor or similar venue using the existing research budget. The subject
+comes first in `spoon_present`. Only a closed subject allows one alternative.
+Its historical price, hours and map stay out of the reply. A business that
+simply relocated gets a single current entry. Evidence stays available in `/why`.
+
 ## Personalization and reviews
 
 Hermes extracts short taste labels from up to three replies. The existing

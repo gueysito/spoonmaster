@@ -36,9 +36,9 @@
 
 ## Next action
 
-Phase 4 covers optional Tabelog research, live acceptance, Telegram and security
-checks. See the [roadmap](TRACKER.md#next-version-sequence). D-026 requires
-the full update and owner approval before Marketplace submission.
+Phase 4 continues with ChatGPT trials, including single-venue inquiries.
+Tabelog access, Telegram and security checks follow. The [roadmap](TRACKER.md#next-version-sequence)
+requires the full update and owner approval before Marketplace submission.
 
 Hermes merged [catalog PR #153203](https://github.com/NousResearch/hermes-agent/pull/153203)
 on 2026-11-12. The [Marketplace listing](https://hermesagent.com/marketplace/spoonmaster)

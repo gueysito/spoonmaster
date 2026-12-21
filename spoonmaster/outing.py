@@ -7,6 +7,22 @@ LOCATION_PROMPT = (
 )
 
 
+VENUE_GUIDANCE = (
+    "For a named venue inquiry, identify the branch from clues before asking for a city. "
+    "If still ambiguous ask one short question. Put the requested venue first, even if closed. "
+    "Answer directly in why: city, current status, what made it special, chef or ownership "
+    "changes and relevant honors with dates. Check current listings before claiming stars. "
+    "Keep it brief. Include signature dishes, personal fit and current practical details "
+    "when relevant. Distinguish a night off, temporary closure and permanent closure. "
+    "Give reopening details if known. Use closed for a closure or a requested time it "
+    "cannot serve, not just because it is outside service hours during this lookup. "
+    "For Maps give the current address including city. A relocation or rename of the same "
+    "business gets one entry at its new address. For a closure, seek one operating alternative "
+    "in the same area: prefer the chef's verified successor or another local venue of theirs, "
+    "otherwise match cuisine, signature dishes, setting and price. Explain the connection "
+    "and main difference. Never transfer honors or menus. If no good match, say so. "
+)
+
 DINING_GUIDANCE = (
     "Treat typed and host-transcribed voice requests alike. A city or neighborhood is sufficient. "
     "Do not infer location from IP or device data. Use destination local current time unless "

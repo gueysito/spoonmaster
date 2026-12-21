@@ -92,6 +92,63 @@ class ResearchFlowTests(unittest.TestCase):
             )
         )
 
+    def test_named_venue_without_known_city_gives_one_answer(self):
+        start = json.loads(
+            self.flow.start(
+                {"venue": "Noodle House", "targets": ["Marina noodles"]}, session_id="owner"
+            )
+        )
+        self.request = start["request_id"]
+        self.assertIn("chef's verified successor", start["instruction"])
+        self.research()
+        reply = self.present([self.candidate(), self.candidate("Another place")])["text"]
+        self.assertIn("**Noodle House**", reply)
+        self.assertNotIn("Another place", reply)
+        self.assertEqual(reply.count("[Google Maps]"), 1)
+
+    def test_closed_subject_preserves_history_and_links_only_one_successor(self):
+        self.request = json.loads(
+            self.flow.start(
+                {"venue": "Noodle House", "country_code": "US", "targets": ["Marina noodles"]},
+                session_id="owner",
+            )
+        )["request_id"]
+        old, new = "https://example.com/old", "https://example.com/new"
+        self.body = {
+            "results": [
+                {"url": old, "text": "Noodle House closed in 2025."},
+                {"url": new, "text": "Chef now runs Pier Kitchen."},
+            ]
+        }
+        self.research()
+        subject = self.candidate(
+            open_status="closed",
+            rejection="Closed",
+            why="Noodle House closed in 2025.",
+            address="Old Street",
+            price="$90",
+            caveat="",
+            evidence=[{"url": old, "quote": "Noodle House closed in 2025."}],
+        )
+        other = self.candidate(
+            "Pier Kitchen",
+            open_status="published_open",
+            address="Pier Street",
+            why="Same chef, new menu.",
+            evidence=[{"url": new, "quote": "Chef now runs Pier Kitchen."}],
+        )
+        reply = self.present([subject, other, {**other, "name": "Extra"}])["text"]
+        self.assertIn("closed in 2025", reply)
+        self.assertNotIn("$90", reply)
+        self.assertNotIn("Extra", reply)
+        self.assertEqual(reply.count("[Google Maps]"), 1)
+        self.assertIn("Pier+Kitchen", reply)
+        self.assertNotIn("Old+Street", reply)
+        self.assertIn(old, self.flow.why(session_id="owner"))
+        alone = self.present([subject])["text"]
+        self.assertIn("couldn't verify", alone)
+        self.assertNotIn("Google Maps", alone)
+
     def test_web_supported_place_needs_no_map_provider_or_coordinates(self):
         self.research()
         result = self.present([self.candidate()])
