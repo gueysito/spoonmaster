@@ -50,7 +50,10 @@ using address/domain/phone/native-name context. Never average incompatible ratin
 or count copied recommendations as independent agreement.
 
 Source priorities apply across all cities. Bundled lists cover Japan, Thailand,
-Indonesia and [23 cities](source-ladders.md#city-roadmap). Other cities use fresh research.
+Indonesia, Bangkok, Bali and [23 cities](source-ladders.md#city-roadmap).
+Follow the [destination SOP](destination-sop.md) for additions. Prioritize
+specific first-hand discussion, independent expertise, verified branch facts
+and relevant local circumstances. No destination depends on Reddit.
 Search in relevant local languages and scripts. Preserve the source text for evidence
 checks. Respond in the user's language and keep local venue names recognizable. Reusable private lists
 remain reviewable/editable, with human confirmation or one-time private local opt-in

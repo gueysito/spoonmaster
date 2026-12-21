@@ -1,6 +1,6 @@
 # Source-led architecture
 
-This describes the Phase 3 checkout. The Marketplace still pins 0.1.0.
+This describes the Phase 4 checkout. The Marketplace still pins 0.1.0.
 See the [roadmap](../TRACKER.md#next-version-sequence) for release scope.
 
 ## Hermes compatibility review (2026-12-21)
@@ -37,7 +37,9 @@ For a single restaurant, `spoon_dine(venue=...)` accepts clues without a meal
 or location. Hermes resolves the branch, checks status and ranks a local
 successor or similar venue using the existing research budget. The subject
 comes first in `spoon_present`. Only a closed subject allows one alternative.
-Its historical price, hours and map stay out of the reply. A business that
+Permanent closures hide stale details. Temporary ones keep the map and
+reopening details. Alternatives need a published opening and address.
+Hermes checks proximity and local relevance. A business that
 simply relocated gets a single current entry. Evidence stays available in `/why`.
 
 ## Personalization and reviews
@@ -103,9 +105,10 @@ after binding eviction, and current identity/profile checks prevent stale privat
 
 My Places shares the profile database, identity, revision and pause controls.
 Hermes interprets explicit requests and supplies public branch fields and tags
-through `spoon_profile`. An exact city, name and address match updates the
-collection. During discovery, at most five same-city leads enter context, with
-matching meal tags first. These are untrusted leads and cannot establish facts.
+through `spoon_profile`. Move a bookmark by its owner-scoped ID. Saving or moving
+keeps the current comparison. Removal still invalidates it. During discovery,
+at most five same-city leads enter context, preferring meal and area tags.
+These are untrusted leads and cannot establish facts.
 No background reminders, external storage or additional search calls are required.
 
 `CompanionService` shares the research lock for request/party changes. Recall validates
@@ -119,9 +122,10 @@ The model is instructed to keep private health details out of public searches.
 
 ## Source lists and delivery
 
-Bundled source priorities cover Japan, Thailand, Indonesia and
-[23 cities](source-ladders.md#city-roadmap). Country-scoped city aliases apply
-only to public guides. They leave existing private list keys intact. Each request
+Bundled source priorities cover Japan, Thailand, Indonesia, Bangkok, Bali and
+[23 cities](source-ladders.md#city-roadmap). Country-scoped aliases match public
+guides and My Places. Region membership shares only public guidance. Private
+source-list keys remain intact. Follow the [destination SOP](destination-sop.md). Each request
 returns the relevant sources only. Hermes searches local-language terms and keeps
 quotes in the original language for matching. The model writes the answer in the
 user's language, including any labels or caveats. No translation service is added.

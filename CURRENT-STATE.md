@@ -6,8 +6,8 @@
   Hermes compares flavors and drafts reviews on request with memory off.
 - My Places adds Favorites and Want to Try with city and tag recall under existing
   private memory controls. Live conversational selection needs field checks.
-- Local review communities get priority. Japan keeps Tabelog first via search
-  excerpts or user content. Live ranking and label privacy need field checks.
+- [Destination SOP](docs/destination-sop.md) covers the 23 cities, Japan, Bangkok
+  and Bali. Reddit is optional. Live ranking and label privacy need field checks.
 
 ## Review corrections
 

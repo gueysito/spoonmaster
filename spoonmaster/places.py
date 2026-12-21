@@ -4,7 +4,7 @@ import hashlib
 import json
 from urllib.parse import urlencode
 
-from .locales import place
+from .locales import city_keys
 from .taste import TasteError, TasteStore, text
 
 
@@ -14,7 +14,7 @@ def my_places(taste, args, session):
         store = TasteStore(path)
         action = args["action"]
         if action == "places_list":
-            city = place(args.get("country_code"), args.get("city")) if "city" in args else None
+            city = city_keys(args.get("country_code"), args.get("city")) if "city" in args else ()
             items = store.places(owner, city)
             tag = args.get("tag", "")
             if tag and not text(tag, 50):
@@ -36,9 +36,14 @@ def my_places(taste, args, session):
             )
         if action == "places_remove" and text(args.get("id"), 16):
             store.change_place(owner, args["id"])
+            taste.invalidate(owner, path)
             result = {"removed": args["id"]}
+        elif action == "places_save" and "id" in args:
+            if not text(args["id"], 16) or args.get("collection") not in ("try", "favorite"):
+                raise TasteError("invalid_place")
+            result = {"saved": store.change_place(owner, args["id"], move_to=args["collection"])}
         elif action == "places_save":
-            city = place(args.get("country_code"), args.get("city"))
+            city = city_keys(args.get("country_code"), args.get("city"))[0]
             name, address, tags = args.get("name"), args.get("address"), args.get("tags")
             if (
                 not text(name, 150)
@@ -67,17 +72,17 @@ def my_places(taste, args, session):
             result = {"saved": item}
         else:
             raise TasteError("invalid_arguments")
-        taste.invalidate(owner, path)
         return json.dumps(result, ensure_ascii=False)
     except TasteError as error:
         return json.dumps({"error": str(error)})
 
 
-def nearby(taste, session, country, city, meal):
+def nearby(taste, session, country, city, meal, location):
     try:
         owner, path = taste.binding(session)
-        items = TasteStore(path).places(owner, place(country, city))
+        items = TasteStore(path).places(owner, city_keys(country, city))
     except TasteError:
         return []
-    items.sort(key=lambda p: any(tag in meal.casefold() for tag in p["tags"]), reverse=True)
+    intent = f"{meal} {location}".casefold()
+    items.sort(key=lambda p: sum(tag in intent for tag in p["tags"]), reverse=True)
     return [{k: p[k] for k in ("name", "address", "collection", "tags")} for p in items[:5]]

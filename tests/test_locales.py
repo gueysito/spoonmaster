@@ -122,6 +122,14 @@ class LocaleTests(unittest.TestCase):
                 with self.subTest(city=label):
                     guide = bundled(country, label)["ladder"]
                     names.add(guide["name"])
+                    self.assertTrue(guide["notes"])
+                    self.assertIn("local_opinion", guide["sources"][0]["roles"])
+                    self.assertTrue(
+                        any(
+                            "quality" in s["roles"] and "reddit.com" not in s["domains"]
+                            for s in guide["sources"]
+                        )
+                    )
                     self.assertEqual(guide, bundled(country, guide["name"])["ladder"])
                     roles = {role for source in guide["sources"] for role in source["roles"]}
                     self.assertTrue({"quality", "local_opinion", "current_facts"} <= roles)

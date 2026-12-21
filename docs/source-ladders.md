@@ -2,9 +2,10 @@
 
 Start with the requested occasion, location and preferences. The meals in
 the checks are examples only. Use specialist leads only for matching dishes.
-In Berlin and Paris, the neighborhood review entries describe searches in
-German and French. They are not publication names. Use visitor forums for
-logistics and seek local opinions separately.
+Use [the destination SOP](destination-sop.md) for additions and refreshes.
+The [current community checks](community-checks.md) update the earlier
+discussion examples below. Visitor forums help with logistics. Seek local
+opinions separately.
 A source list guides research; it never decides whether a restaurant is allowed.
 Seek agreement among independent local reviews, relevant recent accounts and official
 branch menus/hours. Keep food quality separate from family fit, atmosphere and logistics.
@@ -114,45 +115,36 @@ when its conditions are met. Never bypass a paywall or a failed permission check
 - Independent local critics, guides and reported reviews: quality and dishes.
 - Official branch websites/menus: current facts, published hours, prices and booking.
 - Local community reviews: recent signals with provenance and relevant context.
-- Maps: user navigation, photos/contact lookup and supplementary location evidence.
+- Maps provides a venue link for the diner. The link alone proves no facts.
 - Booking/delivery lists: availability clues, not independent taste endorsements.
 
 ## 2. Field-tested ladders
 
 ### Japan
 
-1. Tabelog: food quality, score and review volume, seating, smoking and kid clues,
-   lunch versus dinner split, reservation posture.
-2. Google Maps: tappable link, current open status, navigation, recent photo check.
-3. Official site, TableCheck, Gurunavi, NAVITIME, the venue's social accounts: hours,
-   last order, booking, closures, menu.
-4. HotPepper Gourmet API: search by area, genre and budget (only if free; to verify).
+Lead with Tabelog excerpts or shared content for dish reputation, score and
+review count. Retty offers diner detail. Match resident critics and specialist
+writers to their actual coverage. Use Inside Kyoto for visitor questions in
+Kyoto. Check the venue, Gurunavi, NAVITIME and TableCheck for current service.
+Keep HotPepper disabled. Maps is a navigation link. Do not assume the diner
+wants to avoid chains, cafes or family restaurants.
 
-Behavior: verify open at arrival. A field-tested default skips chains, cafes and family
-restaurants unless asked or in rescue triage; it ships as a profile option, not a rule.
+### Thailand and Bangkok
 
-### Thailand (Bangkok)
+Start with Thai-language Wongnai reports. Distinguish LINE MAN delivery signals
+from dine-in visits. Bangkok adds Time Out and MICHELIN street food reporting,
+station access, queue and seating considerations. Check current venue notices.
+Keep Bangkok transit advice out of the Thailand default.
 
-1. Wongnai and LINE MAN: local review signal, categories, photos, opening clues.
-2. Google Maps: location, current hours, recent reviews and photos, routing.
-3. Michelin Guide: quality-filtered restaurants and street food where relevant.
-4. Official site, Instagram, Facebook, LINE: hours, booking, queue, menu, closures.
-5. Chope, Grab Dine Out: reservations and deals.
+### Indonesia and Bali
 
-Behavior: district traffic, BTS/MRT convenience, queue risk, spice and kid constraints,
-whether air conditioning and seating are needed now.
-
-### Indonesia (Bali)
-
-1. Google Maps: location, current hours, recent photos, review volume, routing.
-2. Chope, Grab Dine Out: bookable venues, deals, reservation posture.
-3. Official site, Instagram, WhatsApp link: current menu, hours, events, minimum spend,
-   booking.
-4. Current local guides for discovery and vibe, verified against Maps and official pages.
-5. TripAdvisor only as a tourist-signal cross-check, never the primary quality filter.
-
-Behavior: traffic, WhatsApp booking friction, heat and rain, kid tolerance, and whether
-the spot is worth the drive from the current base.
+Use Indonesian-language r/kulineria discussions and detikFood as national leads.
+Bali adds r/PulauDewata, Bali Post, detikBali and NOW! Bali. Check current
+venue notices and actual branches. Use OpenTable for resort guest reports.
+Treat Tripadvisor only as a visitor cross-check.
+Compare travel from the stated base, weather exposure and minimum spend where
+relevant. A shared Bali guide keeps the individual towns separate in My Places.
+[Field examples](community-checks.md#three-field-guides) cover all three areas.
 
 ### Korea
 
@@ -180,7 +172,7 @@ private credentials.
 ## NYC and San Francisco
 
 NYC pairs Eater NY neighborhood reporting with Time Out profiles and r/FoodNYC.
-SF pairs The San Francisco Standard with Eater SF and r/sanfrancisco. Use other
+SF pairs The San Francisco Standard with Eater SF and r/SFFood. Use other
 permitted critics for gaps, including The Infatuation and local newspapers.
 Refresh old accounts and check the official branch. NYC, New York and SF aliases
 continue to work. These guides carry no permission to scrape.

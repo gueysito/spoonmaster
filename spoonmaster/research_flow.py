@@ -15,7 +15,7 @@ from urllib.parse import urlencode, urlsplit
 
 from .cards import plain
 from .ledger import session_key
-from .locales import bundled, place, source_url
+from .locales import dining_city, public_priorities, source_url
 from .outing import DINING_GUIDANCE, VENUE_GUIDANCE
 from .places import nearby
 from .taste import TasteError, text
@@ -126,7 +126,10 @@ CANDIDATE = {
             "type": "string",
             "description": "Google Place ID only if sourced for this branch.",
         },
-        "open_status": {"type": "string", "enum": ["published_open", "closed", "unknown"]},
+        "open_status": {
+            "type": "string",
+            "enum": ["published_open", "closed", "temporary", "unknown"],
+        },
         "constraint_fit": {"type": "string", "enum": ["supported", "conflict", "unknown"]},
         "evidence": {"type": "array", "items": EVIDENCE, "minItems": 1, "maxItems": 6},
         "distance_m": {
@@ -150,8 +153,9 @@ CANDIDATE["properties"]["name"] = {
 PRESENT = schema(
     "spoon_present",
     (
-        "For venue inquiries give the subject first, with status in why. Only if closed, "
-        "add one local alternative. For discovery rank up to three picks. Never pad. "
+        "For venue inquiries give the subject first. Use closed for permanent closures, "
+        "temporary for a break or night off. Only then offer a verified nearby published_open "
+        "alternative with address and explain proximity. Rank up to three discovery picks. "
         "Include actual rejections and gaps for /why. Lead with personal fit, including "
         "drinks or atmosphere. In food give one or two independently praised dishes or drinks. "
         "Include branch address, approximate price with currency and basis, local hours for the "
@@ -416,24 +420,14 @@ class ResearchFlow:
                 self.requests.pop(next(iter(self.requests)))
         # Public source priorities are guidance, never an access grant or membership gate.
         country = args.get("country_code")
-        city = args.get("city")
-        if not city and country and args.get("location"):
-            try:
-                place(country, args["location"])
-                city = args["location"]
-            except TasteError:
-                pass  # A landmark or street address need not be a city.
+        city = dining_city(country, args.get("city"), args.get("location"))
         if self.locales:
             priorities = self.locales.source_context(country, city, session_id)
         else:
-            base = bundled(country, city if country else None)
-            priorities = {
-                "status": base["status"],
-                "sources": (base.get("ladder") or {}).get("sources", base["baseline"]),
-            }
+            priorities = public_priorities(country, city)
         saved = []
         if country and city and profile and profile["enabled"] and not args.get("venue"):
-            saved = nearby(self.taste, session_id, country, city, args["meal"])
+            saved = nearby(self.taste, session_id, country, city, args["meal"], args["location"])
         return json.dumps(
             {
                 "request_id": record["id"],
@@ -663,7 +657,10 @@ class ResearchFlow:
                         raise ValueError("invalid_distance")
                     if not candidate["name"] or not candidate["why"]:
                         raise ValueError("candidate_name_and_reason_required")
-                    if candidate["open_status"] not in ("published_open", "closed", "unknown"):
+                    if (
+                        candidate["open_status"]
+                        not in CANDIDATE["properties"]["open_status"]["enum"]
+                    ):
                         raise ValueError("invalid_hours_status")
                     if candidate["constraint_fit"] not in ("supported", "conflict", "unknown"):
                         raise ValueError("invalid_constraint_status")
@@ -865,7 +862,9 @@ def place_block(item, request, prefix):
         if item["caveat"]:
             lines.append(plain(item["caveat"], 1500))
         return "  \n".join(lines)
-    location = "" if venue else request["location"]
+    location = (
+        (request.get("city") or request.get("location", "")) if venue else request["location"]
+    )
     address = item["address"]
     query = ", ".join(
         filter(
@@ -908,20 +907,26 @@ def render(result, request):
         if not candidates:
             return "I couldn't verify this restaurant from the available sources."
         subject, *candidates = candidates
-        closed = subject["open_status"] == "closed"
-        blocks.append(place_block(subject, request, "Closed · " if closed else ""))
-        if not closed:
+        label = {"closed": "Closed · ", "temporary": "Temporarily unavailable · "}.get(
+            subject["open_status"], ""
+        )
+        blocks.append(place_block(subject, request, label))
+        if not label:
             return blocks[0]
 
     brands = set()
     for item in candidates:
         if (
             item["rejection"]
-            or item["open_status"] == "closed"
+            or item["open_status"] in ("closed", "temporary")
             or item["constraint_fit"] == "conflict"
         ):
             continue
         if subject:
+            if item["open_status"] != "published_open" or not item["address"].strip():
+                continue
+            if subject.get("place_id") and item.get("place_id") == subject["place_id"]:
+                continue
             if all(normal(item[k]) == normal(subject[k]) for k in ("name", "address")):
                 continue
             blocks.append(place_block(item, request, "Nearby alternative · "))

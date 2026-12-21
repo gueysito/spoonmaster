@@ -152,7 +152,7 @@ class TasteStore:
         with self.transaction() as db:
             return self._get(db, owner)
 
-    def places(self, owner, city=None, *, export=False):
+    def places(self, owner, cities=(), *, export=False):
         with self.transaction() as db:
             profile = self._get(db, owner)
             if not export and (not profile or not profile["enabled"]):
@@ -161,14 +161,14 @@ class TasteStore:
                 return []
             if not db.execute("SELECT 1 FROM sqlite_master WHERE name='places'").fetchone():
                 return []
+            clause = " AND city IN (" + ",".join("?" for _ in cities) + ")" if cities else ""
             rows = db.execute(
-                "SELECT data FROM places WHERE owner=? AND (? IS NULL OR city=?) "
-                "ORDER BY rowid DESC",
-                (owner, city, city),
+                "SELECT data FROM places WHERE owner=?" + clause + " ORDER BY rowid DESC",
+                (owner, *cities),
             )
             return [json.loads(row[0]) for row in rows]
 
-    def change_place(self, owner, key, city=None, item=None):
+    def change_place(self, owner, key, city=None, item=None, *, move_to=None):
         with self.transaction() as db:
             profile = self._get(db, owner)
             if not profile or not profile["enabled"]:
@@ -177,18 +177,31 @@ class TasteStore:
                 "CREATE TABLE IF NOT EXISTS places (owner TEXT, id TEXT, city TEXT, "
                 "data TEXT, PRIMARY KEY(owner,id))"
             )
+            if move_to:
+                row = db.execute(
+                    "SELECT data FROM places WHERE owner=? AND id=?", (owner, key)
+                ).fetchone()
+                if not row:
+                    raise TasteError("place_not_found")
+                item = json.loads(row[0])
+                item["collection"] = move_to
+                db.execute(
+                    "UPDATE places SET data=? WHERE owner=? AND id=?",
+                    (json.dumps(item, ensure_ascii=False), owner, key),
+                )
+                return item
             if item is None:
                 if not db.execute(
                     "DELETE FROM places WHERE owner=? AND id=?", (owner, key)
                 ).rowcount:
                     raise TasteError("place_not_found")
+                profile["revision"] += 1
+                self._save(db, owner, profile)
             else:
                 db.execute(
                     "INSERT OR REPLACE INTO places VALUES (?,?,?,?)",
                     (owner, key, city, json.dumps(item, ensure_ascii=False)),
                 )
-            profile["revision"] += 1
-            self._save(db, owner, profile)
 
     def _save(self, db, owner, profile):
         validate_profile(profile)

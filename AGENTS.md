@@ -24,7 +24,8 @@ comparisons are fine. The fetch, overlap and publication rules below still apply
 1. Read [CURRENT-STATE.md](CURRENT-STATE.md), [README.md](README.md) and this file.
 2. Before product or code work, read [docs/prd.md](docs/prd.md) and
    [docs/architecture.md](docs/architecture.md). For source work, read
-   [docs/source-ladders.md](docs/source-ladders.md).
+   [docs/source-ladders.md](docs/source-ladders.md). For any destination addition
+   or refresh follow the [destination SOP](docs/destination-sop.md).
 3. Read [TRACKER.md](TRACKER.md) for the task and [DECISIONS.md](DECISIONS.md) before
    reopening a settled choice. [docs/idea-register.md](docs/idea-register.md) holds
    ideas outside the plan.

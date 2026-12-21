@@ -113,9 +113,16 @@ established by a menu or review. Confirm handling directly with the venue.
 `/spoon companions solo` clears current company and the request without deleting groups.
 Corrections use a full replacement preview. Merging profiles is deferred.
 
-This checkout includes [23 city guides](docs/source-ladders.md#city-roadmap) alongside
-country guidance for Japan, Thailand and Indonesia. A guide tells Hermes which critics,
-specialist publications and local conversations to check. Other cities still work.
+This checkout covers the [23 expansion cities](docs/source-ladders.md#city-roadmap),
+Bangkok and Bali, with country guidance for Japan, Thailand and Indonesia.
+Hermes looks for first-hand comparisons, local critics, current branch details
+and practical differences that matter to your plans. Other cities still work.
+
+Reddit is optional. Hermes can use permitted search excerpts or an authorized tool
+for leads. If a discussion is blocked or unhelpful, it can switch to another
+review source or local reporting. No Reddit login or setup is required.
+See [community examples](docs/community-checks.md) and the
+[guide for adding destinations](docs/destination-sop.md).
 
 Ask in your language. Hermes can search in another language, keep the original evidence
 and explain the picks in yours. Try “¿Dónde comer un buen caldo de res en Seúl?”

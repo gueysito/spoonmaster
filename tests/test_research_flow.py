@@ -106,6 +106,25 @@ class ResearchFlowTests(unittest.TestCase):
         self.assertNotIn("Another place", reply)
         self.assertEqual(reply.count("[Google Maps]"), 1)
 
+    def test_night_off_keeps_map_and_drops_unverified_replacement(self):
+        self.request = json.loads(
+            self.flow.start(
+                {"venue": "Noodle House", "city": "San Francisco", "targets": ["Marina noodles"]},
+                session_id="owner",
+            )
+        )["request_id"]
+        self.research()
+        reply = self.present(
+            [
+                self.candidate(open_status="temporary", address="Marina", hours="Reopens Friday"),
+                self.candidate("Mystery Kitchen"),
+            ]
+        )["text"]
+        self.assertIn("Reopens Friday", reply)
+        self.assertIn("San+Francisco", reply)
+        self.assertNotIn("Mystery Kitchen", reply)
+        self.assertNotIn("Nearby alternative", reply)
+
     def test_closed_subject_preserves_history_and_links_only_one_successor(self):
         self.request = json.loads(
             self.flow.start(
