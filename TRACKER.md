@@ -1,45 +1,33 @@
 # Tracker
 
-The single task authority. Status: `done`, `next`, `in progress`, `planned`, `blocked`, `cut`.
+The single task authority. Status: `done`, `next`, `in progress`, `planned`, `postponed`, `blocked`, `cut`.
 Estimates are hours of build time; reforecast when a task passes twice its estimate.
 
-## Next-version sequence (D-024, 2026-12-09)
+## Next-version sequence
 
-**NOW: T11 order cards.** Required for this version. Start with the existing
-source-led recommendation/output path and preserve evidence, uncertainty and safety
-disclosures. T18 city/source research follows in the feature phase; it need not wait
-for final release checks. No next-version feature work has started in this checkpoint.
+**Next up is T11, a single shortlist for food, drinks or atmosphere.**
+[D-025](DECISIONS.md#d-025-help-people-decide-where-to-go-2026-12-21) replaces
+the earlier card brief and moves profile merging to a later release.
 
-| Order | Work | Exit / dependency |
+| Stage | Work | Outcome |
 |---|---|---|
-| 1. Core features | T11 order cards; T18 broader sources and several additional cities, including V4 source research | Evidence-backed order cards and well-referenced city guidance. Select cities with the owner before implementing their coverage. |
-| 2. Late feature work | T10/V7 profile merging; V5 Tabelog access research | Profile merging comes after core features. Research Tabelog's permitted access late; owner decides whether an allowed route joins this release or is deferred. |
-| 3. Final verification | Finish T12 acceptance, V1/V2 Telegram checks, then T14 substantial security review | Run against the completed feature set. Resolve release-blocking findings and rerun affected checks. Record remaining gaps and owner acceptance. |
-| 4. Final presentation | T17 product/Marketplace copy, banner, screenshot and quick start | Begin after implementation and final verification, once the owner is satisfied. Owner reviews final presentation; catalog publication remains separately approved. |
+| 1 | T11 recommendations | One useful reply. Keep the evidence behind it. Use only routes the current Hermes session allows. |
+| 2 | T18/V4 city coverage | Research 21 additions and refresh two existing guides. Reuse the current source format. |
+| 3 | V5 and release checks | Decide whether permitted Tabelog access adds value. Complete T12, V1/V2 Telegram checks and T14 security review. Resolve blockers. |
+| 4 | T17 Marketplace | After owner satisfaction, finalize the identity, real example, quick start and listing. Publication needs separate approval. |
 
-The next incomplete NOW task is T11, then T18. Individual rows below own status and
-evidence; this sequence does not create a second task list. Continue focused tests
-and changed-boundary security checks during development; only final acceptance and
-the broad release review wait until the end. Preserve passing evidence while its
-inputs remain unchanged. Update the relevant row with each meaningful checkpoint,
-and update CURRENT-STATE when the next action changes.
-
-Open choices: the additional cities and their count, per-city sources, T18 and T14
-estimates, Tabelog inclusion and the release version. Record city choices and source
-findings in [source ladders](docs/source-ladders.md) as T18 progresses. Establish
-estimates before starting expanded work; existing estimates below are historical
-and need confirmation when resumed. The Telegram app connection is later-version
-idea P-17; no app architecture or implementation is included here.
-
-**Historical hackathon stop rule (superseded for this version by D-024):** if the
-spine (T1 to T9) did not work end to end by 2026-11-09, T10 and T11 were to be cut
-in favor of reliability. T11 is now explicitly required and T10 is sequenced late.
+T10/V7 and richer companion features are deferred. Existing saved groups remain
+optional. Review drafts are a backlog idea (I-21). No separate walking mode,
+menu image pipeline or custom map is planned. Reservations require future scope.
+Reforecast historical estimates before building. Keep each change small and
+reuse passing checks when their inputs are unchanged.
 
 ## Repository maintenance
 
 | Date | Work | Status | Evidence |
 |---|---|---|---|
 | 2026-12-19 | Consolidate work on `main` and reconcile catalog records | done | All 48 paired snapshots matched apart from standards evidence. Release `20d0b11` covers the outstanding disclosure and submission notes. Planning commits through `e9a8c8d` follow that release. AGENTS.md requires owner approval for branch exceptions. T11 remains next. |
+| 2026-12-21 | Reconcile product scope and roadmap | done | D-025, front-door principles, revised T11 and T18 city list. Planning only. The published runtime is unchanged. |
 
 ## Phase 0: Repository
 
@@ -80,8 +68,8 @@ Local-pilot exposure; estimate 6 hours total, reforecast before exceeding 12 hou
 
 | ID | Task | Acceptance | Est | Status | Evidence |
 |---|---|---|---|---|---|
-| T10 | Merge profiles (spike `a2a`, else share card) | Merged pick never violates a hard veto; explains fit per person | 3 | planned | D-024: late feature work, after T11/T18 and before final acceptance; V7 verifies the sharing route. |
-| T11 | Order card | Top dishes with evidence counts; local text; no safety promises | 2 | next | D-024: required in the next version and the next build task; implementation not started. |
+| T10 | Merge profiles | Preserve hard constraints and consent | TBD | postponed | D-025 defers T10/V7 beyond this version. |
+| T11 | Simplify the shortlist | Three strong distinct matches when available, reasons, relevant dish or drink highlights, approximate costs, hours and Google Maps venue links. No routine citations or companion questions. Match evidence to the branch. Respect session permissions and preserve privacy. | TBD | next | D-025 supersedes the original T11 scope. Implementation has not started. |
 | T12 | Fresh install, failure cases, privacy controls | After all included features are complete, verify the current PRD and next-version scope on a clean throwaway profile: fresh install, feature flows, failure handling, privacy controls and required native checks; link final Telegram evidence from V1/V2 and record remaining limits | 8 | in progress | D-024: final acceptance follows new features, with affected regression checks throughout development. Historical evidence follows; it does not verify the next version. Reforecast for owner-approved D-018 repairs. Dining transaction, bounded web/map recovery, meal relevance, distinct brands, saved explanations, selectable onboarding, ride links and canonical delivery implemented. 219 tests run locally (one host-only skip). Live native six-choice onboarding completes and saves; same-session `/why` returns the real ledger even on source failure. Tokyo returns three distinct options. Follow-up fixes cover footprint bounds, cross-city crowd baseline, immediate duplicate-call reuse and safe geocoder limits. Code `49d02ed`: all 219 tests pass on Hermes 3.14.9; doctor/validate/scanner pass with 12 tools and 3 hooks. Bali outage recovery returns a Korean BBQ option with Maps/Grab/Gojek links. Both test profiles and roots are independently verified absent. Owner-reported repairs are complete for CLI retest; Telegram V2 and remaining release checks stay separate. |
 | T12b | Discovery latency and repeat-request consistency | Live same-area search returns map candidates; a second cuisine seconds later still gets cards; no cooldown error paths; timeouts classified | 2 | done | D-019. Client/server deadlines 45/30 s from measured 33 to 38 s responses; 10-minute recentered area cache; waiting cooldowns and locks; map query beside the web pass; parallel finalist page reads; 504/socket timeouts report `source_timeout`. 230 local tests pass (one host-only skip), Ruff/standards/diff-check pass. Live Shibuya: first discovery 37.8 s with 853 venues (failed at 15 s before), second cuisine 0.0 s from cache. Hermes host rerun pending. |
 | T13 | README disclosures and catalog entry draft | Disclose host delegation, storage and capabilities; match the catalog entry to the release commit | 1 | done | README disclosures and catalog entry prepared against the public release. The source-led runtime has no direct Overpass backend. |
@@ -126,7 +114,7 @@ profile; saved tastes unchanged. Local suite has one host-only skip.
 | V4 | Permitted free sources beyond Google Places and HotPepper | T18 research: compare broader local/regional sources and APIs for credibility, freshness, coverage, free access, terms and attribution; those two providers are candidates, not the source boundary | planned |
 | V5 | Tabelog terms on automated access | Late-stage research of official terms and permitted access routes; owner decides inclusion in this version or deferral based on evidence; no bypass or assumed access | planned |
 | V6 | Host web tool names for `dispatch_tool` | `web_search` with `query` and `limit` verified from the installed schema; public dispatcher/response contract inspected at 2bd378ed1b8d. Live provider call remains unverified. | done |
-| V7 | `a2a` between two private installs | Late T10 spike after core features; verify the permitted sharing route or use the share-card fallback | planned |
+| V7 | Sharing between private installs | Revisit with T10 only if needed | postponed |
 
 
 ## Owner-approved experience replacement (D-020)
@@ -254,8 +242,8 @@ and separate catalog-publication approval remain required.
 |---|---|---|---|---|---|
 | T17 | Polish product and Marketplace presentation | Owner reviews benefit-led copy and visual direction; one eye-catching 1200 x 600 (2:1) banner and one readable public-safe real-use screenshot; concise quick start; truthful release status, privacy and limitations; technical detail remains linked; catalog-update handoff records exact SHA, matching version/metadata and commit-pinned image URLs after rechecking current catalog requirements. Publication is a separately approved step. | TBD before execution | planned | D-024: final stage after implementation, final checks and owner satisfaction; [brief P-16](docs/idea-register.md#marketplace-presentation-brief-p-16). Presentation work is not implemented or published. |
 
-## Next-version city and source expansion (D-024)
+## Next-version city and source expansion
 
 | ID | Task | Acceptance | Est | Status | Evidence |
 |---|---|---|---|---|---|
-| T18 | Broader source research and well-referenced additional cities | Owner selects several additional cities; research beyond Google Places/HotPepper; each city has specialized reputable local references, source URLs/roles, credibility rationale, cuisine/neighborhood coverage, evidence dates, access/attribution limits and gaps; distinguish independent recommendations from official practical facts; implement selected city guidance in the existing source system and verify fresh, cited dining examples for each city with honest uncertainty | TBD after city selection | planned | D-024 and idea S-11; follows T11 in the feature phase. Cities and sources are not yet selected, researched, implemented or verified. V4 supplies the access/provider comparison; [source ladders](docs/source-ladders.md) owns the city/source findings. Free sources only; accounts and paid APIs retain separate approval. |
+| T18 | City research and coverage | For every [target city](docs/source-ladders.md#city-roadmap), document specialized sources, URLs, roles, credibility, cuisine and neighborhood coverage, dates, access and attribution limits and gaps. Separate recommendations from practical facts. Add or refresh guidance and verify a fresh example with sources recorded internally. | TBD | planned | D-025 and S-11. Two existing guides, 21 new cities. Use V4 to compare free routes beyond Google Places and HotPepper. Accounts and paid APIs require separate approval. |

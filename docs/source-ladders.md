@@ -13,6 +13,24 @@ The model researches through installed host tools, batching independent calls. A
 can be read through available host extraction/browser routes subject to existing access
 controls. No custom fetcher, geocoder or map-first admission remains.
 
+## City roadmap
+
+T18 covers 23 requested cities. New York and San Francisco already have bundled
+guidance. Refresh those two and research the other 21 using the same data format.
+These targets do not establish verified coverage.
+
+| Region | New coverage |
+|---|---|
+| United States | Los Angeles, Chicago, Miami, Austin, Boston, Washington, D.C., Houston, Dallas |
+| Mexico | Mexico City, Guadalajara |
+| Europe | Paris, Rome, London, Lisbon, Porto, Munich, Berlin, Amsterdam |
+| Asia and Australia | Seoul, Singapore, Sydney |
+
+For each city, identify local critics, where diners discuss particular venues
+and where to confirm branch details. Include drinks and atmosphere alongside
+food. Record source dates, access limits and a fresh example in the project.
+Keep research notes out of the default reply.
+
 ## Shared source roles
 
 - Independent local critics, guides and reported reviews: quality and dishes.

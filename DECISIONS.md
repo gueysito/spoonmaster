@@ -282,6 +282,8 @@ when to revisit. Agent recommendations are noted as such.
 
 ## D-024: Next-version scope and finishing order (2026-12-09)
 
+Historical scope. D-025 replaces the T11 deliverable, city selection and group timing.
+
 - Owner requires order cards (T11) in this version. Start there, then expand sources
   and bring several additional cities online through T18. Explore beyond Google
   Places and HotPepper, emphasizing reputable local references specialized to each
@@ -308,3 +310,19 @@ when to revisit. Agent recommendations are noted as such.
   placement of presentation work. The current change records the plan only; it
   neither implements features nor verifies the next release. TRACKER owns task
   states and evidence; CURRENT-STATE points to the next incomplete task.
+
+## D-025: Help people decide where to go (2026-12-21)
+
+- The owner permanently excludes food ordering and payments. Reservations are
+  the only possible future transaction and require a separate decision.
+- Replace the previous T11 brief with one useful shortlist. Explain the fit for
+  food, drinks, atmosphere or company. Include highlights, cost, hours and a
+  Google Maps venue link. Keep sources available on request. Never pad the list.
+- Respect the current Hermes session's tools and permissions. Prefer existing
+  text research. Use the native browser for meaningful gaps. Skip menu image
+  processing, separate walking mode and early partial picks.
+- Use volunteered context. Never require companion details. Retain existing
+  consent and deletion controls. Defer expanded groups and T10/V7.
+- T18 covers the selected cities in the source guide. Keep the remaining D-024
+  verification and publication boundaries. Favor frequent, focused improvements
+  that make deciding easier. Preserve quality when optimizing speed.

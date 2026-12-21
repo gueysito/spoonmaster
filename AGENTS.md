@@ -1,5 +1,14 @@
 # Agent instructions: Spoonmaster
 
+**Keep it simple. Ship small, useful changes often.** Solve the diner's problem
+with the fewest steps. Test the essential behavior and risks that changed, reuse
+valid results and stop. Keep required checks. Skip speculative features, extra
+infrastructure and tests that prove nothing new.
+
+Spoonmaster helps people choose where to eat or drink. **Never build food ordering,
+checkout or payment features.** Reservations would need separate future approval.
+Never require onboarding or a companion questionnaire to find a place.
+
 Standards baseline: adopted 2026-11-08
 
 ## Branch policy

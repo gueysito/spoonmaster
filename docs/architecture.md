@@ -1,7 +1,32 @@
 # Source-led architecture
 
-D-020/D-021 define the current local pilot. [Historical design](history/architecture-map-first.md)
-records the retired implementation; it is not implementation guidance.
+This describes the published 0.1.0 runtime. [Historical design](history/architecture-map-first.md)
+records the retired implementation. See [T11](../TRACKER.md#next-version-sequence)
+for the planned changes.
+
+## Hermes compatibility review (2026-12-21)
+
+Source review against Hermes 1.0.8. Live compatibility still needs verification.
+
+- [Tool Search](https://hermesagent.com/docs/user-guide/features/tool-search) helps
+  the agent find tools available in its session. [Web search and extraction](https://hermesagent.com/docs/user-guide/features/web-search)
+  select providers such as Exa, Parallel or Keenable. Rely on what Hermes exposes
+  at request time. Avoid installation-time provider lists and background scans.
+- [Direct dispatch](https://github.com/NousResearch/hermes-agent/blob/v1.0.8/hermes_cli/plugins_context.py)
+  still calls the registry. [Upstream change #138933](https://github.com/NousResearch/hermes-agent/pull/138933)
+  remains open at review. Prefer native calls subject to session policy. Reuse
+  only successful results tied to the active request. Do not observe unrelated
+  searches or retry a denied action through another route.
+- [Host transcription](https://hermesagent.com/docs/user-guide/features/tts) supplies
+  ordinary text. Keep that path. [Google Maps place links](https://developers.google.com/maps/documentation/urls/get-started)
+  can use an existing place ID or a name and address. No extra mapping service
+  or paid lookup is needed.
+
+T11 can reuse the current flow. Move detailed guidance from `before_turn` to
+`spoon_dine` so unrelated turns stay quiet. Keep identity and consent handling.
+Let new requests interrupt the optional quiz. Use existing source pairs to
+avoid mixing branches. Keep detailed links in `/why` and leave the venue link
+in the shortlist. See the current behavior below.
 
 ## Runtime path
 

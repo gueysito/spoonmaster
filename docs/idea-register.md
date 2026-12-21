@@ -11,26 +11,27 @@ Feature detail lives in [prd.md](prd.md); choices with alternatives in
 | ID | Idea | Status | Reason |
 |---|---|---|---|
 | I-01 | Reject ledger: every candidate and the gate that removed it, expandable | adopted | Makes the agent's checks visible; proves deterministic code |
-| I-02 | Visible thinking: show the questions being answered while working | adopted | Owner request; rendering depends on surface (unverified on Telegram) |
+| I-02 | Progress updates | adopted | D-025 favors one reply. Skip routine research narration. |
 | I-03 | Taste diff after feedback, with scope tags | adopted | Shows learning; the demo's before/after |
-| I-04 | Situational awareness with real math: time, weather, last order, travel | adopted | Deterministic, cheap, feels like judgment |
+| I-04 | Time, weather and travel context | adopted | Use practical details when relevant to the user's choice. |
 | I-05 | Pick, runner-up, wildcard instead of forced price tiers | adopted | D-004 |
 | I-06 | Price-tier mode on request | adopted | Keeps the original tiers available |
-| I-07 | Cards rendered by code: map link, hours, ETA, cost, order, caveat | adopted | Field lesson: prompts skip fields |
+| I-07 | Consistent recommendations with Google Maps, cost and hours | adopted | Keep the decision easy to scan. |
 | I-08 | Dress code on cards | adopted | Usually unknown; inference labeled |
-| I-09 | Order card: top dishes from recent reviews plus show-this local text | adopted | D-024: required in the next version; T11 is the next build task. Depends on review access. |
+| I-09 | A couple of well-regarded dishes or drinks per place | adopted | D-025 replaces the prior T11 brief. Use relevant material already found. |
 | I-10 | Pairwise "this or that" onboarding, images when possible | adopted | Fast, playful; text pairs as fallback |
 | I-11 | Coax with mood and dish ("burger? pizza? something fun?") | adopted | No sommelier vocabulary |
 | I-12 | Dish and attribute level taste, not only cuisines | adopted | Where personalization becomes useful |
 | I-13 | Seasonal and contextual taste (winter vs summer, occasion) | adopted | Context tags from day one; patterns emerge over time |
-| I-14 | Household rules: ages, diet, likes, transport mode, nap and energy windows | adopted | Field-proven family decision rules |
-| I-15 | Merge profiles for group decisions | adopted | D-024: T10 is late feature work, after order cards and city/source expansion. |
+| I-14 | Optional companion preferences | adopted | Use volunteered context. Saved groups require consent. Skip routine party questions. |
+| I-15 | Merge profiles for group decisions | postponed | D-025 defers T10 and V7. |
 | I-16 | Merge via agent-to-agent (bundled `a2a`) | maybe | Present on host, untested; fallback is a share card |
 | I-17 | Fairness memory: whose pick it was last time | roadmap | Delightful, not required for the core |
-| I-18 | Image input: dish, menu, storefront or review screenshot | adopted (stretch) | Also a legitimate route to restricted sources |
-| I-19 | Voice notes in through the agent's existing speech-to-text | roadmap | Only if already set up (D-009) |
+| I-18 | Menu image processing | dismissed | Prefer existing text search, including for a particular dish. |
+| I-19 | Voice notes through host transcription | adopted | Same input path as typed requests. Live channel checks remain open. |
 | I-20 | Voice replies through the agent's text-to-speech | roadmap | Tricky; later |
-| I-21 | Experience-grounded review drafts, copy-ready, never posted | roadmap | Useful tail, not core |
+| I-21 | Draft an editable review from a spoken or typed comment on request | roadmap | Use the diner's experience only. Never post it. Keep saving tastes optional and separate. |
+| I-23 | Find a similar dish or drink somewhere new | roadmap | Match saved flavors and preparation, then explain the difference. Respect exclusions without assuming a complete visit history. |
 | I-22 | Holding pattern when the target is not open yet | adopted | Field lesson |
 
 ## Sources
@@ -40,14 +41,14 @@ Feature detail lives in [prd.md](prd.md); choices with alternatives in
 | S-01 | Per-country source ladders as data | adopted | The core asset |
 | S-02 | Locale scout: find local platforms, editors, writers, channels for any place | adopted | Generalizes ladders beyond tested countries |
 | S-03 | Japan, Thailand, Indonesia ladders from field use | adopted | Field-tested |
-| S-04 | Korea ladder | maybe | Used in the field, never written down; research needed |
+| S-04 | Seoul source guide | adopted | Selected for T18. Local source research still required. |
 | S-05 | Instagram and other social sources focused on the user's area | roadmap | Only through permitted routes |
 | S-06 | Google Places | maybe | Only if a free tier covers use; one candidate in the broader T18/V4 research, not the source boundary. |
 | S-07 | HotPepper Gourmet API | maybe | Only if free; Japan coverage; one candidate in broader T18/V4 research. |
 | S-08 | Tabelog through legitimate tiers | adopted | D-006 access boundaries remain; D-024 places V5 research late, with this version's inclusion conditional on evidence and owner decision. |
 | S-09 | Bulk scraping of review platforms | dismissed | Terms, bot protection, catalog review |
 | S-10 | Averaging ratings across platforms | dismissed | Different scales and audiences |
-| S-11 | Several additional cities with specialized reputable local references and fresh recommendations | adopted | D-024: T18 is next-version scope, beyond Google Places/HotPepper; city choices and sources remain open. Planned, not implemented. |
+| S-11 | Local sources in the [selected cities](source-ladders.md#city-roadmap) | adopted | T18 adds 21 cities and refreshes New York and San Francisco. |
 
 ## Platform and delivery
 
@@ -60,7 +61,7 @@ Feature detail lives in [prd.md](prd.md); choices with alternatives in
 | P-05 | New agent harness | dismissed | Hermes already provides it |
 | P-06 | Desktop panel for the ledger and profile | roadmap | Desktop plugin SDK exists |
 | P-07 | Automatic review posting | postponed | Platform permissions, irreversible public effects |
-| P-08 | Reservations, ordering, payments | postponed | Not part of the core; transactional risk |
+| P-08 | Reservations | maybe | Separate future decision. Food ordering and payments are permanently excluded. |
 | P-09 | Background GPS and movement history | dismissed | Privacy; user-initiated location is enough |
 | P-10 | Accounts, subscriptions, consumer SaaS | postponed | Not needed to prove plugin value |
 | P-11 | Opaque learned-ranking models | postponed | Transparent profile first |
@@ -83,7 +84,7 @@ before starting the presentation. The current checkpoint records this sequence o
 - Lead with the dining benefit. Candidate opening:
   "Less scrolling. A better answer to 'where should we eat?'" Final copy is not approved.
 - Start with one distinctive 1200 x 600 (2:1) banner and one readable real-use
-  screenshot of the pick, alternatives, reasoning and source links. Preview the
+  screenshot of three recommendations, reasons and Google Maps links. Preview the
   visual direction with the owner before finalizing. Additional images are optional.
 - Order the README around the promise, a real example, short benefits, installation
   and one example request. Keep privacy, limitations and required disclosures clear;

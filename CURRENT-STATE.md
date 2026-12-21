@@ -1,7 +1,7 @@
 # Current state
 
-The next-version plan is recorded; feature implementation has not started. Order cards
-are the next build task, followed by broader sources and several additional cities.
+The next build task is a simpler shortlist for food, drinks or atmosphere (D-025).
+This roadmap revision changes no runtime behavior.
 The existing public MIT runtime retains its native-browser permission boundary.
 
 ## Existing runtime verification (not next-version acceptance)
@@ -19,13 +19,10 @@ The existing public MIT runtime retains its native-browser permission boundary.
 
 ## Next action
 
-Start T11 order cards, then T18 city/source expansion. Select the additional cities
-with the owner before implementing coverage; city names, count and T18 estimate remain open.
-Follow the [next-version sequence](TRACKER.md#next-version-sequence-d-024-2026-12-09):
-core features → late profile merging/Tabelog research → final acceptance, Telegram and
-security checks → owner satisfaction → product/Marketplace presentation.
-Tabelog inclusion is conditional; a Telegram app connection is for a later version.
-Update the owning tracker rows with implementation and verification evidence as work proceeds.
+Start T11 with one reply, three strong choices when available and a Google Maps
+venue link for each. Follow the [roadmap](TRACKER.md#next-version-sequence) for
+T18 city sources, conditional Tabelog research, final checks and Marketplace work.
+Companion expansion and profile merging are deferred.
 
 Hermes merged [catalog PR #153203](https://github.com/NousResearch/hermes-agent/pull/153203)
 on 2026-11-12. The [Marketplace listing](https://hermesagent.com/marketplace/spoonmaster)

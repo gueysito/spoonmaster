@@ -1,7 +1,13 @@
 # Spoonmaster
 
-A Hermes plugin for choosing where to eat using local reviews, current venue facts
-and your optional tastes. [Spoonmaster 0.1.0 is listed in the Hermes Marketplace](https://hermesagent.com/marketplace/spoonmaster).
+**Keep it simple.** Help people decide where to eat or drink. Ship small improvements
+often, test what matters and avoid unnecessary features, steps and repeat checks.
+
+Tell Hermes what sounds good, whether it's a particular dish, a great cocktail
+or a quiet place to catch up. Spoonmaster helps you choose. **It will never
+place food orders or take payments.** It does not make reservations.
+
+[Spoonmaster 0.1.0 is listed in the Hermes Marketplace](https://hermesagent.com/marketplace/spoonmaster).
 Current implementation and verification: [CURRENT-STATE](CURRENT-STATE.md) and [TRACKER](TRACKER.md).
 
 Tell the agent where you are or plan to be and what sounds good. A city or neighborhood
@@ -94,7 +100,7 @@ established by a menu or review. Confirm handling directly with the venue.
 
 `/spoon companions list` views groups; `delete <label> confirm` removes a group;
 `/spoon companions solo` clears current company and the request without deleting groups.
-Corrections use a full replacement preview. Cross-agent profile merging remains planned.
+Corrections use a full replacement preview. Merging profiles is deferred.
 
 Bundled source lists cover Japan, Thailand, Indonesia, NYC and SF; the same research
 principles apply elsewhere. Ask to view or edit a city's sources. The profile tool can
