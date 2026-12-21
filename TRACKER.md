@@ -5,7 +5,7 @@ Estimates are hours of build time; reforecast when a task passes twice its estim
 
 ## Next-version sequence
 
-**Phase 1 is implemented. Next up is T18/V4, all 23 city guides.**
+**Phase 2 is complete. Next up is Phase 3, familiar flavors and review drafts.**
 [D-025](DECISIONS.md#d-025-help-people-decide-where-to-go-2026-12-21) replaces
 the earlier card brief and moves profile merging to a later release.
 
@@ -116,7 +116,7 @@ profile; saved tastes unchanged. Local suite has one host-only skip.
 | V1 | Can a plugin send images in Telegram? | Final-stage check on the actual Telegram surface after new features; retain evidence of display or the supported fallback | planned |
 | V2 | Do Telegram expandable quotes, `ask_choice` buttons and `tel:` links work? | Final-stage channel checks after new features; verify display, button actions and phone-link taps; retain text/visible-number fallbacks | planned |
 | V3 | SemVer value for `requires_hermes` | [v2026.9.24 package metadata](https://github.com/NousResearch/hermes-agent/blob/v2026.9.24/pyproject.toml): 0.21.5; manifest declares >=0.21.5. Installed-runtime compatibility passed T3; a pristine minimum-version matrix was not run. | done |
-| V4 | Permitted free sources beyond Google Places and HotPepper | T18 research: compare broader local/regional sources and APIs for credibility, freshness, coverage, free access, terms and attribution; those two providers are candidates, not the source boundary | planned |
+| V4 | Permitted free sources beyond Google Places and HotPepper | T18 research: compare broader local/regional sources and APIs for credibility, freshness, coverage, free access, terms and attribution; those two providers are candidates, not the source boundary | done · [Access comparison](docs/source-ladders.md#access-and-attribution-comparison). Use existing permitted host tools. No new API, account or payment. |
 | V5 | Tabelog terms on automated access | Late-stage research of official terms and permitted access routes; owner decides inclusion in this version or deferral based on evidence; no bypass or assumed access | planned |
 | V6 | Host web tool names for `dispatch_tool` | `web_search` with `query` and `limit` verified from the installed schema; public dispatcher/response contract inspected at 2bd378ed1b8d. Live provider call remains unverified. | done |
 | V7 | Sharing between private installs | Revisit with T10 only if needed | postponed |
@@ -251,4 +251,4 @@ and separate catalog-publication approval remain required.
 
 | ID | Task | Acceptance | Est | Status | Evidence |
 |---|---|---|---|---|---|
-| T18 | City research and coverage | For every [target city](docs/source-ladders.md#city-roadmap), document specialized sources, URLs, roles, credibility, cuisine and neighborhood coverage, dates, access and attribution limits and gaps. Separate recommendations from practical facts. Add or refresh guidance and verify a fresh example with sources recorded internally. | TBD before build | in progress | D-026. On 2026-12-21 reviewed an editorial source and diner discussion for each of 23 cities. All 21 additions, two refreshes and per-city verification remain required before release. V4 compares free routes. Accounts and paid APIs require separate approval. |
+| T18 | City research and coverage | For every [target city](docs/source-ladders.md#city-roadmap), document specialized sources, URLs, roles, credibility, cuisine and neighborhood coverage, dates, access and attribution limits and gaps. Separate recommendations from practical facts. Add or refresh guidance and verify a fresh example with sources recorded internally. | 8 | done | 2026-12-21. Bundled 21 additions and refreshed NYC/SF. [Source guide](docs/source-ladders.md#city-roadmap) and [city checks](docs/city-checks.md) link 110 distinct pages. All 23 guide lookups and two-source replays passed. Hermes 1.0.7 passed doctor, validation, 125 tests and cleanup. Live ranking, translation quality and speed remain unmeasured. |

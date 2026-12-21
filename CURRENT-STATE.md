@@ -1,15 +1,19 @@
 # Current state
 
-Phase 1 (T11) is implemented on `main`. The checkout gives one shortlist with
-up to three places, fit, highlights, estimated cost, hours and Google Maps links.
-`/why` retains the comparison and sources. Native Hermes tools perform research.
-Unrelated chats receive no dining guidance. A new request pauses the optional quiz.
+Phases 1 and 2 are implemented on `main`. Spoonmaster gives up to three
+distinct picks with reasons, highlights, cost, hours and Google Maps links.
+`/why` retains the comparison and sources. Hermes runs the research.
 
-## Phase 1 verification
+## Phase 2 verification
 
-- Hermes 1.0.7 on Python 3.14.9 passed validation and 123 tests with synthetic tool results.
-- The three dining tool descriptions total 1,250 bytes, down from 3,676 at `6217bcb`.
-- Live model quality, provider behavior and end-to-end speed need field verification.
+- [23 city guides](docs/source-ladders.md#city-roadmap) include 21 additions and two
+  refreshes. The guides use local-language evidence and keep native venue names.
+- [City checks](docs/city-checks.md) cover 110 distinct public pages across both
+  research tables and 46 excerpts replayed in 23 cases. All selected the intended
+  guide and retained the source links. The largest guide response was 1,233 bytes.
+- Hermes 1.0.7 on Python 3.14.9 passed doctor, validation and 125 tests in a
+  disposable profile. Profile and temporary files were removed.
+- Live model ranking, translation quality and latency still need field verification.
 
 ## Existing runtime verification (not next-version acceptance)
 
@@ -26,11 +30,10 @@ Unrelated chats receive no dining guidance. A new request pauses the optional qu
 
 ## Next action
 
-Phase 2 (T18/V4) is next. The [source guide](docs/source-ladders.md#city-roadmap)
-documents all 23 cities. Integrate 21 additions, refresh two guides and verify each.
-Follow the [roadmap](TRACKER.md#next-version-sequence) for personalization, review
-drafts, conditional Tabelog research, final checks and Marketplace work. D-026
-requires one complete update before seeking catalog review.
+Phase 3 is next. I-23 helps find familiar flavors at new places. I-21 drafts
+editable reviews on request. Follow the [roadmap](TRACKER.md#next-version-sequence)
+for optional Tabelog research and final checks. D-026 requires the full update
+and owner approval before Marketplace submission.
 Companion expansion and profile merging are deferred.
 
 Hermes merged [catalog PR #153203](https://github.com/NousResearch/hermes-agent/pull/153203)

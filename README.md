@@ -78,8 +78,15 @@ established by a menu or review. Confirm handling directly with the venue.
 `/spoon companions solo` clears current company and the request without deleting groups.
 Corrections use a full replacement preview. Merging profiles is deferred.
 
-Bundled source lists cover Japan, Thailand, Indonesia, NYC and SF; the same research
-principles apply elsewhere. Ask to view or edit a city's sources. The profile tool can
+This checkout includes [23 city guides](docs/source-ladders.md#city-roadmap) alongside
+country guidance for Japan, Thailand and Indonesia. A guide tells Hermes which critics,
+specialist publications and local conversations to check. Other cities still work.
+
+Ask in your language. Hermes can search in another language, keep the original evidence
+and explain the picks in yours. Try “¿Dónde comer un buen caldo de res en Seúl?”
+Spoonmaster can use Korean reviews and keep the Hangul name handy for Maps.
+
+See [one researched example per city](docs/city-checks.md). Ask to view or edit a city's sources. The profile tool can
 stage an attributed replacement; `/spoon locale confirm <token>` saves it for review
 within 30 days. `/spoon locale show <country> <city>` displays it and
 `/spoon locale forget <country> <city>` removes it. Source-list management is optional

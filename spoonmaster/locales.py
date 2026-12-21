@@ -96,13 +96,19 @@ def bundled(country, city=None):
         data = json.loads(raw)
         if data["version"] != 1 or not isinstance(data["countries"], dict):
             raise ValueError
-        ladder = data.get("cities", {}).get(place(country, city)) if city else None
+        # Aliases apply to public guides only. Existing private list keys stay intact.
+        if isinstance(city, str):
+            city = city.replace(",", " ")
+        key = place(country, city) if city else None
+        key = data.get("aliases", {}).get(key, key)
+        ladder = data.get("cities", {}).get(key)
+        reviewed = data["cities_reviewed_on"] if ladder else data["reviewed_on"]
         ladder = ladder or data["countries"].get(country)
         return {
             "status": "bundled" if ladder else "scout_needed",
             "baseline": data["baseline"],
             "ladder": ladder,
-            "reviewed_on": data["reviewed_on"],
+            "reviewed_on": reviewed,
             "basis": data["basis"],
             "limits": "Source priorities are guidance, not additional enabled adapters. "
             "Never average rating scales or infer review content, quality or current facts.",

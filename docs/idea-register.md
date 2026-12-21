@@ -41,14 +41,14 @@ Feature detail lives in [prd.md](prd.md); choices with alternatives in
 | S-01 | Per-country source ladders as data | adopted | The core asset |
 | S-02 | Locale scout: find local platforms, editors, writers, channels for any place | adopted | Generalizes ladders beyond tested countries |
 | S-03 | Japan, Thailand, Indonesia ladders from field use | adopted | Field-tested |
-| S-04 | Seoul source guide | adopted | Selected for T18. Local source research still required. |
+| S-04 | Seoul source guide | adopted | Bundled with Korean-language sources in T18. See the [Myeongdong example](city-checks.md#asia-and-australia). |
 | S-05 | Instagram and other social sources focused on the user's area | roadmap | Only through permitted routes |
 | S-06 | Google Places | maybe | Only if a free tier covers use; one candidate in the broader T18/V4 research, not the source boundary. |
 | S-07 | HotPepper Gourmet API | maybe | Only if free; Japan coverage; one candidate in broader T18/V4 research. |
 | S-08 | Tabelog through legitimate tiers | adopted | D-006 access boundaries remain; D-024 places V5 research late, with this version's inclusion conditional on evidence and owner decision. |
 | S-09 | Bulk scraping of review platforms | dismissed | Terms, bot protection, catalog review |
 | S-10 | Averaging ratings across platforms | dismissed | Different scales and audiences |
-| S-11 | Local sources in the [selected cities](source-ladders.md#city-roadmap) | adopted | T18 adds 21 cities and refreshes New York and San Francisco. |
+| S-11 | Local sources in the [selected cities](source-ladders.md#city-roadmap) | adopted | T18 bundled 21 additions and refreshed New York and San Francisco. |
 
 ## Platform and delivery
 

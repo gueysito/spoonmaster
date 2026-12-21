@@ -1,6 +1,6 @@
 # Source-led architecture
 
-This describes the Phase 1 checkout. The Marketplace still pins 0.1.0.
+This describes the Phase 2 checkout. The Marketplace still pins 0.1.0.
 See the [roadmap](../TRACKER.md#next-version-sequence) for release scope.
 
 ## Hermes compatibility review (2026-12-21)
@@ -85,7 +85,14 @@ The model is instructed to keep private health details out of public searches.
 
 ## Source lists and delivery
 
-Bundled source priorities cover Japan, Thailand, Indonesia, NYC and SF. Optional
+Bundled source priorities cover Japan, Thailand, Indonesia and
+[23 cities](source-ladders.md#city-roadmap). Country-scoped city aliases apply
+only to public guides. They leave existing private list keys intact. Each request
+returns the relevant sources only. Hermes searches local-language terms and keeps
+quotes in the original language for matching. The model writes the answer in the
+user's language, including any labels or caveats. No translation service is added.
+
+Optional
 `spoon_profile` actions `sources_get` and `sources_propose` support reviewing/replacing
 private city lists. Direct `/spoon locale confirm` commits a preview. Confirmed lists
 guide `spoon_dine` when established city/country are supplied; expired/unavailable lists

@@ -48,6 +48,7 @@ START = schema(
     (
         "Find places for food, drinks or atmosphere. Start with the stated area and intent "
         "(meal), plus targets for initial native searches. Ask only for essential missing context. "
+        "Include city and country_code when clear. Use local-language queries from the start. "
         "Use transcribed speech like text. No personal details in public queries. "
         "If targets are missing, declare via spoon_research. "
         "Replace on changed intent. Cancel with action=cancel and request_id before acknowledging."
@@ -151,7 +152,9 @@ PRESENT = schema(
         "requested time, and only material caveats. Omit unsupported details. Never promise "
         "allergy safety. Mark closures and conflicts. Hard distance limits need verified distance. "
         "For each venue use a short exact quote and its URL for that branch, or evidence_id "
-        "and source_index from spoon_research. No extra lookups for citations. Relay text verbatim."
+        "and source_index from spoon_research. Keep quotes verbatim in their source language. "
+        "Write display fields, unknowns and coverage in the user's language. "
+        "No extra citation lookups."
     ),
     {
         "request_id": STRING,
@@ -386,14 +389,14 @@ class ResearchFlow:
             while len(self.requests) > 100:
                 self.requests.pop(next(iter(self.requests)))
         # Public source priorities are guidance, never an access grant or membership gate.
+        country = args.get("country_code")
+        city = args.get("city")
+        if not city and country and args["location"].replace(" ", "").isalpha():
+            city = args["location"]
         if self.locales:
-            priorities = self.locales.source_context(
-                args.get("country_code"), args.get("city"), session_id
-            )
+            priorities = self.locales.source_context(country, city, session_id)
         else:
-            base = bundled(
-                args.get("country_code"), args.get("city") if args.get("country_code") else None
-            )
+            base = bundled(country, city if country else None)
             priorities = {
                 "status": base["status"],
                 "sources": (base.get("ladder") or {}).get("sources", base["baseline"]),
@@ -700,8 +703,8 @@ class ResearchFlow:
                     "text": result,
                     "delivered": False,
                     "instruction": (
-                        "Display the returned text verbatim as your normal final response. "
-                        "No separate cards were posted. Do not omit alternatives."
+                        "Show every pick in the user's language. Translate remaining labels and "
+                        "caveats as needed. Preserve names, uncertainty, numbers and Maps URLs."
                     ),
                 },
                 ensure_ascii=False,
@@ -832,12 +835,12 @@ def render(result, request):
         maps = "https://www.google.com/maps/search/?" + urlencode(params)
         lines = [f"**{shown}. {plain(item['name'])}**", plain(item["why"], 1500)]
         if item["food"]:
-            lines.append("Highlights · " + plain(item["food"]))
+            lines.append(plain(item["food"]))
         price = plain(item["price"]) if item["price"] else "Price unconfirmed"
         hours = plain(item["hours"]) if item["hours"] else "Hours unconfirmed"
         if (
             item["open_status"] == "unknown"
-            and item["hours"]
+            and any(char.isdigit() for char in item["hours"])
             and "unconfirmed" not in hours.lower()
         ):
             hours += " (opening unconfirmed)"

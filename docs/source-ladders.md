@@ -9,15 +9,17 @@ requiring perfect spelling. Search snippets establish only what their text suppo
 
 `spoon_dine` supplies bundled guidance and prefers confirmed private city sources when
 an established city/country is supplied. Unknown or expired lists never block a meal.
-The model researches through installed host tools, batching independent calls. A page
+Hermes can run independent native searches together. A page
 can be read through available host extraction/browser routes subject to existing access
 controls. No custom fetcher, geocoder or map-first admission remains.
 
 ## City roadmap
 
-**All 23 cities ship together in the next update.** Refresh New York City and
-San Francisco and add the other 21. The following is the research record for
-T18, separate from the guidance actually bundled in `spoonmaster/data/ladders.json`.
+**All 23 cities are bundled for the next release.** New York and San Francisco
+have refreshed guides. The tables below preserve the wider research trail. The
+[city checks](city-checks.md) add a real example, source pairs and branch checks
+for each city. The [plugin data](../spoonmaster/data/ladders.json) contains the
+short list that Hermes receives, with a specific job for each source.
 
 ### How to use the sources
 
@@ -34,6 +36,12 @@ discussion and article may cover different venues. Never transfer a claim
 between them. Keep attribution in the research record and available on request.
 Use permitted public text only. Skip restricted pages, accounts and paid routes.
 
+Search with native spellings and scripts even if the user speaks another
+language. Preserve the original quotation and URL internally. Explain the fit
+in the user's language, keeping the local venue name and useful dish names.
+For example, a Spanish request for a clear soup in Seoul can lead to a Korean
+search for `명동 곰탕 내포`. Explain what the cuts mean before recommending it.
+
 ### United States
 
 | City | Editorial starting point | Why use it | Diner discussion and checks |
@@ -41,7 +49,7 @@ Use permitted public text only. Skip restricted pages, accounts and paid routes.
 | New York City | [Eater NY · Robert Sietsema](https://ny.eater.com/maps/best-jackson-heights-restaurants-food-queens-nyc) · 2024-03 | Jackson Heights neighborhood reporting identifies specialties beyond Manhattan. | [r/FoodNYC](https://www.reddit.com/r/FoodNYC/comments/1vuf9k4/99_ranch_food_court_master_hong_noodle_house/) · Flushing noodle comparisons. Check Queens branch and current stall tenancy. |
 | San Francisco | [The San Francisco Standard · Sara Deseran](https://sfstandard.com/2025/02/12/viet-quan-vietnamese-restaurant/) · 2025-02 | A Parkside Vietnamese review breaks down the dishes and the bill. | [r/sanfrancisco](https://www.reddit.com/r/sanfrancisco/comments/1pce7d0/best_burrito_in_the_mission/) · Mission burritos. The sample thread is archived. Look for recent updates and check moves. |
 | Los Angeles | [Eater LA · Mona Holmes](https://la.eater.com/neighborhood-guides/294380/sapp-coffee-shop-review) · 2025-10 | A focused Thai Town noodle review is useful for choosing a dish. | [r/FoodLosAngeles](https://www.reddit.com/r/FoodLosAngeles/comments/1x576rz/roasted_duck_by_pa_ord_thai_town/) · Roast duck and noodles in Thai Town. Keep neighboring shops and distant LA districts separate. |
-| Chicago | [Chicago Magazine · John Kessler](https://www.chicagomag.com/2026/06/15/chicagos-50-best-restaurants-2/) · 2026-07 | Critic shortlist spanning tasting menus and food trucks. Use the public introduction only where access stops. | [r/chicagofood](https://www.reddit.com/r/chicagofood/comments/1xinmlu/has_anyone_tried_pizzeria_gabbo_in_west_loop_yet/) · West Loop pizza and seating. Verify service style and availability with the venue. |
+| Chicago | [Chicago Magazine · 50 Best](https://www.chicagomag.com/2026/06/15/chicagos-50-best-restaurants-2/) · 2026 edition | The public ranking locates West Loop and Little Village options. Use full reviews for dishes. | [r/chicagofood](https://www.reddit.com/r/chicagofood/comments/1xinmlu/has_anyone_tried_pizzeria_gabbo_in_west_loop_yet/) · West Loop pizza and seating. Verify service style and availability with the venue. |
 | Miami | [Eater Miami · Allison Ramirez and Amber Love Bond](https://miami.eater.com/maps/best-restaurants-little-havana-miami) · 2026-05 | Little Havana reporting separates traditional Cuban cooking from newer interpretations. | [r/Miami](https://www.reddit.com/r/Miami/comments/1h1mhy1/cuban_sandwich_recommendations/) · Cuban sandwiches. Compare the exact neighborhood and seek recent local posts over visitor memories. |
 | Austin | [Eater Austin · Veronica Meewes](https://austin.eater.com/maps/best-tacos-austin) · 2026-08 | City taco map compares styles and vendors. Start with the filling the diner likes. | [r/austinfood](https://www.reddit.com/r/austinfood/comments/1v9b2mn/paprika_tacos/) · Paprika and other taco spots. Confirm truck location, opening days and sellouts. |
 | Boston | [Boston Magazine · Best of Boston](https://www.bostonmagazine.com/best-of-boston/dining/) · 2026 | Category picks give separate leads for seafood, drinks and neighborhood dining. | [r/boston](https://www.reddit.com/r/boston/comments/1tlkeju/whats_your_favorite_vietnamese_spot/) · Vietnamese recommendations in Dorchester and Chinatown. Match the exact branch and transit area. |
@@ -77,9 +85,24 @@ Use permitted public text only. Skip restricted pages, accounts and paid routes.
 | Singapore | [ieatishootipost · Leslie Tay](https://ieatishootipost.sg/katong-laksa-will-the-original-katong-laksa-please-stand-up/) · 2019-03 update | Katong laksa history explains style and lineage. Never carry forward old prices or addresses. | [r/SingaporeEats](https://www.reddit.com/r/SingaporeEats/comments/1wqfjnd/best_laksa_in_singapore/) · Broth and sambal preferences. Verify the stall number, service hours and centre closures separately. |
 | Sydney | [Broadsheet Sydney · Dan Cunningham](https://www.broadsheet.com.au/sydney/guides/best-restaurants-newtown) · 2024-06 | Newtown guide covers King Street food, bars and drinks by setting. | [r/foodies_sydney](https://www.reddit.com/r/foodies_sydney/comments/1tx5zu1/newtown_ideas/) · Newtown date-night ideas. Verify kitchen hours, booking needs and changes of operator. |
 
-For release, verify a fresh dining example for each city using that city's
-bundled guidance. Record the sources and any uncertainty with T18. The research
-links above establish useful leads only.
+## Access and attribution comparison
+
+V4 review, 2026-12-21. The free route for this release uses permitted Hermes
+search and reading tools. No provider sign-up or direct API integration is
+required. Access depends on the source and session. Keep author, publication,
+date when available and the specific page with the research. Link the source
+on request. A source that requires additional display credit can be used only
+when its conditions are met. Never bypass a paywall or a failed permission check.
+
+| Route | What it establishes | Access and decision |
+|---|---|---|
+| Critics and specialist guides | Dish, room and service detail from a dated visit. Lists can miss neighborhoods or trail a menu change. | Use available public coverage. Verify the byline, visit, sponsorship and date. Keep the original link. No republication of reviews. |
+| Local discussions and regional reviews | Recent texture, waits, value and disagreement. A post is one visit. Korean [Polle](https://polle.com/place/15TVAR/%ED%95%98%EB%8F%99%EA%B4%80) and [DiningCode](https://www.diningcode.com/profile.php?rid=Hb8688CMZCBd) add branch-level context. | Use permitted public results or user-provided material. Keep links, omit handles. No comment harvesting. [Reddit developer access](https://support.reddithelp.com/hc/en-us/articles/14945211791892-Developer-Platform-Accessing-Reddit-Data) requires separate permissions for programmatic use. |
+| Official venue pages | The actual address, services and posted hours. Sites can be stale, especially on holidays. | Check named branch pages where allowed. Use a current notice over old listings. A menu alone cannot prove popularity. |
+| [Google Places](https://developers.google.com/maps/documentation/places/web-service/reference/rest/v1/places) | Wide place coverage, but at most five relevance-sorted reviews per place. | [Storage and attribution rules](https://developers.google.com/maps/documentation/places/web-service/policies) apply to API content. Continue linking to Maps. No Places ingestion. |
+| [Hot Pepper Gourmet](https://webservice.recruit.co.jp/doc/hotpepper/reference.html) | Japanese restaurant search and listings. Limited fit for these 23 cities. | Requires registration and [display credit](https://webservice.recruit.co.jp/doc/hotpepper/guideline.html). No new account or integration. |
+| [Kakao Local](https://developers.kakao.com/docs/latest/ko/local/dev-guide) | Korean keyword, category and address matching, including 음식점. Helpful for branch identity, insufficient for dish quality. | App key required. No API enabled. Check terms and attribution before any future integration. |
+| [OpenStreetMap Nominatim](https://operations.osmfoundation.org/policies/nominatim/) | Optional location lookup with uneven venue detail. No dish reviews. | Public server requires attribution and limits requests to one per second, with additional restrictions. No direct geocoding needed. |
 
 ## Shared source roles
 
@@ -128,8 +151,9 @@ the spot is worth the drive from the current base.
 
 ### Korea
 
-Used in the field; no ladder was written down. Candidates to research, not field-tested:
-Naver Map, Kakao Map, Catch Table, Blue Ribbon Survey, Michelin Guide Seoul.
+The Seoul city guide combines Korean MICHELIN reviews, local reporting and 뽈레.
+Korean-language examples use the exact road address and branch. Outside Seoul,
+scout the local area. There is no nationwide Korean default.
 
 ## 3. Access tiers for restricted sites (Tabelog and similar)
 
@@ -150,16 +174,11 @@ private credentials.
 
 ## NYC and San Francisco
 
-NYC prioritizes The Infatuation NYC, Eater NY, the New York Times dining coverage
-where accessible and Michelin where relevant. SF prioritizes The Infatuation SF,
-Eater SF, San Francisco Chronicle dining coverage where accessible and Michelin.
-Local writers/community coverage can fill cuisine or neighborhood gaps. Official
-branch sites establish practical facts. Bundled URLs, roles and access labels live in
-`spoonmaster/data/ladders.json`; NYC/New York and SF aliases resolve consistently.
-
-Lists apply as research guidance to every city, including future private additions.
-No source is sufficient merely because it appears in the list. Distinguish a review,
-an unvisited directory entry, a booking listing and a venue's own marketing.
+NYC pairs Eater NY neighborhood reporting with Time Out profiles and r/FoodNYC.
+SF pairs The San Francisco Standard with Eater SF and r/sanfrancisco. Use other
+permitted critics for gaps, including The Infatuation and local newspapers.
+Refresh old accounts and check the official branch. NYC, New York and SF aliases
+continue to work. These guides carry no permission to scrape.
 
 ## Reusable private city lists
 

@@ -283,6 +283,27 @@ class ResearchFlowTests(unittest.TestCase):
             "text", self.present([self.candidate(evidence=[{"url": url, "quote": "Fresh broth."}])])
         )
 
+    def test_original_language_quote_supports_a_reply_in_another_language(self):
+        self.body = {"url": "https://example.com/noodles", "text": "맑은 국물과 쫄깃한 면"}
+        self.research()
+        pick = self.candidate(
+            name="서울 국수",
+            why="Te gustan los caldos claros.",
+            food="Fideos de textura firme",
+            price="Precio sin confirmar",
+            hours="Horario sin confirmar",
+            caveat="",
+            evidence=[{"url": self.body["url"], "quote": self.body["text"]}],
+        )
+        reply = self.present([pick])
+        self.assertIn("서울 국수", reply["text"])
+        self.assertIn("caldos claros", reply["text"])
+        self.assertNotIn("unconfirmed", reply["text"])
+        self.assertNotIn(self.body["text"], reply["text"])
+        self.assertIn("user's language", reply["instruction"])
+        pick["evidence"][0]["quote"] = "caldos claros"
+        self.assertIn("error", self.present([pick]))
+
     def test_start_returns_only_relevant_source_guidance(self):
         result = json.loads(
             self.flow.start(

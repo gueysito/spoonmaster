@@ -1,7 +1,7 @@
 {
   "version": 1,
   "reviewed_on": "2026-11-09",
-  "basis": "Approved field ladders plus researched NYC/SF priorities; source reputation does not grant extraction rights.",
+  "basis": "Country guides and 23 researched city guides. Source reputation does not grant access rights.",
   "baseline": [
     {
       "name": "TripAdvisor",
@@ -243,205 +243,250 @@
       ]
     }
   },
+  "cities_reviewed_on": "2026-12-21",
+  "aliases": {
+    "US:nueva york": "US:new york city",
+    "US:la": "US:los angeles",
+    "US:l.a.": "US:los angeles",
+    "US:los ángeles": "US:los angeles",
+    "US:washington": "US:washington dc",
+    "US:washington d.c.": "US:washington dc",
+    "US:washington d.c": "US:washington dc",
+    "US:dc": "US:washington dc",
+    "US:d.c.": "US:washington dc",
+    "MX:ciudad de méxico": "MX:mexico city",
+    "MX:ciudad de mexico": "MX:mexico city",
+    "MX:cdmx": "MX:mexico city",
+    "MX:méxico df": "MX:mexico city",
+    "MX:méxico d.f.": "MX:mexico city",
+    "MX:gdl": "MX:guadalajara",
+    "FR:parís": "FR:paris",
+    "IT:roma": "IT:rome",
+    "GB:londres": "GB:london",
+    "PT:lisboa": "PT:lisbon",
+    "PT:oporto": "PT:porto",
+    "DE:münchen": "DE:munich",
+    "DE:munchen": "DE:munich",
+    "DE:muenchen": "DE:munich",
+    "DE:múnich": "DE:munich",
+    "DE:berlín": "DE:berlin",
+    "NL:ámsterdam": "NL:amsterdam",
+    "KR:서울": "KR:seoul",
+    "KR:서울시": "KR:seoul",
+    "KR:서울특별시": "KR:seoul",
+    "KR:seúl": "KR:seoul",
+    "SG:新加坡": "SG:singapore",
+    "SG:singapura": "SG:singapore",
+    "SG:singapur": "SG:singapore",
+    "AU:sídney": "AU:sydney"
+  },
   "cities": {
     "US:new york city": {
       "name": "New York City",
       "sources": [
-        {
-          "name": "Eater New York City",
-          "domains": [
-            "ny.eater.com"
-          ],
-          "roles": [
-            "quality",
-            "local_opinion"
-          ],
-          "access": "search_or_user_content",
-          "reason": "Neighborhood guides, essential lists and new openings; search evidence only."
-        },
-        {
-          "name": "The Infatuation",
-          "domains": [
-            "theinfatuation.com"
-          ],
-          "roles": [
-            "quality",
-            "local_opinion"
-          ],
-          "access": "search_or_user_content",
-          "reason": "Occasion-focused editorial reviews; no direct extraction. Retain original evidence and dates."
-        },
-        {
-          "name": "New York Times",
-          "domains": [
-            "nytimes.com"
-          ],
-          "roles": [
-            "quality",
-            "local_opinion"
-          ],
-          "access": "search_or_user_content",
-          "reason": "Local critic reference; no paywall bypass or subscription dependency."
-        },
-        {
-          "name": "Michelin Guide",
-          "domains": [
-            "guide.michelin.com"
-          ],
-          "roles": [
-            "quality"
-          ],
-          "access": "search_or_user_content",
-          "reason": "Stars, Bib Gourmand and selected listings are distinct guide recognition, not live availability."
-        },
-        {
-          "name": "Google Maps",
-          "domains": [
-            "google.com"
-          ],
-          "roles": [
-            "navigation"
-          ],
-          "access": "link_only",
-          "reason": "User-facing maps and review cross-check links; no Places API or scraping."
-        },
-        {
-          "name": "Yelp",
-          "domains": [
-            "yelp.com"
-          ],
-          "roles": [
-            "local_opinion"
-          ],
-          "access": "search_or_user_content",
-          "reason": "Crowd-review reference only through attributed search snippets or user content; no direct access."
-        },
-        {
-          "name": "OpenTable",
-          "domains": [
-            "opentable.com"
-          ],
-          "roles": [
-            "booking",
-            "local_opinion"
-          ],
-          "access": "search_or_user_content",
-          "reason": "Diner-review and reservation references, not proof of current availability."
-        },
-        {
-          "name": "Venue website",
-          "domains": [],
-          "roles": [
-            "current_facts",
-            "booking"
-          ],
-          "access": "host_permitted",
-          "reason": "Published hours/menu/contact facts through available host tools with normal access controls."
-        }
-      ],
-      "notes": [
-        "Research-backed source priorities, not field-tested coverage or access permission.",
-        "Enforce the requested radius; city and regional guide coverage are not interchangeable."
+        {"name": "Eater NY", "domains": ["ny.eater.com"], "roles": ["quality"], "access": "search_or_user_content", "reason": "Robert Sietsema on immigrant kitchens. Search by regional style and neighborhood, e.g. Jackson Heights aguachile."},
+        {"name": "Time Out New York", "domains": ["timeout.com"], "roles": ["quality"], "access": "search_or_user_content", "reason": "Reported profiles for the people, preparation and atmosphere behind a specialty."},
+        {"name": "r/FoodNYC", "domains": ["reddit.com"], "roles": ["local_opinion"], "access": "search_or_user_content", "reason": "Compare specific dishes and stalls in Queens. Verify moves and current stall tenancy."},
+        {"name": "Venue website", "domains": [], "roles": ["current_facts"], "access": "host_permitted", "reason": "Match borough, cross street and stall. Check the actual counter's menu."}
       ]
     },
     "US:san francisco": {
       "name": "San Francisco",
       "sources": [
-        {
-          "name": "Eater San Francisco",
-          "domains": [
-            "sf.eater.com"
-          ],
-          "roles": [
-            "quality",
-            "local_opinion"
-          ],
-          "access": "search_or_user_content",
-          "reason": "Neighborhood guides, essential lists and new openings; search evidence only."
-        },
-        {
-          "name": "The Infatuation",
-          "domains": [
-            "theinfatuation.com"
-          ],
-          "roles": [
-            "quality",
-            "local_opinion"
-          ],
-          "access": "search_or_user_content",
-          "reason": "Occasion-focused editorial reviews; no direct extraction. Retain original evidence and dates."
-        },
-        {
-          "name": "San Francisco Chronicle",
-          "domains": [
-            "sfchronicle.com"
-          ],
-          "roles": [
-            "quality",
-            "local_opinion"
-          ],
-          "access": "search_or_user_content",
-          "reason": "Local critic reference; no paywall bypass or subscription dependency."
-        },
-        {
-          "name": "Michelin Guide",
-          "domains": [
-            "guide.michelin.com"
-          ],
-          "roles": [
-            "quality"
-          ],
-          "access": "search_or_user_content",
-          "reason": "Stars, Bib Gourmand and selected listings are distinct guide recognition, not live availability."
-        },
-        {
-          "name": "Google Maps",
-          "domains": [
-            "google.com"
-          ],
-          "roles": [
-            "navigation"
-          ],
-          "access": "link_only",
-          "reason": "User-facing maps and review cross-check links; no Places API or scraping."
-        },
-        {
-          "name": "Yelp",
-          "domains": [
-            "yelp.com"
-          ],
-          "roles": [
-            "local_opinion"
-          ],
-          "access": "search_or_user_content",
-          "reason": "Crowd-review reference only through attributed search snippets or user content; no direct access."
-        },
-        {
-          "name": "OpenTable",
-          "domains": [
-            "opentable.com"
-          ],
-          "roles": [
-            "booking",
-            "local_opinion"
-          ],
-          "access": "search_or_user_content",
-          "reason": "Diner-review and reservation references, not proof of current availability."
-        },
-        {
-          "name": "Venue website",
-          "domains": [],
-          "roles": [
-            "current_facts",
-            "booking"
-          ],
-          "access": "host_permitted",
-          "reason": "Published hours/menu/contact facts through available host tools with normal access controls."
-        }
-      ],
-      "notes": [
-        "Research-backed source priorities, not field-tested coverage or access permission.",
-        "Enforce the requested radius; city and regional guide coverage are not interchangeable."
+        {"name": "The San Francisco Standard", "domains": ["sfstandard.com"], "roles": ["quality"], "access": "search_or_user_content", "reason": "Sara Deseran for dish-level comparisons, service and the bill. Search Parkside Vietnamese beyond pho."},
+        {"name": "Eater SF", "domains": ["sf.eater.com"], "roles": ["quality"], "access": "search_or_user_content", "reason": "Sunset and Parkside guides, openings and changes. Separate neighborhood lists from visits."},
+        {"name": "r/sanfrancisco", "domains": ["reddit.com"], "roles": ["local_opinion"], "access": "search_or_user_content", "reason": "Mission burrito debates reveal grilling and tortilla preferences. Look for new visits."},
+        {"name": "Venue website", "domains": [], "roles": ["current_facts"], "access": "host_permitted", "reason": "Check the SF storefront and latest menu. Don't import East Bay hours."}
+      ]
+    },
+    "US:los angeles": {
+      "name": "Los Angeles",
+      "sources": [
+        {"name": "Eater LA", "domains": ["la.eater.com"], "roles": ["quality"], "access": "search_or_user_content", "reason": "Mona Holmes for Thai Town specialties and neighborhood reporting. Compare boat noodles and jade noodles."},
+        {"name": "Time Out Los Angeles", "domains": ["timeout.com"], "roles": ["quality"], "access": "search_or_user_content", "reason": "Individual reviews for drinks and signature dishes. Recheck old menu details."},
+        {"name": "r/FoodLosAngeles", "domains": ["reddit.com"], "roles": ["local_opinion"], "access": "search_or_user_content", "reason": "Thai Town roast duck, prices and portions by exact shop. Check whether a reviewer ate there or had delivery."},
+        {"name": "Venue website", "domains": [], "roles": ["current_facts"], "access": "host_permitted", "reason": "Match Hollywood Boulevard street number and kitchen hours. Respect travel limits."}
+      ]
+    },
+    "US:chicago": {
+      "name": "Chicago",
+      "sources": [
+        {"name": "Chicago Magazine", "domains": ["chicagomag.com"], "roles": ["discovery"], "access": "search_or_user_content", "reason": "Use critic lists for neighborhood leads from West Loop to Little Village. A ranking alone cannot support a dish."},
+        {"name": "Time Out Chicago", "domains": ["timeout.com"], "roles": ["quality"], "access": "search_or_user_content", "reason": "Amy Cavanaugh and team for menu detail, sharing and room fit. Look beyond tasting menus."},
+        {"name": "r/chicagofood", "domains": ["reddit.com"], "roles": ["local_opinion"], "access": "search_or_user_content", "reason": "Recent West Loop pasta changes, pizza styles, counter seating and waits."},
+        {"name": "Venue website", "domains": [], "roles": ["current_facts"], "access": "host_permitted", "reason": "Check the restaurant's current service menu. Pasta and special menus rotate."}
+      ]
+    },
+    "US:miami": {
+      "name": "Miami",
+      "sources": [
+        {"name": "Eater Miami", "domains": ["miami.eater.com"], "roles": ["quality"], "access": "search_or_user_content", "reason": "Little Havana guide for Cuban, Dominican and Salvadoran kitchens. Search Calle Ocho and sándwich cubano."},
+        {"name": "Time Out Miami", "domains": ["timeout.com"], "roles": ["quality"], "access": "search_or_user_content", "reason": "Falyn Wood on Cubano preparation, house pickles and bread. Separate press and fillings."},
+        {"name": "r/Miami", "domains": ["reddit.com"], "roles": ["local_opinion"], "access": "search_or_user_content", "reason": "Compare sandwich texture and value by shop. Prefer recent local visits to visitor nostalgia."},
+        {"name": "Venue website", "domains": [], "roles": ["current_facts"], "access": "host_permitted", "reason": "Confirm the Calle Ocho branch versus Coral Gables or a food hall."}
+      ]
+    },
+    "US:austin": {
+      "name": "Austin",
+      "sources": [
+        {"name": "Eater Austin", "domains": ["austin.eater.com"], "roles": ["quality"], "access": "search_or_user_content", "reason": "Veronica Meewes on independent taco counters and trucks. Search by filling, tortilla or breakfast style."},
+        {"name": "MICHELIN Guide Austin", "domains": ["guide.michelin.com"], "roles": ["quality"], "access": "search_or_user_content", "reason": "Inspector notes on masa, preparation and signatures. Covers selected restaurants only."},
+        {"name": "r/austinfood", "domains": ["reddit.com"], "roles": ["local_opinion"], "access": "search_or_user_content", "reason": "Compare texture, value and sellouts. Weigh uneven visits alongside acclaim."},
+        {"name": "Venue website", "domains": [], "roles": ["current_facts"], "access": "host_permitted", "reason": "Check truck location, service days and the difference between counter and tasting menus."}
+      ]
+    },
+    "US:boston": {
+      "name": "Boston",
+      "sources": [
+        {"name": "The Food Lens", "domains": ["thefoodlens.com"], "roles": ["quality"], "access": "search_or_user_content", "reason": "Dorchester Vietnamese sandwiches, bread, pickles and filling combinations. Search bánh mì and Fields Corner."},
+        {"name": "Boston Magazine", "domains": ["bostonmagazine.com"], "roles": ["quality"], "access": "search_or_user_content", "reason": "Best of Boston for seafood, drinks and occasions. Filter Cambridge and other nearby towns."},
+        {"name": "r/boston", "domains": ["reddit.com"], "roles": ["local_opinion"], "access": "search_or_user_content", "reason": "Compare pho, portion size and alternatives across Chinatown and Dorchester."},
+        {"name": "Venue website", "domains": [], "roles": ["current_facts"], "access": "host_permitted", "reason": "Check the street address, seats versus takeaway, transit area and today’s service."}
+      ]
+    },
+    "US:washington dc": {
+      "name": "Washington DC",
+      "sources": [
+        {"name": "Washingtonian", "domains": ["washingtonian.com"], "roles": ["quality"], "access": "search_or_user_content", "reason": "Ann Limpert and team for regional comparisons, including Ethiopian platters. Filter to the District."},
+        {"name": "DonRockwell.com", "domains": ["donrockwell.com"], "roles": ["local_opinion"], "access": "search_or_user_content", "reason": "Restaurant threads compare branches, kitfo and vegetable combinations. Check post dates."},
+        {"name": "r/washdc", "domains": ["reddit.com"], "roles": ["local_opinion"], "access": "search_or_user_content", "reason": "Local Ethiopian debates across Shaw, H Street and beyond. Keep Maryland and Virginia distinct."},
+        {"name": "Venue website", "domains": [], "roles": ["current_facts"], "access": "host_permitted", "reason": "Check NW versus NE and the exact branch before using posted hours."}
+      ]
+    },
+    "US:houston": {
+      "name": "Houston",
+      "sources": [
+        {"name": "Houstonia", "domains": ["houstoniamag.com"], "roles": ["quality"], "access": "search_or_user_content", "reason": "Asiatown on Bellaire spans several cuisines and miles. Search by specialty, not just district."},
+        {"name": "Eater Houston", "domains": ["houston.eater.com"], "roles": ["quality"], "access": "search_or_user_content", "reason": "Compare Viet-Cajun boils, seasoning, seafood styles and branch changes."},
+        {"name": "r/HoustonFood", "domains": ["reddit.com"], "roles": ["local_opinion"], "access": "search_or_user_content", "reason": "Dish-specific Vietnamese leads. Match EaDo, Bellaire Boulevard or the market location."},
+        {"name": "Venue website", "domains": [], "roles": ["current_facts"], "access": "host_permitted", "reason": "Check the exact suite, crawfish season, market pricing and service hours."}
+      ]
+    },
+    "US:dallas": {
+      "name": "Dallas",
+      "sources": [
+        {"name": "D Magazine", "domains": ["dmagazine.com"], "roles": ["quality"], "access": "search_or_user_content", "reason": "Brian Reinhart revisits restaurants for changed menus, drinks and service. Look for the latest visit."},
+        {"name": "Eater Dallas", "domains": ["dallas.eater.com"], "roles": ["quality"], "access": "search_or_user_content", "reason": "Taco styles and closure updates. Separate Deep Ellum, Fort Worth and suburban picks."},
+        {"name": "r/dallasfood", "domains": ["reddit.com"], "roles": ["local_opinion"], "access": "search_or_user_content", "reason": "Local breakfast taco debates surface tortilla and filling preferences. Check city limits."},
+        {"name": "Venue website", "domains": [], "roles": ["current_facts"], "access": "host_permitted", "reason": "Separate counter and dine-in addresses, especially Main versus Elm in Deep Ellum."}
+      ]
+    },
+    "MX:mexico city": {
+      "name": "Mexico City",
+      "sources": [
+        {"name": "Chilango", "domains": ["chilango.com"], "roles": ["quality"], "access": "search_or_user_content", "reason": "Busca taquerías por colonia, corte, salsa y turno. Include less publicized areas beyond Roma and Condesa."},
+        {"name": "Guía MICHELIN México", "domains": ["guide.michelin.com"], "roles": ["quality"], "access": "search_or_user_content", "reason": "Spanish inspector notes for tacos al pastor, preparation and room. Coverage is selective."},
+        {"name": "r/MexicoCity", "domains": ["reddit.com"], "roles": ["local_opinion"], "access": "search_or_user_content", "reason": "Busca tacos al pastor, suadero y gringas. Weigh local disagreement against visitor lists."},
+        {"name": "Venue website", "domains": [], "roles": ["current_facts"], "access": "host_permitted", "reason": "Confirm colonia, alcaldía, street and evening service. A daytime storefront can change use."}
+      ]
+    },
+    "MX:guadalajara": {
+      "name": "Guadalajara",
+      "sources": [
+        {"name": "El Informador", "domains": ["informador.mx"], "roles": ["quality"], "access": "search_or_user_content", "reason": "Search birria de chivo, tatemada, consomé and colonia. Compare Talpita with Las Nueve Esquinas."},
+        {"name": "Guía MICHELIN Jalisco", "domains": ["guide.michelin.com"], "roles": ["quality"], "access": "search_or_user_content", "reason": "Spanish reviews distinguish meat, portion formats and atmosphere in the Centro."},
+        {"name": "r/Guadalajara", "domains": ["reddit.com"], "roles": ["local_opinion"], "access": "search_or_user_content", "reason": "Tapatío discussion of cuts and branches. Separate Guadalajara from Zapopan and outlying towns."},
+        {"name": "Venue website", "domains": [], "roles": ["current_facts"], "access": "host_permitted", "reason": "Confirm the exact birriería, meat, morning hours and possible sellouts."}
+      ]
+    },
+    "FR:paris": {
+      "name": "Paris",
+      "sources": [
+        {"name": "Le Fooding", "domains": ["lefooding.com"], "roles": ["quality"], "access": "search_or_user_content", "reason": "Chercher par arrondissement, bistrot, assiette et ambiance sonore. Read the critic's reservations too."},
+        {"name": "Time Out Paris", "domains": ["timeout.fr"], "roles": ["quality"], "access": "search_or_user_content", "reason": "French visits for vins nature, sharing, service pace and changing dishes in the 11e."},
+        {"name": "r/ParisTravelGuide", "domains": ["reddit.com"], "roles": ["local_opinion"], "access": "search_or_user_content", "reason": "Visitor experiences for waits and nearby options. Cross-check in French with local reporting."},
+        {"name": "Venue website", "domains": [], "roles": ["current_facts"], "access": "host_permitted", "reason": "Confirm street, arrondissement, formule, service and current fillings on the carte."}
+      ]
+    },
+    "IT:rome": {
+      "name": "Rome",
+      "sources": [
+        {"name": "Scatti di Gusto", "domains": ["scattidigusto.it"], "roles": ["quality"], "access": "search_or_user_content", "reason": "Cerca trattoria, carbonara, guanciale e quartiere. Look for technique and branch-specific reporting."},
+        {"name": "Katie Parla", "domains": ["katieparla.com"], "roles": ["discovery"], "access": "search_or_user_content", "reason": "Rome specialist on Testaccio, Trastevere and holiday service exceptions. Use only for the stated dates."},
+        {"name": "r/roma", "domains": ["reddit.com"], "roles": ["local_opinion"], "access": "search_or_user_content", "reason": "Italian carbonara comparisons and osterie by quartiere. Look for firsthand detail over superlatives."},
+        {"name": "Venue website", "domains": [], "roles": ["current_facts"], "access": "host_permitted", "reason": "Separate Testaccio and Prati. Check turni, giorno di chiusura and holiday notices."}
+      ]
+    },
+    "GB:london": {
+      "name": "London",
+      "sources": [
+        {"name": "Hot Dinners", "domains": ["hot-dinners.com"], "roles": ["discovery"], "access": "search_or_user_content", "reason": "Gavin Hanly on Soho openings, occasion and kitchen changes. Distinguish previews from reviews."},
+        {"name": "MICHELIN Guide London", "domains": ["guide.michelin.com"], "roles": ["quality"], "access": "search_or_user_content", "reason": "Inspector notes on spice, regional influences, grills and counter atmosphere."},
+        {"name": "r/LondonFood", "domains": ["reddit.com"], "roles": ["local_opinion"], "access": "search_or_user_content", "reason": "Ask by specific dish or setting. Check solo counter experiences, heat and value."},
+        {"name": "Venue website", "domains": [], "roles": ["current_facts"], "access": "host_permitted", "reason": "Check the exact street, kitchen service, current menu and service charge."}
+      ]
+    },
+    "PT:lisbon": {
+      "name": "Lisbon",
+      "sources": [
+        {"name": "Time Out Lisboa", "domains": ["timeout.pt"], "roles": ["quality"], "access": "search_or_user_content", "reason": "Alfredo Lacerda and local critics on tascas and Portuguese cooking. Check the visit date separately from list updates."},
+        {"name": "Lisboa Secreta", "domains": ["lisboasecreta.co"], "roles": ["discovery"], "access": "search_or_user_content", "reason": "Pesquisar tasca, prato do dia, meia dose e bairro. Use for discovery, then check the actual serving size."},
+        {"name": "NiT", "domains": ["nit.pt"], "roles": ["discovery"], "access": "search_or_user_content", "reason": "Portuguese reporting on branches, moves and encerramentos. Look for newer local reporting before relying on lists."},
+        {"name": "r/lisboa", "domains": ["reddit.com"], "roles": ["local_opinion"], "access": "search_or_user_content", "reason": "Local Portuguese tasca and almoço comparisons. Check the named rua against tourist recommendations."},
+        {"name": "Venue website", "domains": [], "roles": ["current_facts"], "access": "host_permitted", "reason": "Verify closures, almoço versus jantar and whether the quoted price is for a shared travessa."}
+      ]
+    },
+    "PT:porto": {
+      "name": "Porto",
+      "sources": [
+        {"name": "Time Out Porto", "domains": ["timeout.pt"], "roles": ["quality"], "access": "search_or_user_content", "reason": "Pesquisar francesinha com ovo, molho e cerveja por zona. Distinguish Baixa from Paranhos."},
+        {"name": "Guia da Francesinha", "domains": ["guiadafrancesinha.pt"], "roles": ["quality"], "access": "search_or_user_content", "reason": "Single-dish specialist for sauce balance and portions. Match the street before using any verdict."},
+        {"name": "r/porto", "domains": ["reddit.com"], "roles": ["local_opinion"], "access": "search_or_user_content", "reason": "Search molho picante versus doce. Keep Vila Nova de Gaia and nearby councils separate."},
+        {"name": "Venue website", "domains": [], "roles": ["current_facts"], "access": "host_permitted", "reason": "Check rua, size, egg supplement, sauce and kitchen hours at that location."}
+      ]
+    },
+    "DE:munich": {
+      "name": "Munich",
+      "sources": [
+        {"name": "Mit Vergnügen München", "domains": ["muenchen.mitvergnuegen.com"], "roles": ["quality"], "access": "search_or_user_content", "reason": "Suche nach Wirtshaus, Biergarten und Stadtviertel. Compare Altstadt atmosphere with quieter districts."},
+        {"name": "IN München", "domains": ["in-muenchen.de"], "roles": ["discovery"], "access": "search_or_user_content", "reason": "Local listings for Knödel variations, room and Biergarten in der Au. Check seasonal changes."},
+        {"name": "r/Munich", "domains": ["reddit.com"], "roles": ["local_opinion"], "access": "search_or_user_content", "reason": "Compare Schnitzel breading and meat in German. Distinguish Kalb from Schwein."},
+        {"name": "Venue website", "domains": [], "roles": ["current_facts"], "access": "host_permitted", "reason": "Verify Küchenzeiten separately from closing time and seasonal garden service."}
+      ]
+    },
+    "DE:berlin": {
+      "name": "Berlin",
+      "sources": [
+        {"name": "Berlin Food Stories", "domains": ["berlinfoodstories.com"], "roles": ["quality"], "access": "search_or_user_content", "reason": "Per Meurling on yaprak versus vegetable kebabs, Wedding and Kreuzberg. Recheck older addresses."},
+        {"name": "TAG24 Berlin", "domains": ["tag24.de"], "roles": ["discovery"], "access": "search_or_user_content", "reason": "Search Ladenumzug, neuer Standort and Kiez for moves such as Rüyam in Schöneberg."},
+        {"name": "r/doener", "domains": ["reddit.com"], "roles": ["local_opinion"], "access": "search_or_user_content", "reason": "Compare Gemüse Döner, sauces, meat, bread and queues. Include Berlin and the street in searches."},
+        {"name": "Venue website", "domains": [], "roles": ["current_facts"], "access": "host_permitted", "reason": "Confirm Straße and Hausnummer. Distinguish relocated shops from namesakes."}
+      ]
+    },
+    "NL:amsterdam": {
+      "name": "Amsterdam",
+      "sources": [
+        {"name": "Gault&Millau Nederland", "domains": ["gault-millau.nl"], "roles": ["quality"], "access": "search_or_user_content", "reason": "Zoek wijnbar, wijn per glas, bistro en menu. Read Dutch tasting notes for wine and food pairings."},
+        {"name": "Your Little Black Book", "domains": ["yourlittleblackbook.me"], "roles": ["discovery"], "access": "search_or_user_content", "reason": "De Pijp terrace discovery by time of day, drinks and occasion. Check season and promotional labels."},
+        {"name": "r/Amsterdam", "domains": ["reddit.com"], "roles": ["local_opinion"], "access": "search_or_user_content", "reason": "Compare individual dishes, heat and neighborhood favorites. Check for recent return visits."},
+        {"name": "Venue website", "domains": [], "roles": ["current_facts"], "access": "host_permitted", "reason": "Confirm à la carte versus fixed courses, terrace season and kitchen hours."}
+      ]
+    },
+    "KR:seoul": {
+      "name": "Seoul",
+      "sources": [
+        {"name": "미쉐린 가이드 서울", "domains": ["guide.michelin.com"], "roles": ["quality"], "access": "search_or_user_content", "reason": "Search in Korean by 동, 본점 and dish. Compare 곰탕 broth, 양지 and 내포 at the named branch."},
+        {"name": "Korea JoongAng Daily", "domains": ["koreajoongangdaily.com"], "roles": ["quality"], "access": "search_or_user_content", "reason": "Woo Ji-won for regional soup styles and seasonal variations beyond central Seoul."},
+        {"name": "뽈레 Polle", "domains": ["polle.com"], "roles": ["local_opinion"], "access": "search_or_user_content", "reason": "Korean visit reports on texture, portions, 혼밥 and shared seating. Match the Hangul name and road address."},
+        {"name": "Venue website", "domains": [], "roles": ["current_facts"], "access": "host_permitted", "reason": "Confirm 본점 versus 직영점, break time, last service and possible early sellout."}
+      ]
+    },
+    "SG:singapore": {
+      "name": "Singapore",
+      "sources": [
+        {"name": "联合早报", "domains": ["zaobao.com.sg"], "roles": ["quality"], "access": "search_or_user_content", "reason": "Search 加东叻沙, 椰浆 and 参峇. Chinese neighborhood reporting for broth, sambal and station access."},
+        {"name": "ieatishootipost", "domains": ["ieatishootipost.sg"], "roles": ["quality"], "access": "search_or_user_content", "reason": "Leslie Tay for hawker history and Katong laksa styles. Historical prices and locations need refreshing."},
+        {"name": "r/SingaporeEats", "domains": ["reddit.com"], "roles": ["local_opinion"], "access": "search_or_user_content", "reason": "Compare light versus coconut-rich gravy, sambal and dine-in texture by stall."},
+        {"name": "Venue website", "domains": [], "roles": ["current_facts"], "access": "host_permitted", "reason": "Check exact unit, outlet-only specials, rest days and hawker centre closures."}
+      ]
+    },
+    "AU:sydney": {
+      "name": "Sydney",
+      "sources": [
+        {"name": "Broadsheet Sydney", "domains": ["broadsheet.com.au"], "roles": ["quality"], "access": "search_or_user_content", "reason": "Dan Cunningham and local venue profiles for Newtown bars, snacks and drinks by setting."},
+        {"name": "Time Out Sydney", "domains": ["timeout.com"], "roles": ["quality"], "access": "search_or_user_content", "reason": "Avril Treasure and local writers on King Street and the Inner West for cuisine, price and occasion."},
+        {"name": "r/foodies_sydney", "domains": ["reddit.com"], "roles": ["local_opinion"], "access": "search_or_user_content", "reason": "Recent Newtown walks and date nights. Look for noise, bar seating and cocktail preferences."},
+        {"name": "Venue website", "domains": [], "roles": ["current_facts"], "access": "host_permitted", "reason": "Confirm suburb, operator and kitchen hours separately from bar hours."}
       ]
     }
   }

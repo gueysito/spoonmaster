@@ -91,6 +91,44 @@ class LocaleTests(unittest.TestCase):
             self.assertEqual(bundled(country)["status"], "bundled")
         self.assertEqual(bundled("KR")["status"], "scout_needed")
 
+    def test_city_guides_match_local_names_and_keep_source_roles_distinct(self):
+        cities = {
+            "US": [
+                "NYC",
+                "SF",
+                "Los Ángeles",
+                "Chicago",
+                "Miami",
+                "Austin",
+                "Boston",
+                "Washington, D.C.",
+                "Houston",
+                "Dallas",
+            ],
+            "MX": ["Ciudad de México", "Guadalajara"],
+            "FR": ["Paris"],
+            "IT": ["Roma"],
+            "GB": ["London"],
+            "PT": ["Lisboa", "Porto"],
+            "DE": ["München", "Berlin"],
+            "NL": ["Amsterdam"],
+            "KR": ["서울"],
+            "SG": ["新加坡"],
+            "AU": ["Sydney"],
+        }
+        names = set()
+        for country, labels in cities.items():
+            for label in labels:
+                with self.subTest(city=label):
+                    guide = bundled(country, label)["ladder"]
+                    names.add(guide["name"])
+                    self.assertEqual(guide, bundled(country, guide["name"])["ladder"])
+                    roles = {role for source in guide["sources"] for role in source["roles"]}
+                    self.assertTrue({"quality", "local_opinion", "current_facts"} <= roles)
+        self.assertEqual(len(names), 23)
+        self.assertIsNone(bundled("US", "Paris")["ladder"])
+        self.assertFalse(self.path.exists())
+
     def test_proposal_needs_direct_confirmation_and_survives_new_session_after_saving(self):
         result = self.tool("propose", "PT", "Lisbon", sources=SOURCES)
         self.assertFalse(self.path.exists())
