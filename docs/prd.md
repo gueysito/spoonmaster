@@ -96,10 +96,12 @@ The [next-version sequence](../TRACKER.md#next-version-sequence) follows D-025.
 The changes below are planned.
 
 - T11 simplifies the reply and research path as described above.
-- T18 expands beyond Google Places/HotPepper to several owner-selected additional
-  cities. Each needs reputable specialized local references, dated evidence,
+- T18 includes all 23 selected cities in this release, using sources beyond
+  Google Places and HotPepper. Each needs specialized local references, dated evidence,
   neighborhood/cuisine context, permitted access and fresh examples with sources
   recorded for verification. See the [city list](source-ladders.md#city-roadmap).
+- I-23 uses familiar tastes to explain new food or drink options. I-21 drafts
+  a review on request from the diner's own account, even with taste memory off.
 - T10/V7 profile merging is deferred. V5 Tabelog research comes late. Inclusion
   in this version depends on access evidence and the owner's decision.
 - Finish T12 acceptance and V1/V2 Telegram images, quotes, buttons and phone-link
@@ -110,7 +112,7 @@ The changes below are planned.
   Final owner review and catalog-publication approval remain separate.
 
 A Telegram app connected to the plugin (P-17) is a later-version possibility only.
-Voice replies, social integrations and review drafts retain
+Voice replies and social integrations retain
 their conditional/roadmap status unless separately selected. This plan does not
 reopen completed T12d acceptance or authorize new accounts, paid APIs or live-agent
 installs. Existing T13 disclosures remain mandatory for the final presentation.

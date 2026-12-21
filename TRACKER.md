@@ -9,15 +9,19 @@ Estimates are hours of build time; reforecast when a task passes twice its estim
 [D-025](DECISIONS.md#d-025-help-people-decide-where-to-go-2026-12-21) replaces
 the earlier card brief and moves profile merging to a later release.
 
+**One release, all 23 cities** (D-026). These are development steps within
+the same update. Complete them before seeking catalog review.
+
 | Stage | Work | Outcome |
 |---|---|---|
 | 1 | T11 recommendations | One useful reply. Keep the evidence behind it. Use only routes the current Hermes session allows. |
-| 2 | T18/V4 city coverage | Research 21 additions and refresh two existing guides. Reuse the current source format. |
-| 3 | V5 and release checks | Decide whether permitted Tabelog access adds value. Complete T12, V1/V2 Telegram checks and T14 security review. Resolve blockers. |
-| 4 | T17 Marketplace | After owner satisfaction, finalize the identity, real example, quick start and listing. Publication needs separate approval. |
+| 2 | T18/V4 city coverage | Bundle and verify 21 additions and two refreshed guides. Reuse the current source format. |
+| 3 | I-23 and I-21 personalization | Find familiar flavors at new places. Turn volunteered feedback into editable reviews on request. Keep taste memory optional. |
+| 4 | V5 and release checks | Decide whether permitted Tabelog access adds value. Complete T12, V1/V2 Telegram checks and T14 security review. Resolve blockers. |
+| 5 | T17 Marketplace | After owner satisfaction, finalize the orange mascot, real example, quick start and listing. Publication needs separate approval. |
 
 T10/V7 and richer companion features are deferred. Existing saved groups remain
-optional. Review drafts are a backlog idea (I-21). No separate walking mode,
+optional. No separate walking mode,
 menu image pipeline or custom map is planned. Reservations require future scope.
 Reforecast historical estimates before building. Keep each change small and
 reuse passing checks when their inputs are unchanged.
@@ -246,4 +250,4 @@ and separate catalog-publication approval remain required.
 
 | ID | Task | Acceptance | Est | Status | Evidence |
 |---|---|---|---|---|---|
-| T18 | City research and coverage | For every [target city](docs/source-ladders.md#city-roadmap), document specialized sources, URLs, roles, credibility, cuisine and neighborhood coverage, dates, access and attribution limits and gaps. Separate recommendations from practical facts. Add or refresh guidance and verify a fresh example with sources recorded internally. | TBD | planned | D-025 and S-11. Two existing guides, 21 new cities. Use V4 to compare free routes beyond Google Places and HotPepper. Accounts and paid APIs require separate approval. |
+| T18 | City research and coverage | For every [target city](docs/source-ladders.md#city-roadmap), document specialized sources, URLs, roles, credibility, cuisine and neighborhood coverage, dates, access and attribution limits and gaps. Separate recommendations from practical facts. Add or refresh guidance and verify a fresh example with sources recorded internally. | TBD before build | in progress | D-026. On 2026-12-21 reviewed an editorial source and diner discussion for each of 23 cities. All 21 additions, two refreshes and per-city verification remain required before release. V4 compares free routes. Accounts and paid APIs require separate approval. |

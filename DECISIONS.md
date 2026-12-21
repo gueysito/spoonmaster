@@ -326,3 +326,18 @@ Historical scope. D-025 replaces the T11 deliverable, city selection and group t
 - T18 covers the selected cities in the source guide. Keep the remaining D-024
   verification and publication boundaries. Favor frequent, focused improvements
   that make deciding easier. Preserve quality when optimizing speed.
+
+## D-026: One complete update (2026-12-21)
+
+The owner approved one release covering the full roadmap below. Small commits
+are welcome. Do not split the cities into later releases.
+
+- Include T11, all 23 cities in T18, personalized dish and drink discovery
+  and optional review drafts. Optimize the time to three good choices. Treat
+  performance targets as goals, never a reason to weaken a recommendation.
+- Use the orange mascot from direction A. Echo the Hermes visual style lightly
+  while keeping Spoonmaster distinct.
+- Finish implementation and verification before seeking Marketplace review.
+  A push to this repository publishes source. Changing the reviewed version
+  requires a separate [catalog pull request](https://hermesagent.com/docs/developer-guide/plugins/catalog-submission)
+  with owner approval.

@@ -30,8 +30,8 @@ Feature detail lives in [prd.md](prd.md); choices with alternatives in
 | I-18 | Menu image processing | dismissed | Prefer existing text search, including for a particular dish. |
 | I-19 | Voice notes through host transcription | adopted | Same input path as typed requests. Live channel checks remain open. |
 | I-20 | Voice replies through the agent's text-to-speech | roadmap | Tricky; later |
-| I-21 | Draft an editable review from a spoken or typed comment on request | roadmap | Use the diner's experience only. Never post it. Keep saving tastes optional and separate. |
-| I-23 | Find a similar dish or drink somewhere new | roadmap | Match saved flavors and preparation, then explain the difference. Respect exclusions without assuming a complete visit history. |
+| I-21 | Draft an editable review from a spoken or typed comment on request | adopted | D-026. Use the diner's experience only. Never post it. Keep saving tastes optional and separate. |
+| I-23 | Find a similar dish or drink somewhere new | adopted | D-026. Match saved flavors and preparation, then explain the difference. Respect exclusions without assuming a complete visit history. |
 | I-22 | Holding pattern when the target is not open yet | adopted | Field lesson |
 
 ## Sources
@@ -81,6 +81,10 @@ D-024 places this work last for the next version: complete the included features
 final acceptance, Telegram checks and security review, then obtain owner satisfaction
 before starting the presentation. The current checkpoint records this sequence only.
 
+- Direction A is selected. Keep the friendly orange location-pin mascot and
+  expressive wordmark. Compare the banner with the current Hermes Marketplace
+  at thumbnail size. Borrow a subtle color or type cue while keeping the
+  illustration original and the community plugin identity clear.
 - Lead with the dining benefit. Candidate opening:
   "Less scrolling. A better answer to 'where should we eat?'" Final copy is not approved.
 - Start with one distinctive 1200 x 600 (2:1) banner and one readable real-use

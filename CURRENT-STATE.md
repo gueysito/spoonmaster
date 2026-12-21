@@ -1,7 +1,8 @@
 # Current state
 
 The next build task is a simpler shortlist for food, drinks or atmosphere (D-025).
-This roadmap revision changes no runtime behavior.
+The [source guide](docs/source-ladders.md#city-roadmap) documents all 23 cities.
+The next release requires all of them (D-026). Runtime coverage has not changed.
 The existing public MIT runtime retains its native-browser permission boundary.
 
 ## Existing runtime verification (not next-version acceptance)
@@ -21,7 +22,8 @@ The existing public MIT runtime retains its native-browser permission boundary.
 
 Start T11 with one reply, three strong choices when available and a Google Maps
 venue link for each. Follow the [roadmap](TRACKER.md#next-version-sequence) for
-T18 city sources, conditional Tabelog research, final checks and Marketplace work.
+T18 city integration, taste discovery and review drafts, conditional Tabelog
+research, final checks and Marketplace work.
 Companion expansion and profile merging are deferred.
 
 Hermes merged [catalog PR #153203](https://github.com/NousResearch/hermes-agent/pull/153203)
