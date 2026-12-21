@@ -4,25 +4,28 @@ Phases 1 and 2 are implemented on `main`. Spoonmaster gives up to three
 distinct picks with reasons, highlights, cost, hours and Google Maps links.
 `/why` retains the comparison and sources. Hermes runs the research.
 
+## Review corrections
+
+- Gemini Neon High reviewed all eight [Phase 1 and 2 fixes](TRACKER.md#next-version-sequence).
+- A group confirmation resumed the declared query and ignored an unrelated search.
+- Local checks passed with two host-only skips. Ruff, standards and diff checks passed.
+
 ## Phase 2 verification
 
 - [23 city guides](docs/source-ladders.md#city-roadmap) include 21 additions and two
   refreshes. The guides use local-language evidence and keep native venue names.
 - [City checks](docs/city-checks.md) cover 110 distinct public pages across both
   research tables and 46 excerpts replayed in 23 cases. All selected the intended
-  guide and retained the source links. The largest guide response was 1,233 bytes.
-- Hermes 1.0.7 on Python 3.14.9 passed doctor, validation and 125 tests in a
+  guide and retained the source links in the original Phase 2 replay.
+- After corrections, Hermes passed doctor, validation and 129 tests in a
   disposable profile. Profile and temporary files were removed.
 - Live model ranking, translation quality and latency still need field verification.
 
 ## Existing runtime verification (not next-version acceptance)
 
-- 124 local tests, two host-only skips; Ruff, standards and diff checks pass.
-- All 124 native tests, doctor/validate and scanner pass; eight tools and six hooks.
 - Live native browser → captured evidence → cited recommendation passes on a public venue page.
 - Disabled-browser native bridge/proxy/collection checks pass; isolated cleanup verified.
 - Image results, other browser backends and minimum-version behavior remain unverified.
-- Final source-URL repair: all 13 locale tests pass on Hermes.
 - Seven replay requests completed with five or six retained comparisons each.
 - Chinese discovery found China Town, but no final comparison was delivered.
 - End-to-end latency improvement is not established; compaction still occurred.

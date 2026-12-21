@@ -1,5 +1,10 @@
 # Source priorities across cities
 
+Start with the requested occasion, location and preferences. The meals in
+the checks are examples only. Use specialist leads only for matching dishes.
+In Berlin and Paris, the neighborhood review entries describe searches in
+German and French. They are not publication names. Use visitor forums for
+logistics and seek local opinions separately.
 A source list guides research; it never decides whether a restaurant is allowed.
 Seek agreement among independent local reviews, relevant recent accounts and official
 branch menus/hours. Keep food quality separate from family fit, atmosphere and logistics.

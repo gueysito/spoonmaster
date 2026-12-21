@@ -154,6 +154,18 @@ class BrowserEvidenceTests(unittest.TestCase):
             self.finish(event)
             self.assertFalse(self.flow.requests.get("s", {}).get("evidence"))
 
+    def test_page_label_distinguishes_outbound_links_from_other_pages(self):
+        for header, expected in [("Page URL: ", 1), ("", 0)]:
+            self.start()
+            self.flow.before_tool(**self.event)
+            self.finish(
+                output=header + "https://example.com/menu\nSoup at https://example.org/book"
+            )
+            results = self.collect()["results"]
+            self.assertEqual(len(results), expected)
+            if results:
+                self.assertEqual(results[0]["urls"], ["https://example.com/menu"])
+
     def test_duplicate_callbacks_and_shared_budget_are_bounded(self):
         for i in range(15):
             event = {**self.event, "tool_call_id": str(i)}

@@ -244,6 +244,8 @@ class OnboardingRepairTests(unittest.TestCase):
         result = self.flow.before_turn(session_id="chat", user_message="Find lunch in Tokyo")
         self.assertIsNone(result)
         self.assertTrue(self.flow.drafts["chat"]["paused"])
+        resume = self.flow.before_turn(session_id="chat", user_message="personalize")
+        self.assertIn("5/6", resume["context"])
         self.assertIn("5/6", self.command("personalize"))
         self.assertFalse(self.flow.drafts["chat"]["paused"])
         self.assertIsNone(self.store.read("local-cli"))

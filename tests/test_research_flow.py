@@ -106,6 +106,9 @@ class ResearchFlowTests(unittest.TestCase):
         self.assertIn("Noodle House", parse_qs(urlsplit(url).query)["query"][0])
         self.assertEqual([x[0] for x in self.calls], ["web_search"])
         self.assertIn("Compared 1 places", self.flow.why(session_id="owner"))
+        followup = {"request_id": self.request, "targets": ["Marina lunch"]}
+        result = json.loads(self.flow.research(followup, session_id="owner"))
+        self.assertIn("already_presented", result["error"])
 
     def test_neighborhood_city_only_and_transcribed_text_are_usable(self):
         for area in ("Canggu Bali", "Tokyo", "near Kamakura station"):
@@ -291,18 +294,34 @@ class ResearchFlowTests(unittest.TestCase):
             why="Te gustan los caldos claros.",
             food="Fideos de textura firme",
             price="Precio sin confirmar",
-            hours="Horario sin confirmar",
+            hours="De 12 a 15 h",
             caveat="",
             evidence=[{"url": self.body["url"], "quote": self.body["text"]}],
         )
         reply = self.present([pick])
         self.assertIn("서울 국수", reply["text"])
         self.assertIn("caldos claros", reply["text"])
+        self.assertIn("De 12 a 15 h (?)", reply["text"])
         self.assertNotIn("unconfirmed", reply["text"])
         self.assertNotIn(self.body["text"], reply["text"])
         self.assertIn("user's language", reply["instruction"])
         pick["evidence"][0]["quote"] = "caldos claros"
         self.assertIn("error", self.present([pick]))
+
+    def test_branch_numbers_and_city_suffix(self):
+        self.body["data"]["web"][0]["address"] = "112 Pier Street"
+        self.research()
+        self.assertIn("error", self.present([self.candidate(address="12 Pier Street")]))
+        self.assertIn("text", self.present([self.candidate(address="112 Pier Street, SF")]))
+
+    def test_punctuated_location_selects_city(self):
+        response = json.loads(
+            self.flow.start(
+                {"location": "Washington, D.C.", "country_code": "US", "meal": "lunch"},
+                session_id="owner",
+            )
+        )
+        self.assertIn("Washingtonian", json.dumps(response["source_priorities"]))
 
     def test_start_returns_only_relevant_source_guidance(self):
         result = json.loads(

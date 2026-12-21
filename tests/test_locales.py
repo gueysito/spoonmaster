@@ -126,6 +126,10 @@ class LocaleTests(unittest.TestCase):
                     roles = {role for source in guide["sources"] for role in source["roles"]}
                     self.assertTrue({"quality", "local_opinion", "current_facts"} <= roles)
         self.assertEqual(len(names), 23)
+        summary = self.service.command(
+            "locale show US Washington, D.C.", platform="cli", session_id="chat"
+        )
+        self.assertIn("Washingtonian", summary)
         self.assertIsNone(bundled("US", "Paris")["ladder"])
         self.assertFalse(self.path.exists())
 

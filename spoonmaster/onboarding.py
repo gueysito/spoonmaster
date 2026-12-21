@@ -101,6 +101,10 @@ class Onboarding:
         owner, path, store, scope = self._access(session)
         with self.lock:
             self._prune()
+            draft = self.drafts.get(session)
+            if draft and draft["scope"] == scope:
+                draft["paused"] = False
+                return self._question(draft)
             result = store.begin(owner)
             draft = {
                 **result,
@@ -291,13 +295,7 @@ class Onboarding:
                 return self.skip(session)
             if choice != "personalize":
                 return INTRO
-        with self.lock:
-            self._prune()
-            draft = self.drafts.get(session)
-            if draft and draft["scope"] == scope:
-                draft["paused"] = False
-            response = self._question(draft) if draft and draft["scope"] == scope else None
-        response = response or self.start(session)
+        response = self.start(session)
         # Six answers plus bounded backtracking; cancellation preserves the active draft.
         for _ in range(24):
             with self.lock:
@@ -351,7 +349,7 @@ class Onboarding:
                         return json.dumps({"error": "no_active_onboarding"})
                     response = self.answer(session, args["step"], args["choice"])
                 else:
-                    response = self._question(draft) if draft else self.start(session)
+                    response = self.start(session)
                 draft = self.drafts.get(session)
                 if not draft:
                     return json.dumps({"complete": True, "text": response})

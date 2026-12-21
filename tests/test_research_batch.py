@@ -46,6 +46,23 @@ class NativeResearchTests(unittest.TestCase):
             )
         )
 
+    def test_resume_preserves_queries_and_reads_nested_page(self):
+        url = "https://example.com/Menu"
+        self.flow.observe(session_id="s", turn_id="next", user_message="continue")
+        self.collected(targets=["東京 ランチ", url])
+        self.end(self.begin(turn_id="next", args={"query": "tokyo   LUNCH"}))
+        self.end(self.begin("local", turn_id="next", args={"query": "東京 ランチ"}))
+        read = self.begin("read", tool_name="research_read", turn_id="next", args={"url": url})
+        result = {"doc": {"canonical_url": url}, "content": {"text": "そば"}}
+        self.flow.after_tool(**read, status="ok", result=json.dumps(result))
+        self.assertEqual(len(self.collected()["results"]), 3)
+        page = self.flow.requests["s"]["evidence"]["e3"]["sources"][url]
+        self.assertEqual(page["text"], "そば")
+        read = self.begin("fallback", tool_name="research_read", turn_id="next", args={"url": url})
+        result["doc"] = {}
+        self.flow.after_tool(**read, status="ok", result=json.dumps(result))
+        self.assertEqual(self.collected()["results"][-1]["urls"], [url])
+
     def test_parallel_success_survives_denial_and_structured_error(self):
         first = self.begin()
         second = self.begin("two", tool_name="research_search", args={"query": "Tokyo bars"})

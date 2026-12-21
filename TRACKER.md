@@ -5,7 +5,12 @@ Estimates are hours of build time; reforecast when a task passes twice its estim
 
 ## Next-version sequence
 
-**Phase 2 is complete. Next up is Phase 3, familiar flavors and review drafts.**
+**Phases 1 and 2 are complete. Phase 3 awaits the owner's go-ahead.**
+
+| Checkpoint | Status | Evidence |
+|---|---|---|
+| Phase 1 and 2 review corrections | done | Scoped search continuation, browser and native reads, branch numbers, city guidance and lookup, quiz resume and translated hours. See [verification](CURRENT-STATE.md#review-corrections). |
+
 [D-025](DECISIONS.md#d-025-help-people-decide-where-to-go-2026-12-21) replaces
 the earlier card brief and moves profile merging to a later release.
 

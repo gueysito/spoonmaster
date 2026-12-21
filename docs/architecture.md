@@ -44,16 +44,21 @@ No direct registry dispatch, provider discovery at installation or background sc
 
 ## Research and evidence
 
-- `spoon_dine` accepts exact public search strings or read URLs in `targets`.
-  The agent calls enabled native tools directly. `spoon_research` replaces the target
-  list for follow-ups or returns an index of source IDs and URLs. It cannot execute
-  tools. Previously retrieved source URLs are eligible for native page reads.
+- `spoon_dine` accepts public queries and URLs. Search matching ignores case and
+  repeated spaces. Page reads require exact declared or previously surfaced URLs.
+  `spoon_research` adds follow-up targets and returns a source index. Calling it
+  with the request ID or confirming a saved group resumes that request on the
+  current turn. After presentation the index stays readable, with no remaining
+  calls. Start a fresh request for new research or changed intent. Hermes runs the tools.
 - Passive hooks bind `web_search`, `research_search`, `web_extract` and `research_read`
   to the active session, owner, task, turn, tool call, public targets and confirmed
   company. Native `browser_exec` uses the request's unique `browser_session`.
   Only successful matching JSON results are retained. Browser capture uses only
-  successful zero-exit text output, with one public page per call. No code, images
-  or diagnostics are copied. Never print private account content.
+  successful zero-exit text output, with one public page per call. Print
+  `Page URL: <public URL>` on its own first line so outbound links in the body
+  do not obscure the source. For native research reads, pair `doc.canonical_url`
+  with `content.text`. If absent, use the document URL or the sole requested URL.
+  No code, images or diagnostics are copied. Never print private account content.
 - Each registration keeps at most 100 requests for up to 30 minutes and admits 12
   matching calls per request, including failures. Results above one million characters
   are ignored. Each operation retains at most 16 sources and 16,000 excerpt characters

@@ -32,6 +32,7 @@ def place(country, city):
         raise TasteError("invalid_locale")
     if not text(city, 80) or not any(c.isalpha() for c in city):
         raise TasteError("invalid_locale")
+    city = city.replace(",", " ")
     # Do not turn city input into search operators, coordinates or arbitrary prompts.
     if not all(c.isalpha() or c in " -'." for c in city):
         raise TasteError("invalid_locale")
@@ -97,8 +98,6 @@ def bundled(country, city=None):
         if data["version"] != 1 or not isinstance(data["countries"], dict):
             raise ValueError
         # Aliases apply to public guides only. Existing private list keys stay intact.
-        if isinstance(city, str):
-            city = city.replace(",", " ")
         key = place(country, city) if city else None
         key = data.get("aliases", {}).get(key, key)
         ladder = data.get("cities", {}).get(key)

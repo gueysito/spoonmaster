@@ -15,7 +15,7 @@ from urllib.parse import urlencode, urlsplit
 
 from .cards import plain
 from .ledger import session_key
-from .locales import bundled, source_url
+from .locales import bundled, place, source_url
 from .outing import DINING_GUIDANCE
 from .taste import TasteError, text
 
@@ -74,7 +74,9 @@ RESEARCH = schema(
     "spoon_research",
     (
         "Declare additional targets before native searches or reads, or get source IDs and URLs "
-        "for this request. Already surfaced URLs need no declaration. Never executes tools."
+        "for this request. Resume unfinished requests by ID. Start a new "
+        "spoon_dine after presentation. Previously declared "
+        "targets remain active. Already surfaced URLs need no declaration. Never executes tools."
     ),
     {
         "request_id": STRING,
@@ -154,6 +156,7 @@ PRESENT = schema(
         "For each venue use a short exact quote and its URL for that branch, or evidence_id "
         "and source_index from spoon_research. Keep quotes verbatim in their source language. "
         "Write display fields, unknowns and coverage in the user's language. "
+        "Mention uncertain hours and requested needs in that language. "
         "No extra citation lookups."
     ),
     {
@@ -232,6 +235,20 @@ def retained_evidence(raw, tool, targets):
                 if isinstance(child, (list, dict)):
                     visit(child)
 
+    if tool == "research_read" and isinstance(raw, dict) and "doc" in raw:
+        doc, content = raw["doc"], raw.get("content")
+        if isinstance(doc, dict) and isinstance(content, dict) and not failed(raw):
+            if not failed(doc) and not failed(content):
+                url = doc.get("canonical_url") or doc.get("url")
+                if not url and len(targets) == 1:
+                    url = targets[0]
+                visit({**doc, "url": url, "text": content.get("text")})
+        return sources
+    if tool == "browser_exec" and isinstance(raw, str) and raw.startswith("Page URL:"):
+        header, _, body = raw.partition("\n")
+        if not re.search(r"(?im)^\s*Page URL:", body):
+            visit({"url": header.removeprefix("Page URL:").strip(), "text": body})
+        return sources
     visit(raw)
     if not sources:
         body = raw if isinstance(raw, str) else raw.get("text") or raw.get("content")
@@ -284,6 +301,7 @@ class ResearchFlow:
     def invalidate_result(self, session, identifier):
         with self.lock:
             record = self._get(session, identifier)
+            record["turn_id"] = self.turns.get(session)
             record["result"] = None
             record.pop("pending_output", None)
 
@@ -391,8 +409,12 @@ class ResearchFlow:
         # Public source priorities are guidance, never an access grant or membership gate.
         country = args.get("country_code")
         city = args.get("city")
-        if not city and country and args["location"].replace(" ", "").isalpha():
-            city = args["location"]
+        if not city and country:
+            try:
+                place(country, args["location"])
+                city = args["location"]
+            except TasteError:
+                pass  # A landmark or street address need not be a city.
         if self.locales:
             priorities = self.locales.source_context(country, city, session_id)
         else:
@@ -453,7 +475,9 @@ class ResearchFlow:
                             allowed.update(evidence["sources"])
                         if not all(public_url(t) for t in targets):
                             return
-                    if not allowed.issuperset(targets):
+                        if not allowed.issuperset(targets):
+                            return
+                    elif normal(targets[0]) not in {normal(query) for query in allowed}:
                         return
                 party = self.party_context(session_id, record["id"])
                 record["calls"] += 1
@@ -543,9 +567,13 @@ class ResearchFlow:
                 if (kwargs.get("task_id") or "") != record["task_id"]:
                     raise ValueError("research_context_mismatch")
                 party = self.party_context(session_id, record["id"])
-                if "targets" in args:
-                    record["targets"] = set(args["targets"])
-                    record["turn_id"] = self.turns.get(session_id)
+                if record["result"] is not None and "targets" in args:
+                    raise ValueError("request_already_presented_start_new_search")
+                targets = record["targets"].union(args.get("targets", []))
+                if len(targets) > 144:  # 12 calls of up to 12 targets.
+                    raise ValueError("too_many_targets")
+                record["targets"] = targets
+                record["turn_id"] = self.turns.get(session_id)
                 results = []
                 for call in record["native_calls"].values():
                     identifier = call["evidence_id"]
@@ -572,7 +600,9 @@ class ResearchFlow:
                         "pending": sum(
                             c["status"] == "pending" for c in record["native_calls"].values()
                         ),
-                        "remaining_operations": 12 - record["calls"],
+                        "remaining_operations": 0
+                        if record["result"] is not None
+                        else 12 - record["calls"],
                     },
                     ensure_ascii=False,
                 )
@@ -670,7 +700,15 @@ class ResearchFlow:
                             for field, key in (("venue_name", "name"), ("address", "address")):
                                 if field in source and candidate[key]:
                                     a, b = normal(source[field]), normal(candidate[key])
-                                    if a not in b and b not in a:
+                                    if field == "address":
+                                        # Allow a city suffix, never a partial street number.
+                                        shorter, longer = sorted((a, b), key=len)
+                                        matches = longer == shorter or longer.startswith(
+                                            shorter + ","
+                                        )
+                                    else:
+                                        matches = a in b or b in a
+                                    if not matches:
                                         issue = "Venue or branch differs from the retrieved source."
                             if place_id and source.get("place_id") == place_id:
                                 candidate["place_id"] = place_id
@@ -703,7 +741,9 @@ class ResearchFlow:
                     "text": result,
                     "delivered": False,
                     "instruction": (
-                        "Show every pick in the user's language. Translate remaining labels and "
+                        "Show every pick in the user's language. Explain ? as unconfirmed "
+                        "and ⚠ as an unverified request constraint. "
+                        "Translate remaining labels and "
                         "caveats as needed. Preserve names, uncertainty, numbers and Maps URLs."
                     ),
                 },
@@ -836,19 +876,19 @@ def render(result, request):
         lines = [f"**{shown}. {plain(item['name'])}**", plain(item["why"], 1500)]
         if item["food"]:
             lines.append(plain(item["food"]))
-        price = plain(item["price"]) if item["price"] else "Price unconfirmed"
-        hours = plain(item["hours"]) if item["hours"] else "Hours unconfirmed"
+        price = plain(item["price"]) if item["price"] else "💰 ?"
+        hours = plain(item["hours"]) if item["hours"] else "🕒 ?"
         if (
             item["open_status"] == "unknown"
             and any(char.isdigit() for char in item["hours"])
-            and "unconfirmed" not in hours.lower()
+            and "?" not in hours
         ):
-            hours += " (opening unconfirmed)"
+            hours += " (?)"
         lines.append(f"{price} · {hours}")
         if item["caveat"]:
             lines.append(plain(item["caveat"], 1500))
         if item["constraint_fit"] == "unknown" and request.get("constraints"):
-            lines.append("Requested needs remain unconfirmed.")
+            lines.append("⚠ (?)")
         lines.append(f"[Google Maps]({maps})")
         blocks.append("  \n".join(lines))
     return (
