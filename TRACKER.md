@@ -9,6 +9,7 @@ Estimates are hours of build time; reforecast when a task passes twice its estim
 
 | Checkpoint | Status | Evidence |
 |---|---|---|
+| My Places and local review priorities | done | Existing profile tool and local storage. Registration tests cover branch saves, tags, moving, cross-session city recall, pause, export, removal and deletion. Taste service tests cover cross-diner isolation. Live conversational recall and ranking remain Phase 4 checks. |
 | Named restaurant questions | done | One brief answer from name or clues. For closures, seek a nearby chef connection first, then the closest local match. Model-free tests cover one result, a successor and no verified match. Live selection remains unverified. |
 | Phase 3 personalization | done | Three optional questions, feedback invitation, occasion-aware recommendations, familiar flavors and editable drafts with memory off. [Implementation and limits](CURRENT-STATE.md#phase-3). |
 | Phase 1 and 2 review corrections | done | Scoped search continuation, browser and native reads, branch numbers, city guidance and lookup, quiz resume and translated hours. See [verification](CURRENT-STATE.md#review-corrections). |

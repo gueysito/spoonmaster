@@ -101,6 +101,13 @@ No direct registry dispatch, provider discovery at installation or background sc
 revision checks prevent stale writes. Owner-scope invalidation clears request memory even
 after binding eviction, and current identity/profile checks prevent stale private output.
 
+My Places shares the profile database, identity, revision and pause controls.
+Hermes interprets explicit requests and supplies public branch fields and tags
+through `spoon_profile`. An exact city, name and address match updates the
+collection. During discovery, at most five same-city leads enter context, with
+matching meal tags first. These are untrusted leads and cannot establish facts.
+No background reminders, external storage or additional search calls are required.
+
 `CompanionService` shares the research lock for request/party changes. Recall validates
 `request_id` and stages only a preview. Direct human confirmation attaches the selected
 members and applicable rules to that request through the service's active-party record.

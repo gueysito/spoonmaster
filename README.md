@@ -30,7 +30,9 @@ the chef's next local kitchen or one nearby place with a similar feel and menu.
    plans to run. Detailed dining guidance and optional tastes load here. An unrelated
    conversation gets no dining prompt.
 2. Hermes runs available native search and reading tools under its own permissions.
-   Independent searches can run together. Local reviews help judge quality, while
+   Independent searches can run together. Reviews from the platforms locals use
+   carry extra weight for specific dishes and drinks. In Japan that starts with
+   Tabelog search excerpts or content you share. Current
    official pages help check hours and prices. A named browser session is optional
    for meaningful gaps. A denied action stays denied.
 3. `spoon_present` returns one shortlist. Spoonmaster checks that each excerpt belongs
@@ -79,11 +81,23 @@ Ambiguous dietary transcription must be clarified.
 - `/spoon pause`: stops saved-taste use/learning while preserving the profile.
 - `/spoon confirm <id>`: makes a tentative preference lasting.
 - `/spoon correct <id> like|dislike|neutral` or `/spoon remove <id>`: edits one preference.
-- `/spoon delete confirm`: removes this identity's tastes, companions, city lists and
+- `/spoon delete confirm`: removes this identity's tastes, places, companions, city lists and
   onboarding records. Hermes transcripts and backups are separate.
 
 Taste feedback has a visible change receipt. One meal's needs can remain temporary. Health/allergy data must not enter
 taste fields; saving dietary needs requires separate companion consent.
+
+## My Places
+
+With private memory on, say “Save the second one for next time” for **Want to Try**
+or “Add it to my **Favorites**.” Ask “Which sushi places did I save in Tokyo?”
+or “Remove that one from my list.” Typed and transcribed requests work the same way.
+
+Hermes adds tags for the area, cuisine or specialties. Spoonmaster saves the public
+branch name and address, city, country, tags, collection and a Google Maps link
+locally. Saving a place says nothing about whether you visited. When you search
+in that city again, Hermes considers matching places and checks current details
+before recommending one. Pause, export and deletion also cover My Places.
 
 ## Companions and reusable sources
 

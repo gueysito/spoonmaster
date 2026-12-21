@@ -5,6 +5,7 @@ import json
 from .spoonmaster.companions import COMPANIONS_SCHEMA, CompanionService
 from .spoonmaster.locales import SOURCE_SCHEMA, LocaleService
 from .spoonmaster.onboarding import ONBOARD_SCHEMA, Onboarding
+from .spoonmaster.places import my_places
 from .spoonmaster.research_flow import PRESENT, RESEARCH, START, ResearchFlow
 from .spoonmaster.taste_service import FEEDBACK_SCHEMA, TasteService, owner_key
 
@@ -36,6 +37,12 @@ def register(ctx):
         return json.dumps({"text": explain("", **kwargs), "basis": "source-led comparison"})
 
     def profile(args, **kwargs):
+        if isinstance(args, dict) and args.get("action") in (
+            "places_save",
+            "places_list",
+            "places_remove",
+        ):
+            return my_places(taste, args, kwargs.get("session_id"))
         if isinstance(args, dict) and args.get("action") in ("sources_get", "sources_propose"):
             return locales.tool(
                 {**args, "action": args["action"].removeprefix("sources_")}, **kwargs

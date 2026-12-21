@@ -152,6 +152,8 @@ class TasteService:
             if action in ("profile", "export") and len(parts) == 1:
                 profile = store.read(owner)
                 result = {"profile": profile, "help": HELP}
+                if action == "export":
+                    result["places"] = store.places(owner, export=True)
             elif action in ("enable", "pause") and len(parts) == 1:
                 result = store.control(owner, action)
             elif parts == ["delete", "confirm"]:

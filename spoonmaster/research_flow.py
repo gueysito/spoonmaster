@@ -17,6 +17,7 @@ from .cards import plain
 from .ledger import session_key
 from .locales import bundled, place, source_url
 from .outing import DINING_GUIDANCE, VENUE_GUIDANCE
+from .places import nearby
 from .taste import TasteError, text
 
 TOOLS = ("research_search", "research_read", "web_search", "web_extract")
@@ -430,11 +431,15 @@ class ResearchFlow:
                 "status": base["status"],
                 "sources": (base.get("ladder") or {}).get("sources", base["baseline"]),
             }
+        saved = []
+        if country and city and profile and profile["enabled"] and not args.get("venue"):
+            saved = nearby(self.taste, session_id, country, city, args["meal"])
         return json.dumps(
             {
                 "request_id": record["id"],
                 "browser_session": "spoon-" + record["id"],
                 "request": args,
+                **({"my_places": saved} if saved else {}),
                 "current_utc": datetime.now(timezone.utc).isoformat(),
                 "taste_profile": profile if profile and profile.get("enabled") else None,
                 "source_priorities": priorities,

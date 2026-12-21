@@ -152,6 +152,44 @@ class TasteStore:
         with self.transaction() as db:
             return self._get(db, owner)
 
+    def places(self, owner, city=None, *, export=False):
+        with self.transaction() as db:
+            profile = self._get(db, owner)
+            if not export and (not profile or not profile["enabled"]):
+                raise TasteError("storage_not_enabled")
+            if db is None:
+                return []
+            if not db.execute("SELECT 1 FROM sqlite_master WHERE name='places'").fetchone():
+                return []
+            rows = db.execute(
+                "SELECT data FROM places WHERE owner=? AND (? IS NULL OR city=?) "
+                "ORDER BY rowid DESC",
+                (owner, city, city),
+            )
+            return [json.loads(row[0]) for row in rows]
+
+    def change_place(self, owner, key, city=None, item=None):
+        with self.transaction() as db:
+            profile = self._get(db, owner)
+            if not profile or not profile["enabled"]:
+                raise TasteError("storage_not_enabled")
+            db.execute(
+                "CREATE TABLE IF NOT EXISTS places (owner TEXT, id TEXT, city TEXT, "
+                "data TEXT, PRIMARY KEY(owner,id))"
+            )
+            if item is None:
+                if not db.execute(
+                    "DELETE FROM places WHERE owner=? AND id=?", (owner, key)
+                ).rowcount:
+                    raise TasteError("place_not_found")
+            else:
+                db.execute(
+                    "INSERT OR REPLACE INTO places VALUES (?,?,?,?)",
+                    (owner, key, city, json.dumps(item, ensure_ascii=False)),
+                )
+            profile["revision"] += 1
+            self._save(db, owner, profile)
+
     def _save(self, db, owner, profile):
         validate_profile(profile)
         db.execute("INSERT OR REPLACE INTO profiles VALUES (?, ?)", (owner, json.dumps(profile)))
@@ -162,6 +200,8 @@ class TasteStore:
             if action == "delete":
                 if db is not None:
                     db.execute("DELETE FROM profiles WHERE owner=?", (owner,))
+                    if db.execute("SELECT 1 FROM sqlite_master WHERE name='places'").fetchone():
+                        db.execute("DELETE FROM places WHERE owner=?", (owner,))
                     if db.execute(
                         "SELECT 1 FROM sqlite_master WHERE type='table' AND name='onboarding'"
                     ).fetchone():

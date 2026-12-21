@@ -58,6 +58,9 @@ before saving. Source management
 never blocks meal selection and never authorizes additional website access.
 For unfamiliar cities, find credible local/cuisine sources alongside broad discovery.
 Investigate worthwhile alternatives instead of polishing a prematurely chosen shortlist.
+Prioritize the review communities locals use for that dish or drink. Start with
+Tabelog in Japan under its permitted access routes. Weigh convenience, personal
+fit and quality above low price unless the diner specifies a budget.
 Avoid duplicate context. Read details when a missing fact affects the decision.
 
 ## Personalization and company
@@ -72,6 +75,11 @@ or saving it automatically.
 `/spoon enable` activates taste memory/learning; search already works without it.
 Profile, pause, export, correct, remove and delete controls remain available. Memory
 is private to the verified identity/profile. Health details cannot enter taste fields.
+
+My Places saves a public venue branch only at the diner's request. Favorites
+and Want to Try are separate. Support recall by city, food or drink tag and
+collection, moving a branch between lists and removing it. A bookmark alone
+establishes neither a visit nor quality. Verify current fit before recommending.
 
 Companions have separate save consent, including explicit sensitive-data consent for
 dietary fields. Current attendance and applicable group rules are reviewed before use.

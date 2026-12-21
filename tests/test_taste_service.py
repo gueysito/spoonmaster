@@ -7,6 +7,7 @@ from pathlib import Path
 from types import SimpleNamespace
 from unittest.mock import patch
 
+from spoonmaster.places import my_places
 from spoonmaster.research_flow import ResearchFlow
 from spoonmaster.taste import TasteError
 from spoonmaster.taste_service import TasteService, owner_key, runtime_owner
@@ -29,6 +30,25 @@ class TasteServiceTests(unittest.TestCase):
 
         self.dining = ResearchFlow(self.service)
         self.service.invalidate_context = self.dining.invalidate_tastes
+
+    def test_bookmarks_are_private_to_the_bound_diner(self):
+        self.command("enable")
+        self.command("enable", session="other", source=dm("two"))
+        save = dict(
+            action="places_save",
+            city="Tokyo",
+            country_code="JP",
+            name="Example",
+            address="Sample street",
+            collection="try",
+            tags=["sushi"],
+        )
+        saved = json.loads(my_places(self.service, save, "first"))["saved"]
+        listing = {"action": "places_list"}
+        self.assertEqual(json.loads(my_places(self.service, listing, "other"))["places"], [])
+        remove = {"action": "places_remove", "id": saved["id"]}
+        self.assertIn("place_not_found", my_places(self.service, remove, "other"))
+        self.assertEqual(json.loads(my_places(self.service, listing, "first"))["places"], [saved])
 
     def start(self):
         return json.loads(
