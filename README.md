@@ -47,10 +47,27 @@ matching operations per request. This limit does not control the host's tool exe
 ## Personalization and controls
 
 Food search works without saving anything. `/spoon now` starts that path.
-`/spoon personalize` starts or resumes six optional choices. A new request pauses the quiz. You can also describe favorite
-meals, flavors, atmosphere, budget, drinks/dessert and usual company in your own words.
-Host-transcribed voice uses the same flow; this plugin does not set up microphones or
-speech services. Ambiguous dietary transcription must be clarified.
+`/spoon personalize` starts or resumes three optional questions. Reply naturally
+by text or let Hermes transcribe your voice. Say “skip” to pass on any question.
+
+1. What do you love eating and drinking?
+2. Anything you dislike or prefer to avoid?
+3. What kinds of places do you love?
+
+Try “I like quiet terraces for business lunches and lively bars with a view
+on weekends.” The occasion you mention today takes priority. Ask for a place
+anytime to pause setup, or say “find food now” to discard the draft.
+
+Finishing with at least one preference enables taste memory and saves the
+preferences together. Skipping all three leaves memory unchanged. Tell Hermes
+what worked or fell short about the food, drinks, space or service. If you ask
+for something like a favorite somewhere new, Hermes uses available evidence
+to explain what tastes similar and what differs.
+
+**Want a review?** Try “The terrace was beautiful but service was slow.
+Draft a short review.” Hermes writes an editable draft from your own words,
+even with memory off. Drafting never posts a review or saves preferences.
+Ambiguous dietary transcription must be clarified.
 
 - `/spoon enable`: turns on optional taste memory and learning, not restaurant search.
 - `/spoon profile`: shows readable saved tastes. `/spoon export` returns full structured data.
@@ -60,8 +77,7 @@ speech services. Ambiguous dietary transcription must be clarified.
 - `/spoon delete confirm`: removes this identity's tastes, companions, city lists and
   onboarding records. Hermes transcripts and backups are separate.
 
-Taste feedback has a visible change receipt. Unchosen onboarding choices never become
-dislikes. One meal's needs can remain temporary. Health/allergy data must not enter
+Taste feedback has a visible change receipt. One meal's needs can remain temporary. Health/allergy data must not enter
 taste fields; saving dietary needs requires separate companion consent.
 
 ## Companions and reusable sources

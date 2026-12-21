@@ -135,13 +135,36 @@ with patch('urllib.request.OpenerDirector.open', side_effect=AssertionError('une
         self.assertIn("Let's find you some food", self.command("now"))
         self.command("personalize")
         hook = self.ctx.hooks["pre_llm_call"]
-        for _ in range(6):
-            result = hook(session_id="s", platform="cli", user_message="1")
-        self.assertIn("You're set", result["context"])
+        for step, label in enumerate(("smoky", "sweet", "waterfront"), 1):
+            result = hook(session_id="s", platform="cli", user_message=label)
+            self.assertIn("spoon_onboard", result["context"])
+            taste = {
+                "item": label,
+                "kind": "vibe" if step == 3 else "attribute",
+                "polarity": -1 if step == 2 else 1,
+            }
+            result = self.tool(
+                "spoon_onboard", {"action": "answer", "step": step, "tastes": [taste]}
+            )
+        self.assertIn("You're all set", result["text"])
         self.ctx.hooks["on_session_reset"](session_id="s")
         self.assertIsNone(hook(session_id="s", platform="cli", user_message="hello"))
         self.assertIsNone(hook(session_id="s", platform="cli", user_message="Explain the tides"))
-        self.assertEqual(len(self.tool("spoon_profile", {})["profile"]["prefs"]), 6)
+        request = self.tool("spoon_dine", {"location": "Tokyo", "meal": "similar drinks"})
+        self.assertEqual([p["polarity"] for p in request["taste_profile"]["prefs"]], [1, -1, 1])
+        self.assertIn("supported difference", request["instruction"])
+        self.command("pause")
+        self.assertIsNone(
+            self.tool("spoon_dine", {"location": "Tokyo", "meal": "lunch"})["taste_profile"]
+        )
+
+    def test_review_draft_never_needs_memory_or_writes_feedback(self):
+        result = self.tool("spoon_feedback", {"action": "draft_review"})
+        self.assertFalse(result["saved"])
+        self.assertIn("Never post", result["instruction"])
+        self.assertIsNone(self.tool("spoon_profile", {})["profile"])
+        mixed = self.tool("spoon_feedback", {"action": "draft_review", "changes": []})
+        self.assertIn("error", mixed)
 
     def test_companion_confirmation_subset_replacement_and_delete(self):
         group = {"members": [{"age": 8, "dietary_restrictions": ["peanut allergy"]}, {"age": 35}]}

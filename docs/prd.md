@@ -56,7 +56,8 @@ Avoid duplicate context. Read details when a missing fact affects the decision.
 ## Personalization and company
 
 Search works immediately. Personalization is optional. Let people describe tastes
-in their own words or request the existing six choices. A new dining request takes
+in three optional replies about favorites, dislikes and spaces. Include design, views,
+service and occasion when volunteered. A new dining request takes
 priority over a questionnaire. Never ask who is coming as a routine step. Use
 volunteered context such as children's tastes without requesting a relationship
 or saving it automatically.
@@ -95,7 +96,7 @@ Preserve coverage of privacy and user flows when removing obsolete tests. No rea
 claim based only on tool registration or a passing mocked test. Report limitations.
 
 The [next-version sequence](../TRACKER.md#next-version-sequence) follows D-025.
-The changes below are planned.
+The tracker records completion by phase.
 
 - T11 simplifies the reply and research path as described above.
 - T18 includes all 23 selected cities in this release, using sources beyond

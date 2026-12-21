@@ -1,6 +1,6 @@
 # Source-led architecture
 
-This describes the Phase 2 checkout. The Marketplace still pins 0.1.0.
+This describes the Phase 3 checkout. The Marketplace still pins 0.1.0.
 See the [roadmap](../TRACKER.md#next-version-sequence) for release scope.
 
 ## Hermes compatibility review (2026-12-21)
@@ -25,13 +25,28 @@ Source review against Hermes 1.0.8. Live compatibility still needs verification.
 
 User request → `spoon_dine` → native Hermes searches and reads → `spoon_present` → one reply.
 The input hook tracks turn identity, cancellation and optional onboarding. A new request
-pauses the quiz. Detailed dining guidance loads at request time. Companion labels and
+takes priority over personalization. Detailed dining guidance loads at request time. Companion labels and
 source planning stay out of unrelated turns.
 
 The model chooses queries, interprets evidence and ranks restaurants. Code owns
 conversation scope, evidence retention, consent, bounded calls and presentation.
 A city or neighborhood is enough. Current UTC is supplied unless the user specifies
 a different time. The model converts to the destination's local time.
+
+## Personalization and reviews
+
+Hermes extracts short taste labels from up to three replies. The existing
+private profile stores explicit likes, dislikes and optional occasion context.
+Drafts expire in memory. Completion writes the preferences together and
+invites feedback. Skipping everything leaves the profile unchanged. Current
+intent takes priority over saved preferences. Hermes compares flavors,
+preparation and setting against evidence for the actual branch.
+
+For a requested review, `spoon_feedback` with only `action=draft_review`
+returns writing guidance before any profile access. Hermes uses the diner's
+account in the conversation. No posting integration or separate review store
+is involved. Language interpretation, including excluding sensitive details
+from taste labels, depends on the host model.
 
 ## Public host surfaces
 

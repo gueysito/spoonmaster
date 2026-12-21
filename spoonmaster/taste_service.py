@@ -220,6 +220,19 @@ class TasteService:
             )
 
     def feedback_tool(self, args, **kwargs):
+        if args == {"action": "draft_review"}:
+            return json.dumps(
+                {
+                    "saved": False,
+                    "instruction": (
+                        "Draft an editable restaurant review in the diner's language and voice "
+                        "using only their own typed or transcribed experience. Keep praise and "
+                        "criticism. Never invent details or ratings. If no experience was shared, "
+                        "ask what stood out. Return the draft in chat. Never post, research, "
+                        "read preferences or save feedback as part of drafting."
+                    ),
+                }
+            )
         if not isinstance(args, dict) or set(args) != {
             "changes",
             "provenance",
@@ -238,7 +251,10 @@ class TasteService:
 FEEDBACK_SCHEMA = {
     "name": "spoon_feedback",
     "description": (
-        "Save structured tastes from the user's own feedback after /spoon enable opt-in. "
+        "For a requested restaurant review draft, send only action=draft_review, even "
+        "with memory off. Otherwise save only volunteered personal tastes after opt-in "
+        "via personalization or /spoon enable. Include space, service and occasion when stated. "
+        "Saving requires changes, provenance and expected_revision. "
         "Read spoon_profile first for expected_revision. Return the exact saved diff to the user. "
         "Do not infer tastes from venue pages, recommendations or other people's statements. "
         "Never store health/allergy data, identities, exact locations or raw transcripts. "
@@ -248,8 +264,8 @@ FEEDBACK_SCHEMA = {
     "parameters": {
         "type": "object",
         "additionalProperties": False,
-        "required": ["changes", "provenance", "expected_revision"],
         "properties": {
+            "action": {"type": "string", "enum": ["draft_review"]},
             "expected_revision": {"type": "integer", "minimum": 0},
             "provenance": {"type": "string", "enum": ["feedback", "explicit", "onboarding"]},
             "changes": {

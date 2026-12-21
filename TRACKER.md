@@ -5,10 +5,11 @@ Estimates are hours of build time; reforecast when a task passes twice its estim
 
 ## Next-version sequence
 
-**Phases 1 and 2 are complete. Phase 3 awaits the owner's go-ahead.**
+**Phases 1–3 are implemented. Phase 4 is next.**
 
 | Checkpoint | Status | Evidence |
 |---|---|---|
+| Phase 3 personalization | done | Three optional questions, feedback invitation, occasion-aware recommendations, familiar flavors and editable drafts with memory off. [Implementation and limits](CURRENT-STATE.md#phase-3). |
 | Phase 1 and 2 review corrections | done | Scoped search continuation, browser and native reads, branch numbers, city guidance and lookup, quiz resume and translated hours. See [verification](CURRENT-STATE.md#review-corrections). |
 
 [D-025](DECISIONS.md#d-025-help-people-decide-where-to-go-2026-12-21) replaces

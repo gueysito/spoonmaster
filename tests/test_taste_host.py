@@ -50,10 +50,19 @@ class HermesTasteTests(unittest.TestCase):
             self.assertIsNotNone(onboarding.selected("new"))
             self.assertIsNone(Onboarding(service).selected("new"))
             onboarding.command("personalize", source=source, session_id="new")
-            for step in range(1, 7):
-                completed = onboarding.command(f"pick {step} 1", source=source, session_id="new")
-            self.assertIn("You're set", completed)
-            self.assertEqual(len(service.read("new")["prefs"]), 6)
+            for step, item in enumerate(("mezcal", "sugar", "terraces"), 1):
+                taste = {
+                    "item": item,
+                    "kind": "vibe" if step == 3 else "attribute",
+                    "polarity": -1 if step == 2 else 1,
+                }
+                completed = json.loads(
+                    onboarding.tool(
+                        {"action": "answer", "step": step, "tastes": [taste]}, session_id="new"
+                    )
+                )
+            self.assertIn("You're all set", completed["text"])
+            self.assertEqual(len(service.read("new")["prefs"]), 4)
             companions = CompanionService(service, ResearchFlow(service))
             preview = json.loads(
                 companions.tool(

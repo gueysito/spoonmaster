@@ -81,9 +81,9 @@ class OnboardingStore(TasteStore):
             return True
 
     def finish(self, owner, attempt, revision, choices):
-        if not isinstance(choices, list) or len(choices) != 6:
+        if not isinstance(choices, list) or len(choices) != 3:
             raise TasteError("incomplete_onboarding")
-        prepared = [preference(item) for item in choices if item is not None]
+        prepared = [preference(item) for group in choices for item in group]
         with self.transaction() as db:
             state = self._state(db, owner)
             if not state or state["status"] != "active" or state["attempt"] != attempt:
@@ -91,21 +91,27 @@ class OnboardingStore(TasteStore):
             profile = self._get(db, owner)
             if (profile["revision"] if profile else None) != revision:
                 raise TasteError("profile_changed")
+            if not prepared:
+                self._write_state(
+                    db, owner, {"status": "complete", "attempt": None, "reminded": True}
+                )
+                return {"added": [], "retained_existing": []}
             if profile is None:
                 if db.execute("SELECT count(*) FROM profiles").fetchone()[0] >= 100:
                     raise TasteError("store_full")
                 profile = {"version": 1, "revision": 0, "enabled": True, "prefs": []}
             added, retained = [], []
-            for item in prepared:
+            existing = {p["id"] for p in profile["prefs"]}
+            # A correction during setup wins within this draft only.
+            for key, item in {identifier(p): p for p in prepared}.items():
                 item.update(
                     scope="tentative",
-                    polarity=1,
                     provenance="onboarding",
                     confidence="reported_once",
                     updated_at=datetime.now(timezone.utc).isoformat(),
                 )
-                item["id"] = identifier(item)
-                if any(p["id"] == item["id"] for p in profile["prefs"]):
+                item["id"] = key
+                if key in existing:
                     retained.append(item["id"])
                 else:
                     profile["prefs"].append(item)

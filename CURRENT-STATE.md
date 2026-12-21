@@ -1,14 +1,19 @@
 # Current state
 
-Phases 1 and 2 are implemented on `main`. Spoonmaster gives up to three
-distinct picks with reasons, highlights, cost, hours and Google Maps links.
-`/why` retains the comparison and sources. Hermes runs the research.
+## Phase 3
+
+- Three optional questions cover favorites, dislikes and the space or occasion.
+  Taste labels save together. Only explicit feedback can inform future preferences.
+- Hermes compares dishes and drinks and drafts reviews on request with memory off.
+- Gemini Neon High verified both corrections. A stale draft can restart and the last
+  answer for the same preference wins within a draft.
+- Hermes doctor, validation, 127 model-free tests and isolated cleanup passed.
+- Live conversation, privacy of model-extracted labels and ranking need field checks.
 
 ## Review corrections
 
 - Gemini Neon High reviewed all eight [Phase 1 and 2 fixes](TRACKER.md#next-version-sequence).
 - A group confirmation resumed the declared query and ignored an unrelated search.
-- Local checks passed with two host-only skips. Ruff, standards and diff checks passed.
 
 ## Phase 2 verification
 
@@ -17,8 +22,6 @@ distinct picks with reasons, highlights, cost, hours and Google Maps links.
 - [City checks](docs/city-checks.md) cover 110 distinct public pages across both
   research tables and 46 excerpts replayed in 23 cases. All selected the intended
   guide and retained the source links in the original Phase 2 replay.
-- After corrections, Hermes passed doctor, validation and 129 tests in a
-  disposable profile. Profile and temporary files were removed.
 - Live model ranking, translation quality and latency still need field verification.
 
 ## Existing runtime verification (not next-version acceptance)
@@ -33,11 +36,9 @@ distinct picks with reasons, highlights, cost, hours and Google Maps links.
 
 ## Next action
 
-Phase 3 is next. I-23 helps find familiar flavors at new places. I-21 drafts
-editable reviews on request. Follow the [roadmap](TRACKER.md#next-version-sequence)
-for optional Tabelog research and final checks. D-026 requires the full update
-and owner approval before Marketplace submission.
-Companion expansion and profile merging are deferred.
+Phase 4 covers optional Tabelog research, live acceptance, Telegram and security
+checks. See the [roadmap](TRACKER.md#next-version-sequence). D-026 requires
+the full update and owner approval before Marketplace submission.
 
 Hermes merged [catalog PR #153203](https://github.com/NousResearch/hermes-agent/pull/153203)
 on 2026-11-12. The [Marketplace listing](https://hermesagent.com/marketplace/spoonmaster)

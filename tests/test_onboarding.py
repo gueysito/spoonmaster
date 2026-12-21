@@ -28,11 +28,22 @@ class OnboardingTests(unittest.TestCase):
     def command(self, value):
         return self.flow.command(value, session_id="chat", platform="cli")
 
-    def finish(self):
+    def respond(self, step, tastes=None):
+        args = {"action": "answer" if tastes else "skip", "step": step}
+        if tastes:
+            args["tastes"] = tastes
+        return json.loads(self.flow.tool(args, session_id="chat"))
+
+    def first_two(self):
         self.command("personalize")
-        for step in range(1, 7):
-            result = self.command(f"pick {step} 1")
-        return result
+        self.respond(
+            1,
+            [
+                {"item": "ramen", "kind": "cuisine", "polarity": 1},
+                {"item": "mezcal", "kind": "dish", "polarity": 1},
+            ],
+        )
+        self.respond(2, [{"item": "sweet sauces", "kind": "attribute", "polarity": -1}])
 
     def test_first_offer_does_not_write_and_does_not_repeat(self):
         result = self.flow.before_turn(session_id="chat", user_message="spoonmaster")
@@ -54,29 +65,44 @@ class OnboardingTests(unittest.TestCase):
         self.assertIsNone(self.flow.selected("chat"))
         self.assertFalse(self.path.exists())
 
-    def test_six_choices_commit_together_and_completion_suppresses_reminder(self):
-        self.command("personalize")
-        for step in range(1, 6):
-            self.command(f"pick {step} 1")
-            self.assertIsNone(self.store.read("local-cli"))
-        result = self.command("pick 6 1")
-        self.assertIn("You're set", result)
-        profile = self.store.read("local-cli")
-        self.assertEqual(len(profile["prefs"]), 6)
-        self.assertTrue(
-            all(p["scope"] == "tentative" and p["polarity"] == 1 for p in profile["prefs"])
+    def test_three_questions_commit_together_and_invite_feedback(self):
+        self.first_two()
+        self.assertIsNone(self.store.read("local-cli"))
+        result = self.respond(
+            3,
+            [
+                {
+                    "item": "quiet terrace",
+                    "kind": "vibe",
+                    "polarity": 1,
+                    "occasion": "business lunch",
+                }
+            ],
         )
-        self.assertEqual(profile["prefs"][0]["item"], "burger")
-        self.assertEqual(profile["prefs"][1]["item"], "ramen")
+        self.assertTrue(result["complete"])
+        self.assertIn("You're all set", result["text"])
+        self.assertIn("feedback", result["text"])
+        prefs = self.store.read("local-cli")["prefs"]
+        self.assertEqual([p["polarity"] for p in prefs], [1, 1, -1, 1])
+        self.assertEqual(prefs[-1]["context"], {"occasion": "business lunch"})
+        self.assertTrue(all(p["scope"] == "tentative" for p in prefs))
         self.assertIsNone(self.flow.selected("chat"))
         self.assertEqual(self.store.status("local-cli")["status"], "complete")
 
     def test_cancel_midway_does_not_enable_or_save_partial_tastes(self):
         self.command("personalize")
-        self.command("pick 1 2")
+        self.respond(1, [{"item": "lime", "kind": "attribute", "polarity": 1}])
         self.command("now")
         self.assertIsNone(self.store.read("local-cli"))
-        self.assertIn("No active questions", self.command("pick 2 1"))
+        self.assertIn("No active questions", self.command("pick 2 skip"))
+
+    def test_last_answer_for_same_taste_wins_in_this_draft(self):
+        self.command("personalize")
+        for step, polarity in [(1, 1), (2, -1)]:
+            self.respond(step, [{"item": "lime", "kind": "attribute", "polarity": polarity}])
+        result = self.respond(3)
+        self.assertIn("avoids lime", result["text"])
+        self.assertEqual([p["polarity"] for p in self.store.read("local-cli")["prefs"]], [-1])
 
     def test_existing_preferences_remain_unchanged(self):
         store = TasteStore(self.store.path)
@@ -84,46 +110,48 @@ class OnboardingTests(unittest.TestCase):
         before = store.feedback("local-cli", [pref("ramen", polarity=-1)], "feedback", revision)[
             "added"
         ][0]
-        self.finish()
+        self.first_two()
+        self.respond(3)
         profile = store.read("local-cli")
         self.assertEqual(next(p for p in profile["prefs"] if p["id"] == before["id"]), before)
-        self.assertEqual(len(profile["prefs"]), 6)
+        self.assertEqual(len(profile["prefs"]), 3)
 
     def test_changed_profile_or_deleted_attempt_cannot_be_overwritten(self):
-        self.command("personalize")
-        for step in range(1, 6):
-            self.command(f"pick {step} 1")
+        self.first_two()
         self.taste.command("enable", platform="cli", session_id="chat")
-        result = self.command("pick 6 1")
+        result = self.command("pick 3 skip")
         self.assertIn("profile_changed", result)
+        self.assertIn("1/3", self.command("personalize"))
         self.assertEqual(self.store.read("local-cli")["prefs"], [])
         self.command("delete confirm")
         self.assertIsNone(self.store.status("local-cli"))
-        self.assertIn("No active questions", self.command("pick 6 1"))
+        self.assertIn("No active questions", self.command("pick 3 skip"))
 
-    def test_invalid_or_stale_answer_does_not_advance(self):
+    def test_back_and_stale_answers(self):
         self.command("personalize")
-        self.assertIn("different question", self.command("pick 3 1"))
-        self.assertIn("2/6", self.command("pick 1 2"))
-        self.assertIn("different question", self.command("pick 1 2"))
-        self.assertEqual(len(self.flow.drafts["chat"]["choices"]), 1)
-
-    def test_direct_phrase_and_plain_answers_work_without_buttons(self):
-        intro = self.flow.before_turn(session_id="chat", user_message="get me onboarded")
-        self.assertIn("1/6", intro["context"])
-        self.assertIn("save tastes locally", intro["context"])
+        self.assertEqual(self.respond(1)["step"], 2)
+        self.assertIn("different question", self.respond(1)["text"])
+        back = json.loads(self.flow.tool({"action": "back", "step": 2}, session_id="chat"))
+        self.assertEqual(back["step"], 1)
         self.assertIsNone(self.store.read("local-cli"))
-        result = self.flow.before_turn(session_id="chat", user_message="personalize my picks")
-        self.assertIn("1/6", result["context"])
-        for answer in ("pizza", "2", "1", "skip", "2", "1"):
-            result = self.flow.before_turn(session_id="chat", user_message=answer)
-        self.assertIn("You're set", result["context"])
-        self.assertEqual(len(self.store.read("local-cli")["prefs"]), 5)
+
+    def test_personalize_and_resume_with_free_text(self):
+        intro = self.flow.before_turn(session_id="chat", user_message="get me onboarded")
+        self.assertIn("1/3", intro["context"])
+        self.assertIn("locally", intro["context"])
+        self.respond(1)
+        interrupt = self.flow.before_turn(session_id="chat", user_message="Find lunch in Tokyo")
+        self.assertNotIn("action", interrupt)
+        self.assertTrue(self.flow.drafts["chat"]["paused"])
+        resume = self.flow.before_turn(session_id="chat", user_message="personalize")
+        self.assertIn("2/3", resume["context"])
+        self.assertFalse(self.flow.drafts["chat"]["paused"])
+        self.assertIsNone(self.store.read("local-cli"))
 
     def test_buttons_and_unsupported_button_fallback(self):
-        self.flow.ask_choice = Mock(side_effect=["personalize", "1", "2", "1", "1", "2", "1"])
-        self.assertIn("You're set", self.command("start"))
-        self.assertEqual(self.flow.ask_choice.call_count, 7)
+        self.flow.ask_choice = Mock(return_value="personalize")
+        self.assertIn("1/3", self.command("start"))
+        self.flow.ask_choice.assert_called_once()
         self.flow.ask_choice = Mock(side_effect=RuntimeError("unavailable"))
         self.assertEqual(self.command("start"), INTRO)
 
@@ -135,7 +163,7 @@ class OnboardingTests(unittest.TestCase):
         self.assertFalse(self.path.exists())
         self.command("personalize")
         self.taste.bind("chat", "other-person")
-        self.assertIn("No active questions", self.flow.answer("chat", 1, "1"))
+        self.assertIn("No active questions", self.flow.answer("chat", 1, "skip"))
 
     def test_reminder_claim_is_atomic_across_instances(self):
         self.command("now")
@@ -154,16 +182,14 @@ class OnboardingTests(unittest.TestCase):
             self.assertIn("searching still works", self.command("now"))
         self.assertIsNone(self.store.read("local-cli"))
 
-    def test_final_hook_save_failure_is_explicit(self):
+    def test_final_tool_save_failure_is_explicit(self):
         from unittest.mock import patch
 
-        self.command("personalize")
-        for step in range(1, 6):
-            self.command(f"pick {step} 1")
+        self.first_two()
         with patch.object(OnboardingStore, "finish", side_effect=TasteError("storage_unavailable")):
-            result = self.flow.before_turn(session_id="chat", user_message="1")
-        self.assertIsNotNone(result)
-        self.assertIn("couldn't save", result["context"])
+            result = self.respond(3)
+        self.assertEqual(result["error"], "storage_unavailable")
+        self.assertIn("not saved", result["text"])
         self.assertIsNone(self.store.read("local-cli"))
 
     def test_existing_profile_without_an_offer_is_not_nagged(self):
@@ -175,24 +201,22 @@ class OnboardingTests(unittest.TestCase):
         import sqlite3
         from unittest.mock import patch
 
-        self.command("personalize")
-        for step in range(1, 6):
-            self.command(f"pick {step} 1")
+        self.first_two()
         with patch.object(
             OnboardingStore, "_write_state", side_effect=sqlite3.OperationalError("fixture")
         ):
-            result = self.command("pick 6 1")
+            result = self.command("pick 3 skip")
         self.assertIn("Nothing new was saved", result)
         self.assertIsNone(self.store.read("local-cli"))
         self.assertEqual(self.store.status("local-cli")["status"], "active")
-        self.assertIn("You're set", self.command("pick 6 1"))
+        self.assertIn("You're all set", self.command("pick 3 skip"))
 
     def test_optional_skips_never_invent_preferences(self):
         self.command("personalize")
-        for step in range(1, 7):
+        for step in range(1, 4):
             result = self.command(f"pick {step} skip")
-        self.assertIn("no new preferences", result)
-        self.assertEqual(self.store.read("local-cli")["prefs"], [])
+        self.assertIn("No new preferences", result)
+        self.assertIsNone(self.store.read("local-cli"))
 
     def test_deleting_one_profile_keeps_another_profiles_draft(self):
         self.command("personalize")
@@ -204,73 +228,8 @@ class OnboardingTests(unittest.TestCase):
         self.command("delete confirm")
         self.assertIn("second", self.flow.drafts)
 
-
-class OnboardingRepairTests(unittest.TestCase):
-    setUp = OnboardingTests.setUp
-    command = OnboardingTests.command
-
     def test_explicit_food_request_does_not_interrupt_with_welcome_menu(self):
         self.assertIsNone(
             self.flow.before_turn(session_id="chat", user_message="Find noodles nearby")
         )
         self.assertFalse(self.path.exists())
-
-    def test_natural_tool_questions_use_selectable_clarify_and_finish_atomically(self):
-        result = json.loads(self.flow.tool({}, session_id="chat"))
-        for step in range(1, 7):
-            self.assertEqual(result["next_tool"], "clarify")
-            self.assertEqual(result["step"], step)
-            labels = result["questions"][0]["choices"]
-            self.assertFalse(labels[0].startswith("1. "))
-            self.assertFalse(labels[1].startswith("2. "))
-            self.assertIn("Skip", labels)
-            self.assertIn("Back", labels)
-            self.assertIn("Find food now", labels)
-            self.assertIsNone(self.store.read("local-cli"))
-            result = json.loads(
-                self.flow.tool({"action": "answer", "step": step, "choice": "1"}, session_id="chat")
-            )
-        self.assertTrue(result["complete"])
-        self.assertIn("You're set", result["text"])
-        self.assertEqual(len(self.store.read("local-cli")["prefs"]), 6)
-
-    def test_typo_is_understood_and_new_intent_pauses_quiz(self):
-        self.command("personalize")
-        for step in range(1, 4):
-            self.command(f"pick {step} 1")
-        result = self.flow.before_turn(session_id="chat", user_message="brght and tangy")
-        self.assertEqual(result["action"], "block")
-        self.assertIn("5/6", result["message"])
-        result = self.flow.before_turn(session_id="chat", user_message="Find lunch in Tokyo")
-        self.assertIsNone(result)
-        self.assertTrue(self.flow.drafts["chat"]["paused"])
-        resume = self.flow.before_turn(session_id="chat", user_message="personalize")
-        self.assertIn("5/6", resume["context"])
-        self.assertIn("5/6", self.command("personalize"))
-        self.assertFalse(self.flow.drafts["chat"]["paused"])
-        self.assertIsNone(self.store.read("local-cli"))
-
-    def test_back_stale_answer_and_exit_never_partially_save(self):
-        self.flow.tool({}, session_id="chat")
-        self.flow.tool({"action": "answer", "step": 1, "choice": "1"}, session_id="chat")
-        stale = json.loads(
-            self.flow.tool({"action": "answer", "step": 1, "choice": "2"}, session_id="chat")
-        )
-        self.assertEqual(stale["step"], 2)
-        back = json.loads(
-            self.flow.tool({"action": "answer", "step": 2, "choice": "back"}, session_id="chat")
-        )
-        self.assertEqual(back["step"], 1)
-        self.assertTrue(
-            json.loads(self.flow.tool({"action": "now"}, session_id="chat"))["complete"]
-        )
-        self.assertIsNone(self.store.read("local-cli"))
-
-    def test_personalize_command_uses_picker_without_intro_or_typing_commands(self):
-        self.flow.ask_choice = Mock(side_effect=["1"] * 6)
-        result = self.command("personalize")
-        self.assertIn("You're set", result)
-        self.assertEqual(self.flow.ask_choice.call_count, 6)
-        first = self.flow.ask_choice.call_args_list[0]
-        self.assertIn("1/6", first.args[0])
-        self.assertEqual(first.args[1][0]["label"], "burger")

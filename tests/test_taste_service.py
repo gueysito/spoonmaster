@@ -78,7 +78,7 @@ class TasteServiceTests(unittest.TestCase):
         before = json.loads(self.command("export"))["profile"]
         shown = self.command("profile")
         self.assertIn("Your food profile", shown)
-        self.assertIn("Food\n- Like: burger", shown)
+        self.assertIn("Food and drinks\n- Like: burger", shown)
         self.assertIn("Atmosphere\n- Like: lively", shown)
         self.assertIn("starting preferences", shown)
         for field in ("updated_at", "revision", "reported_once", before["prefs"][0]["id"]):

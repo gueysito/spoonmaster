@@ -7,7 +7,7 @@ def render_profile(profile):
     if profile is None:
         return (
             "Your food profile\n\nYou haven't saved any tastes yet.\n"
-            "Use /spoon personalize for a few quick choices, or /spoon now to find food."
+            "Use /spoon personalize for three optional questions, or /spoon now to find food."
         )
     lines = ["Your food profile", ""]
     if not profile["enabled"]:
@@ -15,8 +15,8 @@ def render_profile(profile):
     groups = {}
     for pref in profile["prefs"]:
         heading = {
-            "dish": "Food",
-            "cuisine": "Food",
+            "dish": "Food and drinks",
+            "cuisine": "Food and drinks",
             "attribute": "Flavors and textures",
             "vibe": "Atmosphere",
             "venue": "Places",
@@ -35,8 +35,7 @@ def render_profile(profile):
         lines += ["No tastes saved yet. Use /spoon personalize to get started.", ""]
     if any(p["scope"] == "tentative" for p in profile["prefs"]):
         lines += [
-            "These are starting preferences, not firm rules. Choosing one option doesn't "
-            "mean you dislike the other.",
+            "These are starting preferences. Tell me if your tastes change.",
             "",
         ]
     lines += [
