@@ -312,6 +312,7 @@ class LocaleService:
                         **base,
                         "status": saved["status"] if saved else base["status"],
                         "saved_city_ladder": saved,
+                        "host_memory": self.memory_hint(),
                         "memory": LocaleStore(path).memory_mode(owner),
                         "country_code": args["country_code"],
                         "city": args["city"],
@@ -380,41 +381,16 @@ class LocaleService:
         except TasteError as error:
             return json.dumps({"error": str(error), "saved": False})
 
-    def before_turn(self, session_id=None, **kwargs):
+    def memory_hint(self):
         try:
-            self.taste.binding(session_id)
-        except TasteError:
-            return None
-        memory_hint = ""
-        if self.has_plugin:
-            try:
-                if self.has_plugin("memory"):
-                    memory_hint = (
-                        " A host memory plugin is loaded and enabled, but its backend, tool access "
-                        "and sharing scope are not established by this probe. If the user wants "
-                        "host memory, inspect available tools and explain destination/access "
-                        "before offering to save public city-source notes there. Separate user "
-                        "approval is required; local opt-in does not authorize external writes. "
-                        "Never assume agents share memory. Use local storage if no supported tool."
-                    )
-            except Exception:
-                pass
-        return {
-            "context": "Spoonmaster source planning: for dining in a new area, establish "
-            "country and city from explicit user input or attributed location evidence; ask "
-            "if ambiguous. Use spoon_dine directly; unknown city ladders never block dining. "
-            "Research credible city/cuisine sources automatically as part of dining. Reuse saved "
-            "sources; refresh stale coverage with host research. Sources are leads, not restaurant "
-            "admission gates. Use spoon_profile sources_propose to remember public "
-            "sources actually "
-            "consulted: explain coverage, independence, dates and limitations in "
-            "reason. Never save "
-            "private user facts in source lists. With memory=on this saves automatically with a "
-            "brief receipt; otherwise offer optional /spoon locale memory once when useful, never "
-            "interrupt the meal search. With memory=off do not repeat the offer. "
-            "Relay proposals in plain language with the confirmation command. Never infer "
-            "review text, combine rating scales or grant source access from a list." + memory_hint
-        }
+            if self.has_plugin and self.has_plugin("memory"):
+                return (
+                    "Check exposed host memory tools and destination. Separate user approval "
+                    "is required before sharing public source notes outside this profile."
+                )
+        except Exception:
+            pass
+        return None
 
     def invalidate(self, owner, path):
         with self.lock:

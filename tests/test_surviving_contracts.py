@@ -2,11 +2,11 @@
 
 import unittest
 
-from spoonmaster.cards import plain, ride_links
+from spoonmaster.cards import plain
 from spoonmaster.household import valid_household
 from spoonmaster.ledger import session_key
 from spoonmaster.locales import bundled, place, source_summary
-from spoonmaster.outing import dining_context
+from spoonmaster.outing import DINING_GUIDANCE
 
 
 class SurvivingContracts(unittest.TestCase):
@@ -46,16 +46,8 @@ class SurvivingContracts(unittest.TestCase):
             self.assertIsNone(session_key(value))
         self.assertEqual(session_key("host-session"), "host-session")
 
-    def test_ride_distance_threshold_and_country_services_are_unchanged(self):
-        self.assertEqual(ride_links("US", None), [])
-        self.assertEqual(ride_links("US", 804.672), [])
-        self.assertIn("Uber", ride_links("US", 805)[0])
-        self.assertIn("Grab", ride_links("TH", 805)[0])
-        self.assertIn("Gojek", ride_links("ID", 805)[0])
-        self.assertEqual(ride_links(None, 805), [])
-
     def test_context_defaults_time_and_location_without_device_inference(self):
-        context = dining_context()["context"]
+        context = DINING_GUIDANCE
         self.assertIn("current time unless", context)
         self.assertIn("neighborhood is sufficient", context)
         self.assertIn("Do not infer location from IP", context)

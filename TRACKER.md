@@ -5,7 +5,7 @@ Estimates are hours of build time; reforecast when a task passes twice its estim
 
 ## Next-version sequence
 
-**Next up is T11, a single shortlist for food, drinks or atmosphere.**
+**Phase 1 is implemented. Next up is T18/V4, all 23 city guides.**
 [D-025](DECISIONS.md#d-025-help-people-decide-where-to-go-2026-12-21) replaces
 the earlier card brief and moves profile merging to a later release.
 
@@ -30,6 +30,7 @@ reuse passing checks when their inputs are unchanged.
 
 | Date | Work | Status | Evidence |
 |---|---|---|---|
+| 2026-12-21 | Enroll the unit suite and preserve existing kit hooks | done | The project baseline recognizes the local quality gate chaining both original hooks. Direct kit setup remains supported. |
 | 2026-12-19 | Consolidate work on `main` and reconcile catalog records | done | All 48 paired snapshots matched apart from standards evidence. Release `20d0b11` covers the outstanding disclosure and submission notes. Planning commits through `e9a8c8d` follow that release. AGENTS.md requires owner approval for branch exceptions. T11 remains next. |
 | 2026-12-21 | Reconcile product scope and roadmap | done | D-025, front-door principles, revised T11 and T18 city list. Planning only. The published runtime is unchanged. |
 
@@ -73,7 +74,7 @@ Local-pilot exposure; estimate 6 hours total, reforecast before exceeding 12 hou
 | ID | Task | Acceptance | Est | Status | Evidence |
 |---|---|---|---|---|---|
 | T10 | Merge profiles | Preserve hard constraints and consent | TBD | postponed | D-025 defers T10/V7 beyond this version. |
-| T11 | Simplify the shortlist | Three strong distinct matches when available, reasons, relevant dish or drink highlights, approximate costs, hours and Google Maps venue links. No routine citations or companion questions. Match evidence to the branch. Respect session permissions and preserve privacy. | TBD | next | D-025 supersedes the original T11 scope. Implementation has not started. |
+| T11 | Simplify the shortlist | Three strong distinct matches when available, reasons, relevant dish or drink highlights, approximate costs, hours and Google Maps venue links. No routine citations or companion questions. Match evidence to the branch. Respect session permissions and preserve privacy. | 3 | done | One shortlist with sources under `/why`. Session-scoped native hooks replace direct dispatch. Quiz pauses on new intent. Hermes 1.0.7 validated the plugin and passed 123 tests including synthetic search, denial and browser delivery. Field quality and latency remain unmeasured for this build. |
 | T12 | Fresh install, failure cases, privacy controls | After all included features are complete, verify the current PRD and next-version scope on a clean throwaway profile: fresh install, feature flows, failure handling, privacy controls and required native checks; link final Telegram evidence from V1/V2 and record remaining limits | 8 | in progress | D-024: final acceptance follows new features, with affected regression checks throughout development. Historical evidence follows; it does not verify the next version. Reforecast for owner-approved D-018 repairs. Dining transaction, bounded web/map recovery, meal relevance, distinct brands, saved explanations, selectable onboarding, ride links and canonical delivery implemented. 219 tests run locally (one host-only skip). Live native six-choice onboarding completes and saves; same-session `/why` returns the real ledger even on source failure. Tokyo returns three distinct options. Follow-up fixes cover footprint bounds, cross-city crowd baseline, immediate duplicate-call reuse and safe geocoder limits. Code `49d02ed`: all 219 tests pass on Hermes 3.14.9; doctor/validate/scanner pass with 12 tools and 3 hooks. Bali outage recovery returns a Korean BBQ option with Maps/Grab/Gojek links. Both test profiles and roots are independently verified absent. Owner-reported repairs are complete for CLI retest; Telegram V2 and remaining release checks stay separate. |
 | T12b | Discovery latency and repeat-request consistency | Live same-area search returns map candidates; a second cuisine seconds later still gets cards; no cooldown error paths; timeouts classified | 2 | done | D-019. Client/server deadlines 45/30 s from measured 33 to 38 s responses; 10-minute recentered area cache; waiting cooldowns and locks; map query beside the web pass; parallel finalist page reads; 504/socket timeouts report `source_timeout`. 230 local tests pass (one host-only skip), Ruff/standards/diff-check pass. Live Shibuya: first discovery 37.8 s with 853 venues (failed at 15 s before), second cuisine 0.0 s from cache. Hermes host rerun pending. |
 | T13 | README disclosures and catalog entry draft | Disclose host delegation, storage and capabilities; match the catalog entry to the release commit | 1 | done | README disclosures and catalog entry prepared against the public release. The source-led runtime has no direct Overpass backend. |

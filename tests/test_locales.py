@@ -219,7 +219,7 @@ class LocaleTests(unittest.TestCase):
         with self.assertRaisesRegex(TasteError, "source_memory_not_enabled"):
             self.store.save_city("local-cli", item, automatic=True)
         service = LocaleService(self.taste, has_plugin=lambda name: name == "memory")
-        self.assertIn("Separate user", service.before_turn(session_id="chat")["context"])
+        self.assertIn("Separate user", service.memory_hint())
         self.assertIsNone(self.store.read_city("local-cli", place("PT", "Lisbon")))
 
     def test_query_url_repair_keeps_valid_source_and_saves_after_correction(self):

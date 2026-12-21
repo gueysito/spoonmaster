@@ -1,9 +1,15 @@
 # Current state
 
-The next build task is a simpler shortlist for food, drinks or atmosphere (D-025).
-The [source guide](docs/source-ladders.md#city-roadmap) documents all 23 cities.
-The next release requires all of them (D-026). Runtime coverage has not changed.
-The existing public MIT runtime retains its native-browser permission boundary.
+Phase 1 (T11) is implemented on `main`. The checkout gives one shortlist with
+up to three places, fit, highlights, estimated cost, hours and Google Maps links.
+`/why` retains the comparison and sources. Native Hermes tools perform research.
+Unrelated chats receive no dining guidance. A new request pauses the optional quiz.
+
+## Phase 1 verification
+
+- Hermes 1.0.7 on Python 3.14.9 passed validation and 123 tests with synthetic tool results.
+- The three dining tool descriptions total 1,250 bytes, down from 3,676 at `6217bcb`.
+- Live model quality, provider behavior and end-to-end speed need field verification.
 
 ## Existing runtime verification (not next-version acceptance)
 
@@ -20,10 +26,11 @@ The existing public MIT runtime retains its native-browser permission boundary.
 
 ## Next action
 
-Start T11 with one reply, three strong choices when available and a Google Maps
-venue link for each. Follow the [roadmap](TRACKER.md#next-version-sequence) for
-T18 city integration, taste discovery and review drafts, conditional Tabelog
-research, final checks and Marketplace work.
+Phase 2 (T18/V4) is next. The [source guide](docs/source-ladders.md#city-roadmap)
+documents all 23 cities. Integrate 21 additions, refresh two guides and verify each.
+Follow the [roadmap](TRACKER.md#next-version-sequence) for personalization, review
+drafts, conditional Tabelog research, final checks and Marketplace work. D-026
+requires one complete update before seeking catalog review.
 Companion expansion and profile merging are deferred.
 
 Hermes merged [catalog PR #153203](https://github.com/NousResearch/hermes-agent/pull/153203)

@@ -6,6 +6,7 @@ import json
 import os
 from pathlib import Path
 import re
+import shlex
 import shutil
 import subprocess
 import sys
@@ -447,6 +448,30 @@ def front_door(root):
     return decision, gaps
 
 
+def active_kit_hooks(root):
+    """Recognize direct activation or the workstation gate chaining this exact kit."""
+    active = config("core.hooksPath", root)
+    if active == ".githooks":
+        return True
+    common = os.fsdecode(git("rev-parse", "--git-common-dir", root=root)).strip()
+    state = (root / common).resolve() / "biggie-quality"
+    if active != str(state / "hooks"):
+        return False
+    policy = json.loads((state / "policy.json").read_text())
+    previous = (root / ".githooks").resolve()
+    if policy["previous"] != str(previous):
+        return False
+    pre, msg = (state / "hooks" / event for event in ("pre-commit", "commit-msg"))
+    old = shlex.quote(str(previous / "commit-msg"))
+    return (
+        all(os.access(path, os.X_OK) for path in (pre, msg))
+        and Path(policy["gate"]).name == "quality.py"
+        and shlex.split(pre.read_text(), comments=True)
+        == ["exec", policy["runner"], policy["gate"], "hook"]
+        and msg.read_text() == f'#!/bin/sh\nif [ -x {old} ]; then exec {old} "$@"; fi\n'
+    )
+
+
 def baseline(root):
     agents = root / "AGENTS.md"
     text = agents.read_text() if agents.is_file() else ""
@@ -475,7 +500,7 @@ def baseline(root):
     if any(Path(p).suffix == ".py" for p in paths):
         required += ["ruff.toml"]
     missing = [p for p in required if not (root / p).is_file()]
-    if config("core.hooksPath", root) != ".githooks":
+    if not active_kit_hooks(root):
         missing.append("active core.hooksPath .githooks")
     if config("commit.template", root) != ".standards/commit-template.txt":
         missing.append("active commit.template .standards/commit-template.txt")

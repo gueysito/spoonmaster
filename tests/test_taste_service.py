@@ -27,7 +27,7 @@ class TasteServiceTests(unittest.TestCase):
         self.identity = None
         self.service = TasteService(lambda: self.root, identity=lambda s: self.identity)
 
-        self.dining = ResearchFlow(None, self.service)
+        self.dining = ResearchFlow(self.service)
         self.service.invalidate_context = self.dining.invalidate_tastes
 
     def start(self):
@@ -62,7 +62,7 @@ class TasteServiceTests(unittest.TestCase):
         restarted = TasteService(lambda: self.root, identity=lambda s: owner_key(dm(), None))
         result = json.loads(restarted.profile_tool({}, session_id="new-session"))
         self.assertEqual(result["profile"]["prefs"], saved["diff"]["added"])
-        self.assertIn("taste memory", restarted.before_turn(session_id="new-session")["context"])
+        self.assertIsNone(restarted.bind_turn(session_id="new-session"))
 
     def test_profile_is_readable_while_export_and_tool_preserve_data(self):
         self.assertIn("haven't saved any tastes", self.command("profile"))
@@ -119,7 +119,7 @@ class TasteServiceTests(unittest.TestCase):
         self.service.command("enable", platform="cli", session_id="old")
         self.feedback([pref()], session="old")
         self.service.forget("old")
-        self.assertIn("context", self.service.before_turn(session_id="new", platform="cli"))
+        self.assertIsNone(self.service.bind_turn(session_id="new", platform="cli"))
         self.assertEqual(
             json.loads(self.service.profile_tool({}, session_id="new"))["profile"]["prefs"][0][
                 "item"
@@ -214,7 +214,7 @@ class TasteServiceTests(unittest.TestCase):
         self.identity = owner_key(dm("two"), None)
         result = json.loads(
             self.dining.research(
-                {"request_id": identifier, "tool": "web_search", "arguments_json": "{}"},
+                {"request_id": identifier},
                 session_id="first",
             )
         )

@@ -29,7 +29,7 @@ class Context:
         self.hooks[name] = handler
 
     def dispatch_tool(self, name, args, **kwargs):
-        return {"url": "https://example.com/menu", "text": "Synthetic menu"}
+        raise AssertionError("Spoonmaster must not dispatch host tools")
 
 
 class RegistrationTests(unittest.TestCase):
@@ -122,12 +122,12 @@ with patch('urllib.request.OpenerDirector.open', side_effect=AssertionError('une
     def test_registrations_do_not_share_requests_or_reset_one_another(self):
         other = self.context("other")
         started = self.tool("spoon_dine", {"location": "Tokyo", "meal": "noodles"})
-        args = {"request_id": started["request_id"], "tool": "web_search", "arguments_json": "{}"}
+        args = {"request_id": started["request_id"]}
         self.assertEqual(
             self.tool("spoon_research", args, other)["error"], "request_changed_or_expired"
         )
         other.hooks["on_session_reset"](session_id="s")
-        self.assertIn("evidence_id", self.tool("spoon_research", args))
+        self.assertEqual([], self.tool("spoon_research", args)["results"])
         self.ctx.hooks["on_session_finalize"](session_id="s")
         self.assertEqual(self.tool("spoon_research", args)["error"], "request_changed_or_expired")
 
@@ -139,7 +139,8 @@ with patch('urllib.request.OpenerDirector.open', side_effect=AssertionError('une
             result = hook(session_id="s", platform="cli", user_message="1")
         self.assertIn("You're set", result["context"])
         self.ctx.hooks["on_session_reset"](session_id="s")
-        hook(session_id="s", platform="cli", user_message="hello")
+        self.assertIsNone(hook(session_id="s", platform="cli", user_message="hello"))
+        self.assertIsNone(hook(session_id="s", platform="cli", user_message="Explain the tides"))
         self.assertEqual(len(self.tool("spoon_profile", {})["profile"]["prefs"]), 6)
 
     def test_companion_confirmation_subset_replacement_and_delete(self):
@@ -153,7 +154,7 @@ with patch('urllib.request.OpenerDirector.open', side_effect=AssertionError('une
             "spoon_companions",
             {"action": "recall", "label": "family", "members": [1], "request_id": request},
         )
-        args = {"request_id": request, "tool": "web_search", "arguments_json": "{}"}
+        args = {"request_id": request}
         self.assertIsNone(self.tool("spoon_research", args)["confirmed_party"])
         self.command(preview["confirmation"][7:])
         self.assertEqual(

@@ -5,7 +5,6 @@ import json
 from .spoonmaster.companions import COMPANIONS_SCHEMA, CompanionService
 from .spoonmaster.locales import SOURCE_SCHEMA, LocaleService
 from .spoonmaster.onboarding import ONBOARD_SCHEMA, Onboarding
-from .spoonmaster.outing import dining_context
 from .spoonmaster.research_flow import PRESENT, RESEARCH, START, ResearchFlow
 from .spoonmaster.taste_service import FEEDBACK_SCHEMA, TasteService, owner_key
 
@@ -14,13 +13,11 @@ def register(ctx):
     # Different registration/profile scopes never share private search context,
     # even when the host supplies identical conversation IDs in those scopes.
     taste = TasteService(lambda: getattr(getattr(ctx, "state", None), "data_dir", None))
-    onboarding = Onboarding(
-        taste, getattr(ctx, "ask_choice", None), dispatch=getattr(ctx, "dispatch_tool", None)
-    )
+    onboarding = Onboarding(taste, getattr(ctx, "ask_choice", None))
     locales = LocaleService(
         taste, getattr(ctx, "ask_choice", None), getattr(ctx, "has_plugin", None)
     )
-    dining = ResearchFlow(getattr(ctx, "dispatch_tool", None), taste, locales=locales)
+    dining = ResearchFlow(taste, locales=locales)
     taste.invalidate_context = dining.invalidate_tastes
     companions = CompanionService(taste, dining)
     for research_schema, handler in (
@@ -105,23 +102,12 @@ def register(ctx):
 
     def before_turn(**kwargs):
         dining.observe(**kwargs)
-        # Establish CLI/private identity before the onboarding controller reads it.
-        recalled = taste.before_turn(**kwargs)
-        welcome = onboarding.before_turn(**kwargs)
-        if welcome and welcome.get("action") == "block":
-            return welcome
-        party = companions.before_turn(**kwargs)
-        locale = locales.before_turn(**kwargs)
-        contexts = [
-            result["context"]
-            for result in (welcome, recalled, party, locale, dining_context())
-            if result
-        ]
-        return {"context": "\n".join(contexts)} if contexts else None
+        taste.bind_turn(**kwargs)
+        return onboarding.before_turn(**kwargs)
 
     ctx.register_hook("on_session_reset", clear_context)
     ctx.register_hook("on_session_finalize", clear_context)
     ctx.register_hook("pre_llm_call", before_turn)
-    ctx.register_hook("pre_tool_call", dining.before_browser)
-    ctx.register_hook("post_tool_call", dining.after_browser)
+    ctx.register_hook("pre_tool_call", dining.before_tool)
+    ctx.register_hook("post_tool_call", dining.after_tool)
     ctx.register_hook("transform_llm_output", dining.finish_output)

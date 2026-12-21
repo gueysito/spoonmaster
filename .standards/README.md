@@ -1,9 +1,14 @@
 # Repository standards
 
-Kit files are unchanged copies from Biggie Configs
+Kit files originate from Biggie Configs
 `d1e02551bf27f62859f5e8759de5ed03781f68f7`, `shared/global-reference/coding/standards-kit/`;
 automation inventory and evidence come from its parent coding folder. Update from that
 owner after review.
+
+The local baseline also recognizes the workstation quality gate when it chains
+this clone's original pre-commit and commit-msg hooks. The wrappers and their
+checks stay in force. The quality plan runs the existing unit suite and checks
+shell syntax. No workstation tools are needed for the direct kit setup.
 
 Run `sh .standards/setup-hooks.sh` once per clone. Setup preserves and chains existing
 active hooks; each clone activates its own chain. `sh .standards/check-standards.sh`

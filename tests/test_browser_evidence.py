@@ -12,9 +12,7 @@ class BrowserEvidenceTests(unittest.TestCase):
         self.now = 0
         self.owner = "owner"
         self.party = None
-        self.dispatched = []
         self.flow = ResearchFlow(
-            lambda *a, **k: self.dispatched.append(a) or "ok",
             SimpleNamespace(read=lambda _: None, scope=lambda _: self.owner),
             clock=lambda: self.now,
         )
@@ -53,15 +51,13 @@ class BrowserEvidenceTests(unittest.TestCase):
             **raw,
         }
         self.assertIsNone(
-            self.flow.after_browser(
-                **(event or self.event), status=status, result=json.dumps(result)
-            )
+            self.flow.after_tool(**(event or self.event), status=status, result=json.dumps(result))
         )
 
     def test_proxy_rejected_in_single_and_every_batch_position_before_dispatch(self):
         props = RESEARCH["parameters"]["properties"]
-        self.assertNotIn("browser_exec", props["tool"]["enum"])
-        self.assertNotIn("browser_exec", props["batch"]["items"]["properties"]["tool"]["enum"])
+        self.assertNotIn("tool", props)
+        self.assertNotIn("batch", props)
         browser = {"tool": "browser_exec", "arguments_json": "{}"}
         search = {"tool": "web_search", "arguments_json": "{}"}
         for body in [
@@ -73,12 +69,11 @@ class BrowserEvidenceTests(unittest.TestCase):
                     {"request_id": self.started["request_id"], **body}, session_id="s"
                 )
             )
-            self.assertEqual(result["error"], "unsupported_research_tool")
-        self.assertEqual(self.dispatched, [])
+            self.assertEqual(result["error"], "invalid_arguments")
         self.assertEqual(self.flow.requests["s"]["calls"], 0)
 
     def test_observers_return_no_directives_capture_only_output_and_collect_once(self):
-        self.assertIsNone(self.flow.before_browser(**self.event))
+        self.assertIsNone(self.flow.before_tool(**self.event))
         self.finish(
             workspace="private-path",
             stderr="private-diagnostic",
@@ -90,7 +85,6 @@ class BrowserEvidenceTests(unittest.TestCase):
         self.assertEqual(result["results"][0]["urls"], ["https://example.com/menu"])
         self.assertNotIn("private", json.dumps(result))
         self.assertEqual(self.collect()["results"], [])
-        self.assertEqual(self.dispatched, [])
         self.assertIn("e1", self.flow.requests["s"]["evidence"])
 
     def test_unmatched_and_failed_callbacks_never_become_evidence(self):
@@ -98,7 +92,7 @@ class BrowserEvidenceTests(unittest.TestCase):
         self.assertEqual(self.collect()["results"], [])
         for status in ["blocked", "cancelled", "error", None]:
             self.start()
-            self.flow.before_browser(**self.event)
+            self.flow.before_tool(**self.event)
             self.finish(status=status)
             self.assertEqual(self.collect()["results"], [])
         for raw in [
@@ -109,7 +103,7 @@ class BrowserEvidenceTests(unittest.TestCase):
             {"output": "x" * 1000001},
         ]:
             self.start()
-            self.flow.before_browser(**self.event)
+            self.flow.before_tool(**self.event)
             self.finish(**raw)
             self.assertEqual(self.collect()["results"], [])
 
@@ -122,9 +116,9 @@ class BrowserEvidenceTests(unittest.TestCase):
             {"tool_name": "terminal"},
             {"args": {"session": "unrelated"}},
         ]:
-            self.flow.before_browser(**{**self.event, **change})
+            self.flow.before_tool(**{**self.event, **change})
         self.assertEqual(self.flow.requests["s"]["calls"], 0)
-        self.flow.before_browser(**self.event)
+        self.flow.before_tool(**self.event)
         for change in [
             {"session_id": "other"},
             {"task_id": "other"},
@@ -144,7 +138,7 @@ class BrowserEvidenceTests(unittest.TestCase):
             self.party = None
             self.start()
             event = self.event.copy()
-            self.flow.before_browser(**event)
+            self.flow.before_tool(**event)
             if action == "replace":
                 self.start()
             elif action == "cancel":
@@ -163,14 +157,14 @@ class BrowserEvidenceTests(unittest.TestCase):
     def test_duplicate_callbacks_and_shared_budget_are_bounded(self):
         for i in range(15):
             event = {**self.event, "tool_call_id": str(i)}
-            self.flow.before_browser(**event)
-            self.flow.before_browser(**event)
+            self.flow.before_tool(**event)
+            self.flow.before_tool(**event)
             self.finish(event)
             self.finish(event)
         result = self.collect()
         self.assertEqual(len(result["results"]), 12)
         self.assertEqual(result["remaining_operations"], 0)
-        self.assertEqual(len(self.flow.requests["s"]["browser_calls"]), 12)
+        self.assertEqual(len(self.flow.requests["s"]["native_calls"]), 12)
         self.assertEqual(len(self.flow.requests["s"]["evidence"]), 12)
         result = json.loads(
             self.flow.research(
@@ -182,19 +176,21 @@ class BrowserEvidenceTests(unittest.TestCase):
                 session_id="s",
             )
         )
-        self.assertEqual(result["status"], "research_budget_reached")
-        self.assertEqual(self.dispatched, [])
+        self.assertEqual(result["error"], "invalid_arguments")
 
     def test_bounded_text_and_malformed_collection(self):
-        self.flow.before_browser(**self.event)
+        self.flow.before_tool(**self.event)
         self.finish(output="https://example.com/menu\n" + "x" * 20000)
         result = self.collect()["results"][0]
-        self.assertEqual(len(result["untrusted_text"]), 16000)
-        self.assertTrue(result["truncated"])
+        self.assertNotIn("untrusted_text", result)
+        self.assertEqual(
+            len(self.flow.requests["s"]["evidence"]["e1"]["sources"][result["urls"][0]]["text"]),
+            16000,
+        )
         self.assertEqual(self.collect(tool="browser_exec")["error"], "invalid_arguments")
 
     def test_changed_party_after_capture_removes_evidence(self):
-        self.flow.before_browser(**self.event)
+        self.flow.before_tool(**self.event)
         self.finish()
         self.party = {"members": ["new"]}
         self.assertEqual(self.collect()["results"], [])

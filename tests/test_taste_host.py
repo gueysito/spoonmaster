@@ -44,7 +44,7 @@ class HermesTasteTests(unittest.TestCase):
         try:
             profile = json.loads(service.profile_tool({}, session_id="new"))["profile"]
             self.assertEqual(profile["prefs"][0]["item"], "ramen")
-            self.assertIn("context", service.before_turn(session_id="new", platform="telegram"))
+            self.assertIsNone(service.bind_turn(session_id="new", platform="telegram"))
             onboarding = Onboarding(service)
             onboarding.command("now", source=source, session_id="new")
             self.assertIsNotNone(onboarding.selected("new"))
@@ -54,7 +54,7 @@ class HermesTasteTests(unittest.TestCase):
                 completed = onboarding.command(f"pick {step} 1", source=source, session_id="new")
             self.assertIn("You're set", completed)
             self.assertEqual(len(service.read("new")["prefs"]), 6)
-            companions = CompanionService(service, ResearchFlow(None, service))
+            companions = CompanionService(service, ResearchFlow(service))
             preview = json.loads(
                 companions.tool(
                     {
@@ -73,7 +73,7 @@ class HermesTasteTests(unittest.TestCase):
                 )
             )
             self.assertTrue(saved["saved"])
-            reconnected = CompanionService(service, ResearchFlow(None, service))
+            reconnected = CompanionService(service, ResearchFlow(service))
             self.assertEqual(
                 json.loads(reconnected.tool({"action": "list"}, session_id="new"))["groups"],
                 ["coworkers"],

@@ -59,11 +59,10 @@ ONBOARD_SCHEMA = {
 
 
 class Onboarding:
-    def __init__(self, taste, ask_choice=None, clock=time.monotonic, dispatch=None):
+    def __init__(self, taste, ask_choice=None, clock=time.monotonic):
         self.taste = taste
         self.ask_choice = ask_choice
         self.clock = clock
-        self.dispatch = dispatch
         self.drafts = {}
         self.offered = {}
         self.lock = threading.RLock()
@@ -193,9 +192,21 @@ class Onboarding:
     def before_turn(self, session_id=None, user_message="", **kwargs):
         if not isinstance(user_message, str):
             return None
+        message = user_message.strip().casefold()
+        if (
+            message
+            not in (
+                "spoonmaster",
+                "find food now",
+                "personalize my picks",
+                "get me onboarded",
+                "personalize",
+            )
+            and session_id not in self.drafts
+        ):
+            return None
         try:
             owner, _, store, scope = self._access(session_id)
-            message = user_message.strip().casefold()
             if message == "find food now":
                 response = self.skip(session_id)
             elif message in ("personalize my picks", "get me onboarded", "personalize"):
@@ -227,18 +238,17 @@ class Onboarding:
                         if choice:
                             response = self.answer(session_id, step, choice)
                             return {"action": "block", "message": response, "context": response}
-                        response = "I didn't record that choice. " + self._question(draft)
-                        return {"action": "block", "message": response, "context": response}
+                        # A new request takes precedence. Resume only at the user's initiative.
+                        draft["paused"] = True
+                        return None
                     if scope in self.offered:
                         return None
                     self.offered[scope] = {"time": self.clock(), "offered": False}
                     self._prune()
                 if store.status(owner) is not None or self.taste.read(session_id) is not None:
                     return None
-                if message not in ("hi", "hello", "hey", "start", "spoonmaster"):
-                    with self.lock:
-                        self.offered[scope] = {"time": self.clock(), "offered": True}
-                    return None  # An explicit task never gets an unrelated welcome menu.
+                if message != "spoonmaster":
+                    return None
                 response = INTRO
             with self.lock:
                 self.offered[scope] = {"time": self.clock(), "offered": True}
@@ -284,6 +294,8 @@ class Onboarding:
         with self.lock:
             self._prune()
             draft = self.drafts.get(session)
+            if draft and draft["scope"] == scope:
+                draft["paused"] = False
             response = self._question(draft) if draft and draft["scope"] == scope else None
         response = response or self.start(session)
         # Six answers plus bounded backtracking; cancellation preserves the active draft.

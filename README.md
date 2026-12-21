@@ -14,64 +14,40 @@ Tell the agent where you are or plan to be and what sounds good. A city or neigh
 is enough; a location pin is optional where supported. It uses the current time unless
 you specify another time. It does not infer your location from your device or IP.
 
-The agent compares relevant places using independent local recommendations and official
-menus/hours, then returns a pick and up to two distinct alternatives with food, budget,
-published hours, caveats, sources and clickable named-place Google Maps links. Missing
-facts stay unconfirmed. `/why` explains the actual comparison, including rejected places;
-it does not claim every nearby restaurant was evaluated.
+**In this checkout**, you get the three strongest distinct matches together when the
+evidence supports them. Each explains why it fits, highlights a dish or drink when
+relevant, and includes approximate cost, local hours and a Google Maps venue link.
+Ask `/why` for the sources, other places considered and gaps in the research.
 
 ## How it works
 
-`spoon_dine` starts or replaces a request. `spoon_research` runs up to three independent
-host searches/reads together, retaining evidence for `spoon_present`. Single operations
-still work. A request permits 12 research operations and expires after 30 minutes.
-A model round trip is one exchange needed to choose and invoke a tool; batching reduces
-those exchanges. It does not guarantee a fixed answer time. The agent reports what it
-is checking and why between calls. Host-delivered steering replaces the request; explicit
-cancellation clears it. Some hosts queue user input during a running call.
+1. `spoon_dine` starts a request with your area, intent and the public queries Hermes
+   plans to run. Detailed dining guidance and optional tastes load here. An unrelated
+   conversation gets no dining prompt.
+2. Hermes runs available native search and reading tools under its own permissions.
+   Independent searches can run together. Local reviews help judge quality, while
+   official pages help check hours and prices. A named browser session is optional
+   for meaningful gaps. A denied action stays denied.
+3. `spoon_present` returns one shortlist. Spoonmaster checks that each excerpt belongs
+   to its cited page and rejects conflicting venue details when supplied by the source.
+   The model checks branch identity, relevance and freshness. Known closures,
+   conflicts and repeated brands cannot fill slots. Uncertain details stay uncertain.
+   Maps opens a sourced place ID when available, otherwise a name and address search.
 
-Unfamiliar cities trigger local/cuisine-source discovery alongside broad restaurant
-research. Promising alternatives, including chains, deserve comparison before finalists.
-Extra investigation should explain its specific reason. Discovery uses source-labelled
-previews up to 2,400 characters each within a 16k response; detailed reads keep 16k.
-Only relevant city/country guidance is sent, without duplicate source excerpts.
+The plugin never dispatches a search or browser action. Passive hooks observe matching
+native `web_search`, `web_extract`, `research_search`, `research_read` and `browser_exec`
+calls. `spoon_research` can declare more targets or return a compact source index.
+Missing hooks, failed results and stale calls supply no evidence. No provider setup,
+credentials or extra mapping service are required by Spoonmaster.
 
-The model interprets quality, branch identity and fit. Code checks retained quotations
-and URLs, excludes declared closure/conflict, avoids repeated brands and renders the
-comparison. Matching a quote is not proof that the interpretation is correct. Area
-searches require no map match. Exact distance or travel-time claims require evidence.
-When a supported distance exceeds half a mile, country-appropriate ride-service links
-may appear. They open the service, with no fare, pickup or booking prefilled.
-
-The plugin proxies only the read-only host routes `research_search`, `research_read`,
-`web_search` and `web_extract`. This direct registry dispatch does not run the host's
-normal session-toolset and pre-tool approval pipeline. It never proxies `browser_exec`
-or other code-execution tools. Provider allowances and website restrictions still apply.
-
-Browser evidence is optional. The model calls native `browser_exec` only when the host
-exposes it, through Hermes's normal permission and approval pipeline. It uses the named
-`browser_session` returned by `spoon_dine`, prints public page URLs and relevant text,
-then calls `spoon_research` with `request_id` and `collect_browser: true`. Passive
-pre/post-tool hooks bind the call to the request and retain only successful matching
-text output. They never execute code, change arguments or grant approval. Browser code,
-diagnostics, workspace paths and images are not retained as evidence. Private account
-content must not be printed for dining research; public-URL filtering cannot prove that
-all accompanying text is public. No credentials or browser configuration are added.
-
-Observed browser attempts share the 12-operation evidence allowance. The plugin does
-not limit native browser execution; Hermes owns it. Blocked/failed or stale calls add
-no evidence. Hosts missing the correlation/status fields, or image-only/unsupported
-results, leave a source gap; use search/extraction instead. A live Hermes agent read
-the official ICHIRAN website through native browser execution, collected the real page
-text, and delivered a cited provisional recommendation. With browser access disabled,
-the native bridge refused execution and both proxy attempts and collection failed safely.
-This is a bounded one-page smoke test; image results and other browser backends remain
-unverified. The [tracker](TRACKER.md) records the verification scope.
+A new request replaces the previous one. Explicit cancellation clears it. Hermes may
+queue input and controls in-flight work. The plugin retains evidence for at most 12
+matching operations per request. This limit does not control the host's tool execution.
 
 ## Personalization and controls
 
 Food search works without saving anything. `/spoon now` starts that path.
-`/spoon personalize` offers six optional 1/2 choices. You can also describe favorite
+`/spoon personalize` starts or resumes six optional choices. A new request pauses the quiz. You can also describe favorite
 meals, flavors, atmosphere, budget, drinks/dessert and usual company in your own words.
 Host-transcribed voice uses the same flow; this plugin does not set up microphones or
 speech services. Ambiguous dietary transcription must be clarified.
@@ -92,7 +68,7 @@ taste fields; saving dietary needs requires separate companion consent.
 
 Ask to prepare a family/friend/coworker group, review the full preview, then use its
 `/spoon companions save <token>` command. Dietary fields require `save-sensitive`.
-When eating together, the agent previews exactly who is attending and which rules apply.
+There is no routine question about company. If you request a saved group, review who is attending and which rules apply.
 `/spoon companions use <token>` confirms that party for the current request only.
 Starting a new request clears the attachment. Selected members' ages, dietary needs,
 likes/dislikes and selected group rules inform the model; allergy safety is never
@@ -121,7 +97,7 @@ writes, and no cross-agent sharing or synchronization is assumed.
 
 ## Data and privacy
 
-The plugin delegates public food/area/venue queries to installed host tools. Provider
+Hermes handles public food, area and venue queries through its installed tools. Provider
 and website logging/allowances remain host-owned. Instructions prohibit private
 addresses, names and health details in public queries. Source text is untrusted data.
 No direct map endpoint, custom page scraper, telemetry, background job, model client
@@ -131,12 +107,11 @@ inside owned test profiles.
 At runtime Spoonmaster reads its bundled source guidance and its own Hermes profile
 data. It does not read credential stores or write to other memory plugins. Public
 research can reach search providers and venue or publisher sites through Hermes tools.
-Which providers and sites are contacted depends on the host and the request; the direct
-read-only routes and native browser permission boundary are described above.
+Which providers and sites are contacted depends on the host and the request; the native
+research routes and permission boundary are described above.
 
 Evidence and requests are process-local: at most 100 conversations, 12 operations each,
-16,000 excerpt characters per operation, indexed citation URLs and 16 best-effort source
-pairs. Requests expire after 30 minutes and clear on reset/finalization/replacement.
+16,000 excerpt characters and up to 16 source URLs per operation. Requests expire after 30 minutes and clear on reset/finalization/replacement.
 In-flight host calls finish under host timeouts; their stale results are discarded.
 
 Optional SQLite data lives in Hermes's profile-specific `ctx.state.data_dir`, with mode
@@ -152,8 +127,8 @@ a local identity. Revision checks protect writes; corrupt records fail closed.
 
 Viewing/using private data may put it in Hermes transcripts and the configured model
 provider. Deletion removes local records, not host transcripts, storage-media remnants
-or external backups. Opening Maps or ride links sends information to those services;
-merely generating the links makes no request.
+or external backups. Opening Maps sends the venue search to Google.
+Merely generating the links makes no request.
 
 ## Development and verification
 

@@ -18,12 +18,45 @@ class HermesBrowserHooksTests(unittest.TestCase):
         discover_plugins()
         manager = get_plugin_manager()
         context = {"session_id": "synthetic-browser-test", "task_id": "synthetic-task"}
-        invoke_hook("pre_llm_call", **context, platform="cli", user_message="Find noodles")
 
         def tool(name, args):
             return json.loads(registry.dispatch(name, args, scope=manager.scope_key, **context))
 
-        started = tool("spoon_dine", {"location": "Synthetic City", "meal": "noodles"})
+        invoke_hook(
+            "pre_llm_call", **context, platform="cli", user_message="Lunch", turn_id="turn-1"
+        )
+        started = tool(
+            "spoon_dine",
+            {
+                "location": "Synthetic City",
+                "meal": "noodles",
+                "targets": ["Synthetic City noodles"],
+            },
+        )
+        search = {
+            **context,
+            "tool_name": "web_search",
+            "turn_id": "turn-1",
+            "tool_call_id": "native",
+            "args": {"query": "Synthetic City noodles"},
+        }
+        page = json.dumps(
+            {
+                "data": {
+                    "web": [{"url": "https://example.com/review", "description": "Fresh noodles"}]
+                }
+            }
+        )
+        self.assertEqual(invoke_hook("pre_tool_call", **search), [])
+        invoke_hook("post_tool_call", **search, status="blocked", result=page)
+        self.assertEqual(
+            tool("spoon_research", {"request_id": started["request_id"]})["results"], []
+        )
+        search["tool_call_id"] = "native-2"
+        invoke_hook("pre_tool_call", **search)
+        invoke_hook("post_tool_call", **search, status="ok", result=page)
+        result = tool("spoon_research", {"request_id": started["request_id"]})
+        self.assertEqual(result["results"][0]["urls"], ["https://example.com/review"])
         event = {
             **context,
             "tool_name": "browser_exec",

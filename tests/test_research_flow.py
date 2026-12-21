@@ -1,9 +1,7 @@
 """Source-led workflow regressions, including outages, steering and truthful evidence."""
 
 import json
-import threading
 import unittest
-from concurrent.futures import ThreadPoolExecutor
 from types import SimpleNamespace
 from urllib.parse import parse_qs, urlsplit
 
@@ -28,31 +26,36 @@ class ResearchFlowTests(unittest.TestCase):
             },
         }
 
-        def dispatch(tool, args, **kwargs):
-            self.calls.append((tool, args))
-            return json.dumps(self.body)
-
         self.flow = ResearchFlow(
-            dispatch, SimpleNamespace(read=lambda _: self.profile), clock=lambda: self.now
+            SimpleNamespace(read=lambda _: self.profile), clock=lambda: self.now
         )
         self.start()
 
     def start(self, location="Marina, San Francisco"):
+        self.flow.observe(session_id="owner", turn_id="turn1", user_message="Find noodles")
         self.request = json.loads(
-            self.flow.start({"location": location, "meal": "noodles"}, session_id="owner")
-        )["request_id"]
-
-    def research(self):
-        return json.loads(
-            self.flow.research(
-                {
-                    "request_id": self.request,
-                    "tool": "web_search",
-                    "arguments_json": '{"query":"Marina noodles"}',
-                },
+            self.flow.start(
+                {"location": location, "meal": "noodles", "targets": ["Marina noodles"]},
                 session_id="owner",
             )
-        )
+        )["request_id"]
+
+    def event(self, **changes):
+        return {
+            "session_id": "owner",
+            "turn_id": "turn1",
+            "tool_name": "web_search",
+            "tool_call_id": str(len(self.calls)),
+            "args": {"query": "Marina noodles"},
+            **changes,
+        }
+
+    def research(self, **changes):
+        event = self.event(**changes)
+        self.flow.before_tool(**event)
+        self.calls.append((event["tool_name"], event["args"]))
+        self.flow.after_tool(**event, status="ok", result=json.dumps(self.body))
+        return json.loads(self.flow.research({"request_id": self.request}, session_id="owner"))
 
     def candidate(self, name="Noodle House", **changes):
         return {
@@ -94,11 +97,11 @@ class ResearchFlowTests(unittest.TestCase):
         result = self.present([self.candidate()])
         self.assertFalse(result["delivered"])
         self.assertIn("Noodle House", result["text"])
-        self.assertIn("unconfirmed", result["text"])
+        self.assertIn("Unconfirmed", result["text"])
         url = next(
-            line.split("Google Maps: ")[1]
+            line.strip().removeprefix("[Google Maps](").removesuffix(")")
             for line in result["text"].splitlines()
-            if line.startswith("Google Maps:")
+            if line.startswith("[Google Maps]")
         )
         self.assertIn("Noodle House", parse_qs(urlsplit(url).query)["query"][0])
         self.assertEqual([x[0] for x in self.calls], ["web_search"])
@@ -137,13 +140,10 @@ class ResearchFlowTests(unittest.TestCase):
     def test_changed_request_discards_late_tool_output(self):
         old = self.request
 
-        def dispatch(*_, **kwargs):
-            self.start("Canggu Bali")
-            return json.dumps(self.body)
-
-        self.flow.dispatch = dispatch
-        result = self.research()
-        self.assertEqual(result["error"], "request_changed_or_expired")
+        event = self.event()
+        self.flow.before_tool(**event)
+        self.start("Canggu Bali")
+        self.flow.after_tool(**event, status="ok", result=json.dumps(self.body))
         self.assertNotEqual(old, self.request)
         self.assertEqual(self.flow.requests["owner"]["evidence"], {})
 
@@ -161,13 +161,13 @@ class ResearchFlowTests(unittest.TestCase):
         self.research()
         self.now = 76
         for _ in range(11):
-            self.assertIn("evidence_id", self.research())
-        self.assertEqual(self.research()["status"], "research_budget_reached")
+            self.assertIn("evidence_id", self.research()["results"][-1])
+        self.assertEqual(self.research()["remaining_operations"], 0)
         self.assertIn("text", self.present([self.candidate()]))
-        self.assertEqual(len(self.calls), 12)
+        self.assertEqual(len(self.flow.requests["owner"]["evidence"]), 12)
 
     def test_failed_search_does_not_manufacture_a_candidate(self):
-        self.flow.dispatch = lambda *_, **kwargs: (_ for _ in ()).throw(RuntimeError("outage"))
+        self.body = {"error": "outage"}
         self.research()
         self.assertIn("error", self.present([self.candidate()]))
         self.assertIn("haven't established", self.present([])["text"])
@@ -182,9 +182,9 @@ class ResearchFlowTests(unittest.TestCase):
             self.candidate("Fifth", brand="Another Business"),
         ]
         result = self.present(candidates)["text"]
-        self.assertIn("My pick: Third", result)
-        self.assertIn("Runner-up: Fifth", result)
-        self.assertNotIn("My pick: Noodle House", result)
+        self.assertIn("1. Third", result)
+        self.assertIn("2. Fifth", result)
+        self.assertNotIn("1. Noodle House", result)
         self.assertNotIn("Fourth", result)
         self.assertIn("Fourth", self.flow.why(session_id="owner"))
 
@@ -202,7 +202,7 @@ class ResearchFlowTests(unittest.TestCase):
                 session_id="owner",
             )
         )
-        self.assertEqual(result["error"], "unsupported_research_tool")
+        self.assertEqual(result["error"], "invalid_arguments")
         self.assertEqual(len(self.calls), 1)
 
     def test_changed_preferences_require_fresh_comparison(self):
@@ -240,7 +240,8 @@ class ResearchFlowTests(unittest.TestCase):
         citation = candidate["evidence"][0]
         citation.pop("url")
         citation["source_index"] = 1
-        self.assertIn("https://example.com/noodles", self.present([candidate])["text"])
+        self.assertNotIn("https://example.com/noodles", self.present([candidate])["text"])
+        self.assertIn("https://example.com/noodles", self.flow.why(session_id="owner"))
         citation["quote"] = "Unsupported food claim"
         self.assertEqual(self.present([candidate])["error"], "citation_not_in_retrieved_evidence")
         citation["source_index"] = 99
@@ -260,21 +261,27 @@ class ResearchFlowTests(unittest.TestCase):
             }
         }
         result = self.research()
-        self.assertIn("Promising later restaurant.", result["untrusted_text"])
-        self.assertIn("published_date: 2026-11-01", result["untrusted_text"])
-        self.assertLess(len(json.dumps(result)), 4000)
-        self.assertNotIn("text", result["sources"][0])
-        read = json.loads(
-            self.flow.research(
-                {
-                    "request_id": self.request,
-                    "tool": "web_extract",
-                    "arguments_json": '{"urls":["https://example.com/first"]}',
-                },
-                session_id="owner",
-            )
+        later = "https://example.com/later"
+        self.assertIn(later, result["results"][0]["urls"])
+        self.assertNotIn("Promising", json.dumps(result))
+        candidate = self.candidate(
+            "Later", evidence=[{"url": later, "quote": "Promising later restaurant."}]
         )
-        self.assertEqual(len(read["untrusted_text"]), 16000)
+        self.assertIn("text", self.present([candidate]))
+        candidate["evidence"][0].update(evidence_id="e1", quote="First review.")
+        self.assertIn("Quotation missing", self.present([candidate])["repair"])
+
+    def test_native_read_keeps_depth_without_repeating_pages(self):
+        self.research()
+        url = "https://example.com/noodles"
+        self.body = {
+            "results": [{"url": url, "content": "x" * 15000 + "Fresh broth." + "x" * 2000}]
+        }
+        result = self.research(tool_name="web_extract", args={"urls": [url]})
+        self.assertLess(len(json.dumps(result)), 500)
+        self.assertIn(
+            "text", self.present([self.candidate(evidence=[{"url": url, "quote": "Fresh broth."}])])
+        )
 
     def test_start_returns_only_relevant_source_guidance(self):
         result = json.loads(
@@ -296,19 +303,6 @@ class ResearchFlowTests(unittest.TestCase):
         self.flow.observe(session_id="owner", user_message="stop please!")
         self.assertEqual(self.present([self.candidate()])["error"], "request_changed_or_expired")
 
-    def test_overlapping_research_reserves_distinct_evidence_ids(self):
-        barrier = threading.Barrier(2)
-
-        def dispatch(*_, **kwargs):
-            barrier.wait(timeout=5)
-            return self.body
-
-        self.flow.dispatch = dispatch
-        with ThreadPoolExecutor(max_workers=2) as pool:
-            results = list(pool.map(lambda _: self.research(), range(2)))
-        self.assertEqual({r["evidence_id"] for r in results}, {"e1", "e2"})
-        self.assertEqual(set(self.flow.requests["owner"]["evidence"]), {"e1", "e2"})
-
     def test_model_cancel_after_redirect_is_scoped_and_rejects_stale_work(self):
         prior = self.request
         self.start("Tokyo")
@@ -326,25 +320,22 @@ class ResearchFlowTests(unittest.TestCase):
         self.assertEqual(cancel(self.request), {"cancelled": True})
 
     def test_urls_are_indexed_before_excerpt_clipping(self):
-        self.body = (
-            "Noodle House serves hand-pulled noodles in the Marina. "
+        self.body = {
+            "text": "Noodle House serves hand-pulled noodles in the Marina. "
             + "x" * 17000
             + " https://example.com/noodles."
-        )
+        }
         result = self.research()
-        self.assertTrue(result["truncated"])
-        self.assertNotIn("https://", result["untrusted_text"])
-        self.assertEqual(result["sources"], [])
+        self.assertEqual(result["results"][0]["urls"], ["https://example.com/noodles"])
         self.assertIn("text", self.present([self.candidate()]))
 
-    def test_source_heavy_response_does_not_drop_late_citation_urls(self):
-        self.body = (
-            "Noodle House serves hand-pulled noodles in the Marina. "
-            + " ".join(f"https://example.com/{i}" for i in range(130))
-            + " https://example.com/noodles"
-        )
-        self.assertEqual(len(self.research()["urls"]), 131)
-        self.assertIn("text", self.present([self.candidate()]))
+    def test_ambiguous_unstructured_results_cannot_be_cross_cited(self):
+        self.body = {
+            "text": "Noodle House serves hand-pulled noodles in the Marina. "
+            + "https://example.com/other https://example.com/noodles"
+        }
+        self.assertEqual(self.research()["results"], [])
+        self.assertIn("error", self.present([self.candidate()]))
 
     def test_why_keeps_reasons_without_repeating_same_source(self):
         self.research()
@@ -355,19 +346,67 @@ class ResearchFlowTests(unittest.TestCase):
         self.assertIn(item["why"], result)
         self.assertEqual(result.count("https://example.com/noodles"), 1)
 
-    def test_country_ride_links_only_with_supported_distance(self):
-        self.request = json.loads(
-            self.flow.start(
-                {"location": "Canggu Bali", "meal": "noodles", "country_code": "ID"},
-                session_id="owner",
-            )
-        )["request_id"]
+    def test_branch_conflict_and_sourced_maps_id(self):
+        self.body["data"]["web"][0].update(
+            venue_name="Noodle House", address="12 Pier Street", place_id="ChIJsynthetic"
+        )
         self.research()
-        self.assertNotIn("Ride options", self.present([self.candidate()])["text"])
-        result = self.present([self.candidate(distance_m=1000)])["text"]
-        self.assertIn("Grab", result)
-        self.assertIn("Gojek", result)
-        self.assertIn("no fare, pickup or booking", result)
+        candidate = self.candidate(address="93 Pier Street", place_id="ChIJsynthetic")
+        self.assertIn("branch", self.present([candidate])["repair"])
+        candidate["address"] = "12 Pier Street, San Francisco"
+        self.assertIn("query_place_id=ChIJsynthetic", self.present([candidate])["text"])
+        candidate["place_id"] = "invented"
+        self.assertNotIn("query_place_id", self.present([candidate])["text"])
+
+    def test_three_distinct_picks_with_details_and_only_venue_links(self):
+        self.body = {
+            "results": [
+                {
+                    "url": f"https://example.com/{i}",
+                    "text": f"Bar {i} serves lime soda and iced tea.",
+                }
+                for i in range(4)
+            ]
+        }
+        self.research()
+        picks = [
+            self.candidate(
+                f"Bar {i}",
+                address=f"{i + 1} Pier St",
+                food="Lime soda and iced tea",
+                price="~$8 per drink",
+                hours="Today 5–10 pm",
+                open_status="published_open",
+                why="A quiet terrace for your catch-up.",
+                caveat="",
+                distance_m=1000,
+                evidence=[
+                    {"url": f"https://example.com/{i}", "quote": f"Bar {i} serves lime soda"}
+                ],
+            )
+            for i in range(4)
+        ]
+        reply = self.present(picks)["text"]
+        self.assertEqual(reply.count("google.com/maps/search"), 3)
+        for expected in (
+            "quiet terrace",
+            "iced tea",
+            "~$8 per drink",
+            "5–10 pm",
+            "Bar+0%2C+1+Pier+St",
+        ):
+            self.assertIn(expected, reply)
+        for clutter in (
+            "Bar 3",
+            "Source:",
+            "example.com",
+            "Ride options",
+            "Compared",
+            "/why",
+            "coverage",
+        ):
+            self.assertNotIn(clutter, reply)
+        self.assertIn("Bar 3", self.flow.why(session_id="owner"))
 
     def test_cited_public_http_and_parenthesized_paths_are_not_fetch_restrictions(self):
         for url in ("http://example.com/review", "https://example.com/review_(restaurant)"):
@@ -375,9 +414,10 @@ class ResearchFlowTests(unittest.TestCase):
                 "url": url,
                 "text": "Noodle House serves hand-pulled noodles in the Marina.",
             }
+            self.start()
             self.research()
             item = self.candidate()
-            item["evidence"][0]["evidence_id"] = "e" + str(len(self.calls))
+            item["evidence"][0]["evidence_id"] = "e1"
             item["evidence"][0]["url"] = url
             self.assertIn("text", self.present([item]))
 

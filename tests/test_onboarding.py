@@ -35,7 +35,7 @@ class OnboardingTests(unittest.TestCase):
         return result
 
     def test_first_offer_does_not_write_and_does_not_repeat(self):
-        result = self.flow.before_turn(session_id="chat", user_message="hello")
+        result = self.flow.before_turn(session_id="chat", user_message="spoonmaster")
         self.assertIn("Personalize my picks", result["context"])
         self.assertIn("Find food now", result["context"])
         self.assertFalse(self.path.exists())
@@ -234,15 +234,17 @@ class OnboardingRepairTests(unittest.TestCase):
         self.assertIn("You're set", result["text"])
         self.assertEqual(len(self.store.read("local-cli")["prefs"]), 6)
 
-    def test_typo_and_invalid_text_keep_the_controller_in_charge(self):
+    def test_typo_is_understood_and_new_intent_pauses_quiz(self):
         self.command("personalize")
         for step in range(1, 4):
             self.command(f"pick {step} 1")
         result = self.flow.before_turn(session_id="chat", user_message="brght and tangy")
         self.assertEqual(result["action"], "block")
         self.assertIn("5/6", result["message"])
-        result = self.flow.before_turn(session_id="chat", user_message="unclear answer")
-        self.assertIn("5/6", result["message"])
+        result = self.flow.before_turn(session_id="chat", user_message="Find lunch in Tokyo")
+        self.assertIsNone(result)
+        self.assertTrue(self.flow.drafts["chat"]["paused"])
+        self.assertIn("5/6", self.command("personalize"))
         self.assertFalse(self.flow.drafts["chat"]["paused"])
         self.assertIsNone(self.store.read("local-cli"))
 

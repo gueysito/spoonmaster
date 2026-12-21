@@ -1,0 +1,24 @@
+{
+  "checks": [
+    {
+      "name": "standards-shell",
+      "argv": ["sh", "-n", ".standards/check-standards.sh"],
+      "inputs": [".standards/check-standards.sh"],
+      "phase": "commit"
+    },
+    {
+      "name": "setup-shell",
+      "argv": ["sh", "-n", ".standards/setup-hooks.sh"],
+      "inputs": [".standards/setup-hooks.sh"],
+      "phase": "commit"
+    },
+    {
+      "name": "tests",
+      "argv": [".venv/bin/python", "-B", "-m", "unittest", "discover", "-v"],
+      "inputs": ["**/*.py", "spoonmaster/data/**", "plugin.yaml", "pyproject.toml", "uv.lock"],
+      "phase": "commit",
+      "cache": false,
+      "timeout": 120
+    }
+  ]
+}

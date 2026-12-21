@@ -33,7 +33,7 @@ class CompanionTests(unittest.TestCase):
             identity=lambda session: None,
         )
         self.taste.bind("chat", "local-cli")
-        self.dining = ResearchFlow(None, self.taste, clock=lambda: self.clock[0])
+        self.dining = ResearchFlow(self.taste, clock=lambda: self.clock[0])
         self.flow = CompanionService(self.taste, self.dining)
         self.store = CompanionStore(self.directory / "taste.sqlite3")
 
@@ -103,9 +103,9 @@ class CompanionTests(unittest.TestCase):
         self.save()
         self.taste.bind("later", "local-cli")
         later = CompanionService(self.taste, self.dining)
-        context = later.before_turn(session_id="later", user_message="dinner with family")
-        self.assertIn("family", context["context"])
-        self.assertNotIn("peanut", context["context"])
+        context = json.loads(later.tool({"action": "list"}, session_id="later"))
+        self.assertIn("family", context["groups"])
+        self.assertNotIn("peanut", json.dumps(context))
         self.assertEqual(later.active, {})
         self.assertEqual(self.tool({"action": "list"})["groups"], ["family"])
         self.assertEqual(
@@ -173,14 +173,10 @@ class CompanionTests(unittest.TestCase):
     def test_concurrent_change_does_not_return_an_old_recommendation(self):
         identifier = self.activate()
 
-        def changed(*args, **kwargs):
-            self.store.delete_group("local-cli", "family")
-            return "old evidence"
-
-        self.dining.dispatch = changed
+        self.store.delete_group("local-cli", "family")
         result = json.loads(
             self.dining.research(
-                {"request_id": identifier, "tool": "web_search", "arguments_json": "{}"},
+                {"request_id": identifier},
                 session_id="chat",
             )
         )
@@ -195,7 +191,7 @@ class CompanionTests(unittest.TestCase):
         self.assertIn("family", self.store.read("local-cli"))
         self.activate()
         self.clock[0] += 901
-        self.flow.before_turn(session_id="chat")
+        self.flow.context("chat")
         self.assertFalse(self.flow.active)
         self.assertIsNone(self.dining.current("chat"))
         TasteStore(self.store.path).control("local-cli", "delete")
@@ -221,10 +217,9 @@ class CompanionTests(unittest.TestCase):
 
     def test_selected_member_diet_is_in_research_context_without_group_rules(self):
         identifier = self.activate()
-        self.dining.dispatch = lambda *a, **k: "menu"
         result = json.loads(
             self.dining.research(
-                {"request_id": identifier, "tool": "web_search", "arguments_json": "{}"},
+                {"request_id": identifier},
                 session_id="chat",
             )
         )
@@ -239,7 +234,7 @@ class CompanionTests(unittest.TestCase):
                 session_id="chat",
             )
         )
-        self.assertIn("peanut allergy", presented["text"])
+        self.assertNotIn("peanut allergy", presented["text"])
         self.assertIn("peanut allergy", self.dining.why(session_id="chat"))
 
     def test_outing_can_select_group_rules_without_editing_saved_group(self):
@@ -279,17 +274,9 @@ class CompanionTests(unittest.TestCase):
 
     def test_companion_fields_are_not_injected_into_public_search_arguments(self):
         identifier = self.activate()
-        sent = []
-        self.dining.dispatch = lambda tool, args, **kwargs: sent.append(args) or "menu"
-        self.dining.research(
-            {
-                "request_id": identifier,
-                "tool": "web_search",
-                "arguments_json": '{"query":"Tokyo noodles menu"}',
-            },
-            session_id="chat",
-        )
-        self.assertEqual(sent, [{"query": "Tokyo noodles menu"}])
+        args = {"request_id": identifier, "targets": ["Tokyo noodles menu"]}
+        self.dining.research(args, session_id="chat")
+        self.assertEqual(self.dining.requests["chat"]["targets"], {"Tokyo noodles menu"})
 
     def test_reset_and_another_profile_cannot_reuse_pending_confirmation(self):
         preview = self.prepare()
