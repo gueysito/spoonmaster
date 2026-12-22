@@ -198,7 +198,7 @@ profile, installs the plugin, runs doctor/validate/tests and removes its test tr
 with the same runtime arguments plus an owned `--root`. Its profiles stay outside the
 live registry. Only public model/provider/backend names are seeded, never credentials
 or existing conversations. Remote actions require named authorization. Retained owner
-test profiles are removed after testing ends; disposable engineering profiles are
+CLI profiles are removed after testing ends; disposable engineering profiles are
 removed after verification. Live agents are not changed by these scripts.
 
 Eight tools and six hooks are documented in [architecture](docs/architecture.md).
@@ -209,3 +209,22 @@ Read [AGENTS](AGENTS.md), [product spec](docs/prd.md), [decisions](DECISIONS.md)
 [tracker](TRACKER.md) before code work. Current native and channel verification limits
 are explicit in the tracker. Public release/catalog submission, accounts, paid APIs
 and live-agent installation require separate authorization.
+
+### Spoonmaster Testing Profile
+
+One persistent Hermes profile, `spoonmaster-test`, is reserved for manual Telegram
+testing by the owner. Keep automated verification disposable. The existing CLI
+test script parks its gateway and must never manage this profile.
+
+- Name it **Spoonmaster Testing Profile**. Mark its local README **Keep during
+  routine cleanup**. Identify its purpose, link back here and require
+  explicit owner approval for retirement. Keep machine details and secrets out of Git.
+- Use a dedicated bot, owner-only access, separate gateway, private sessions,
+  preferences and plugin copy. Verify the target profile and gateway before pairing
+  or restarting. Stop if the action could affect another agent.
+- Reuse only intended model and research access. Check inherited permissions
+  before activation. Never copy bot tokens or duplicate login files manually.
+  Shared accounts may share quotas, billing and access to external data.
+- Refresh only this profile's plugin when testing a Spoonmaster change. Treat
+  upgrades to a shared Hermes installation as separate maintenance requiring
+  owner approval. Stop only the test gateway when idle. Preserve the profile.
