@@ -63,6 +63,61 @@ class RegistrationTests(unittest.TestCase):
     def command(self, args):
         return self.ctx.commands["spoon"](args, session_id="s", platform="cli")
 
+    def test_private_places_across_chats_and_profile_controls(self):
+        def places(action, **fields):
+            return self.tool("spoon_profile", {"action": "places_" + action, **fields})
+
+        tokyo = {"country_code": "JP", "city": "Tokyo"}
+        venue = dict(tokyo, name="鮨 Example", address="Ginza 1", tags=["#Sushi", "Ginza"])
+        self.assertEqual(places("save", collection="try", **venue)["error"], "storage_not_enabled")
+        self.command("enable")
+        saved = places("save", collection="try", **venue)["saved"]
+        self.assertIn("google.com/maps/search/", saved["maps"])
+        self.assertEqual(places("list", tag="#sushi", **tokyo)["places"], [saved])
+        self.assertEqual(places("list", collection="favorite")["places"], [])
+        self.ctx = self.context("first")
+        self.ctx.hooks["pre_llm_call"](session_id="s", platform="cli", user_message="sushi")
+
+        def dine(city):
+            return self.tool(
+                "spoon_dine", dict(country_code="JP", city=city, meal="sushi", location=city)
+            )
+
+        match = dine("東京")
+        self.assertEqual(match["my_places"][0]["collection"], "try")
+        favorite = places("save", id=saved["id"], collection="favorite")["saved"]
+        self.assertEqual(favorite["id"], saved["id"])
+        request = {"request_id": match["request_id"]}
+        self.assertNotIn("error", self.tool("spoon_research", request))
+        self.assertNotIn("my_places", dine("Osaka"))
+        self.assertEqual(places("list")["places"], [favorite])
+        self.command("pause")
+        self.assertNotIn("my_places", dine("Tokyo"))
+        self.assertEqual(json.loads(self.command("export"))["places"], [favorite])
+        self.command("enable")
+        self.assertEqual(places("remove", id=favorite["id"]), {"removed": favorite["id"]})
+        self.assertEqual(places("list")["places"], [])
+        places("save", collection="try", **venue)
+        self.command("delete confirm")
+        self.assertEqual(json.loads(self.command("export"))["places"], [])
+
+    def test_destination_context_is_local_and_offers_a_non_reddit_route(self):
+        def guides(country, location):
+            reply = self.tool(
+                "spoon_dine", dict(country_code=country, location=location, meal="lunch")
+            )
+            return json.dumps(reply["source_priorities"], ensure_ascii=False)
+
+        paris = guides("FR", "Le Marais, Paris")
+        self.assertIn("r/paris", paris)
+        self.assertIn("TheFork", paris)
+        self.assertIn("service continu", paris)
+        self.assertIn("BTS/MRT", guides("TH", "กรุงเทพมหานคร"))
+        self.assertNotIn("BTS/MRT", guides("TH", "Chiang Mai"))
+        self.assertIn("PulauDewata", guides("ID", "Canggu"))
+        self.assertNotIn("PulauDewata", guides("ID", "Jakarta"))
+        self.assertIn("Retty", guides("JP", "Tokyo"))
+
     def test_eight_tools_six_hooks_and_registration_has_no_storage_or_network(self):
         self.assertEqual(
             set(self.ctx.tools),
@@ -100,7 +155,11 @@ class RegistrationTests(unittest.TestCase):
         before = sorted(str(p) for p in package.rglob("*"))
         script = """
 from unittest.mock import patch
-with patch('urllib.request.OpenerDirector.open', side_effect=AssertionError('unexpected network')):
+with (
+    patch('urllib.request.OpenerDirector.open', side_effect=AssertionError('unexpected network')),
+    patch('socket.create_connection', side_effect=AssertionError('unexpected socket connection')),
+    patch('socket.socket.connect', side_effect=AssertionError('unexpected socket connection')),
+):
     import fixture_plugin
     class Context:
         def register_tool(self, **kwargs): print(kwargs['name'])

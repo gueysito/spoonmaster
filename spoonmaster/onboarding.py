@@ -7,7 +7,7 @@ import time
 from .cards import plain
 from .onboarding_store import OnboardingStore
 from .taste import KINDS, TasteError, preference
-from .taste_service import owner_key
+from .taste_service import DELETE_CONFIRMATION, owner_key
 
 INTRO = (
     "Welcome to Spoonmaster. Choose one:\n"
@@ -298,14 +298,13 @@ class Onboarding:
         except (RuntimeError, ValueError, TypeError):
             return None
 
-    def _interactive(self, session, *, personalize=False, picker=None):
+    def _interactive(self, session, *, personalize=False):
         _, _, _, scope = self._access(session)
         with self.lock:
             self.offered[scope] = {"time": self.clock(), "offered": True}
             self._prune()
-        ask = picker or self._ask
         if not personalize:
-            choice = ask(
+            choice = self._ask(
                 INTRO,
                 [
                     {"value": "personalize", "label": "Personalize my picks"},
@@ -378,10 +377,7 @@ class Onboarding:
             result = self.taste.command(
                 raw_args, source=source, platform=platform, session_id=session_id, **kwargs
             )
-            if (
-                parts == ["delete", "confirm"]
-                and result == "Your saved taste profile and companions have been deleted."
-            ):
+            if parts == ["delete", "confirm"] and result == DELETE_CONFIRMATION:
                 owner = owner_key(source, platform)
                 path = self.taste.state_directory() / "taste.sqlite3"
                 with self.lock:

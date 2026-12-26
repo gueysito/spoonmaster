@@ -1,10 +1,11 @@
 """Native browser observation cannot turn into an execution or evidence backdoor."""
 
 import json
+import time
 import unittest
 from types import SimpleNamespace
 
-from spoonmaster.research_flow import RESEARCH, ResearchFlow
+from spoonmaster.research_flow import RESEARCH, ResearchFlow, retained_evidence
 
 
 class BrowserEvidenceTests(unittest.TestCase):
@@ -165,6 +166,26 @@ class BrowserEvidenceTests(unittest.TestCase):
             self.assertEqual(len(results), expected)
             if results:
                 self.assertEqual(results[0]["urls"], ["https://example.com/menu"])
+
+    def test_page_labels_with_carriage_returns_reject_multiple_pages_in_linear_time(self):
+        for separator in ("\n\r", "\r\n", "\n \t\r"):
+            with self.subTest(separator=repr(separator)):
+                self.start()
+                self.flow.before_tool(**self.event)
+                self.finish(
+                    output="Page URL: https://example.com/menu\nFresh noodles."
+                    + separator
+                    + "Page URL: https://example.org/other\nUnrelated soup."
+                )
+                self.assertEqual(self.collect()["results"], [])
+        # A missing second header forces the old cross-line pattern to retry at
+        # every blank line. Use a generous ceiling, far above the linear scan.
+        output = "Page URL: https://example.com/menu\n" + "\n\r" * 64000 + "Fresh noodles."
+        started = time.perf_counter()
+        sources = retained_evidence(output, "browser_exec", [])
+        elapsed = time.perf_counter() - started
+        self.assertEqual(list(sources), ["https://example.com/menu"])
+        self.assertLess(elapsed, 1.0, "Blank lines must not cause quadratic backtracking")
 
     def test_duplicate_callbacks_and_shared_budget_are_bounded(self):
         for i in range(15):

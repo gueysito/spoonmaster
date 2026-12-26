@@ -1,4 +1,4 @@
-"""Bundled ladder data, bounded scout dispatch, private cache and explicit review."""
+"""Bundled ladder data, private cache and explicit review without scout/network dispatch."""
 
 import json
 import tempfile
@@ -27,23 +27,6 @@ SOURCES = [
 ]
 
 
-def response(url="https://example.com/dining"):
-    return json.dumps(
-        {
-            "success": True,
-            "data": {
-                "web": [
-                    {
-                        "title": "Synthetic local guide",
-                        "url": url,
-                        "description": "An attributed snippet.",
-                    }
-                ]
-            },
-        }
-    )
-
-
 class LocaleTests(unittest.TestCase):
     def setUp(self):
         self.temp = tempfile.TemporaryDirectory()
@@ -56,12 +39,6 @@ class LocaleTests(unittest.TestCase):
             identity=lambda session: None,
         )
         self.taste.bind("chat", "local-cli")
-        self.calls = []
-
-        def dispatch(name, args):
-            self.calls.append((name, args))
-            return response()
-
         self.service = LocaleService(self.taste)
         self.store = LocaleStore(self.path / "taste.sqlite3")
 
@@ -77,15 +54,17 @@ class LocaleTests(unittest.TestCase):
         result = self.service.command(
             proposal["confirmation"].removeprefix("/spoon "), platform="cli", session_id=session
         )
-        return json.loads(result) if result.startswith("{") else {"saved": True, "text": result}
+        if result.startswith("{"):
+            return json.loads(result)
+        saved = "Saved source list" in result or "Remembered city sources" in result
+        return {"saved": saved, "text": result}
 
-    def test_japan_and_other_bundled_ladders_load_as_data_without_network_or_storage(self):
+    def test_japan_and_other_bundled_ladders_load_as_data_without_storage(self):
         result = self.tool()
         self.assertEqual(result["status"], "bundled")
         self.assertEqual(result["ladder"]["sources"][0]["name"], "Tabelog")
         self.assertEqual(result["ladder"]["sources"][-1]["access"], "disabled")
         self.assertEqual(result["ladder"]["sources"][1]["access"], "link_only")
-        self.assertFalse(self.calls)
         self.assertFalse(self.path.exists())
         for country in ("TH", "ID"):
             self.assertEqual(bundled(country)["status"], "bundled")
@@ -122,6 +101,14 @@ class LocaleTests(unittest.TestCase):
                 with self.subTest(city=label):
                     guide = bundled(country, label)["ladder"]
                     names.add(guide["name"])
+                    self.assertTrue(guide["notes"])
+                    self.assertIn("local_opinion", guide["sources"][0]["roles"])
+                    self.assertTrue(
+                        any(
+                            "quality" in s["roles"] and "reddit.com" not in s["domains"]
+                            for s in guide["sources"]
+                        )
+                    )
                     self.assertEqual(guide, bundled(country, guide["name"])["ladder"])
                     roles = {role for source in guide["sources"] for role in source["roles"]}
                     self.assertTrue({"quality", "local_opinion", "current_facts"} <= roles)
@@ -186,11 +173,11 @@ class LocaleTests(unittest.TestCase):
         )
         self.assertFalse(self.path.exists())
 
-    def test_invalid_city_or_scope_never_dispatches(self):
+    def test_invalid_city_or_scope_fails_without_storage(self):
         for city in ("", "Tokyo site:private.com", "35.1,139.1", "Tokyo\nprivate", "x" * 81):
             self.assertEqual(self.tool("get", city=city)["error"], "invalid_locale")
         self.assertEqual(self.tool("get", session=None)["error"], "private_context_required")
-        self.assertFalse(self.calls)
+        self.assertFalse(self.path.exists())
 
     def test_expired_and_cross_profile_tokens_fail_without_saving(self):
         result = self.tool("propose", "PT", "Lisbon", sources=SOURCES)

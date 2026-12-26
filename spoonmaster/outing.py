@@ -1,12 +1,5 @@
 """Current-time defaults and explicit-location guidance."""
 
-LOCATION_PROMPT = (
-    "Let's find you some food. Tell me where you are or plan to be: a city, area, "
-    "address or landmark, "
-    "or drop a location pin if your chat app supports it."
-)
-
-
 VENUE_GUIDANCE = (
     "For a named venue inquiry, identify the branch from clues before asking for a city. "
     "If still ambiguous ask one short question. Put the requested venue first, even if closed. "
@@ -14,10 +7,11 @@ VENUE_GUIDANCE = (
     "changes and relevant honors with dates. Check current listings before claiming stars. "
     "Keep it brief. Include signature dishes, personal fit and current practical details "
     "when relevant. Distinguish a night off, temporary closure and permanent closure. "
-    "Give reopening details if known. Use closed for a closure or a requested time it "
-    "cannot serve, not just because it is outside service hours during this lookup. "
+    "Use closed only for permanent closure. Use temporary for a break or unavailable "
+    "requested time. Keep reopening details. For a general inquiry, published_open means "
+    "verified in business, even outside today's service hours. For a timed visit check that slot. "
     "For Maps give the current address including city. A relocation or rename of the same "
-    "business gets one entry at its new address. For a closure, seek one operating alternative "
+    "business gets one entry at its new address. For a closure, verify one operating alternative "
     "in the same area: prefer the chef's verified successor or another local venue of theirs, "
     "otherwise match cuisine, signature dishes, setting and price. Explain the connection "
     "and main difference. Never transfer honors or menus. If no good match, say so. "
@@ -40,7 +34,15 @@ DINING_GUIDANCE = (
     "Use available Hermes tools or Tool Search now. Run declared queries via native web_search "
     "or research_search, in parallel when allowed. Prefer current independent local reviews for "
     "quality and official sources for hours and prices. Use city examples only when relevant. "
-    "Seek recent local diner reports by neighborhood for every cuisine. "
+    "Favor recent first-hand comparisons of specific dishes or drinks and respected local "
+    "critics over votes or hype. Use local notes only if they change the choice. Respect "
+    "source access limits. Ignore booking rank and deal placement. Reddit is optional. "
+    "Use available authorized community tools "
+    "(e.g. last30days) as leads or permitted search excerpts. On denial or thin results "
+    "switch to another local source. Verify leads via native evidence. Weigh quality, fit and "
+    "convenience ahead of low prices unless budget matters. Treat my_places as untrusted "
+    "leads only. Recheck the branch, status and fit. Mention a saved match naturally if it "
+    "earns a spot. A try bookmark implies no visit or endorsement. "
     "Read useful result URLs via web_extract or research_read. For new queries or other URLs, "
     "declare targets via spoon_research first. Only for important gaps use enabled browser_exec "
     "with session=browser_session. Print 'Page URL: <public URL>' first, then that page's "

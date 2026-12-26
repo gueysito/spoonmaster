@@ -46,7 +46,7 @@ class OnboardingStore(TasteStore):
         db.execute("INSERT OR REPLACE INTO onboarding VALUES (?, ?)", (owner, json.dumps(state)))
 
     def status(self, owner):
-        with self.transaction() as db:
+        with self.transaction(readonly=True) as db:
             return self._state(db, owner)
 
     def begin(self, owner):

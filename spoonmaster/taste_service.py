@@ -10,6 +10,8 @@ from .ledger import session_key
 from .profile_view import render_profile
 from .taste import CONTEXT_KEYS, KINDS, SCOPES, TasteError, TasteStore, text
 
+DELETE_CONFIRMATION = "Your saved taste profile and companions have been deleted."
+
 HELP = (
     "Use /spoon start for optional onboarding or /spoon now to find food immediately. "
     "Taste memory is optional. /spoon enable stores structured tastes locally in this Hermes "
@@ -152,6 +154,8 @@ class TasteService:
             if action in ("profile", "export") and len(parts) == 1:
                 profile = store.read(owner)
                 result = {"profile": profile, "help": HELP}
+                if action == "export":
+                    result["places"] = store.places(owner, export=True)
             elif action in ("enable", "pause") and len(parts) == 1:
                 result = store.control(owner, action)
             elif parts == ["delete", "confirm"]:
@@ -203,7 +207,7 @@ class TasteService:
                     + ("Food search still works. Use /spoon enable to resume taste memory.")
                 )
             if action == "delete":
-                return "Your saved taste profile and companions have been deleted."
+                return DELETE_CONFIRMATION
             return "Your preference has been updated.\n\n" + render_profile(store.read(owner))
         except (TasteError, OSError, RuntimeError) as error:
             code = str(error) if isinstance(error, TasteError) else "storage_unavailable"
@@ -213,7 +217,18 @@ class TasteService:
         if args != {}:
             return json.dumps({"error": "invalid_arguments"})
         try:
-            return json.dumps({"profile": self.read(kwargs.get("session_id"))}, ensure_ascii=False)
+            profile = self.read(kwargs.get("session_id"))
+            if profile is not None and not profile["enabled"]:
+                return json.dumps(
+                    {
+                        "error": "storage_not_enabled",
+                        "action": (
+                            "Use /spoon profile to view or /spoon enable to resume "
+                            "in a private chat."
+                        ),
+                    }
+                )
+            return json.dumps({"profile": profile}, ensure_ascii=False)
         except TasteError as error:
             return json.dumps(
                 {"error": str(error), "action": "Use /spoon profile in a private chat."}

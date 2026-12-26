@@ -2,8 +2,10 @@
 
 import copy
 import json
+import sqlite3
 import tempfile
 import unittest
+from contextlib import closing
 from pathlib import Path
 from types import SimpleNamespace
 from unittest.mock import patch
@@ -77,9 +79,6 @@ class CompanionTests(unittest.TestCase):
         preview = self.recall(identifier)
         self.command(preview["confirmation"].removeprefix("/spoon "))
         return identifier
-
-    def capture(self, args, **kwargs):
-        return json.dumps(args)
 
     def test_prepare_is_transient_and_sensitive_consent_cannot_be_a_tool_argument(self):
         preview = self.prepare()
@@ -162,6 +161,37 @@ class CompanionTests(unittest.TestCase):
         result = json.loads(self.command(preview["confirmation"].removeprefix("/spoon ")))
         self.assertEqual(result["error"], "companions_changed")
         self.assertFalse(self.flow.active)
+
+    def test_active_party_retains_native_evidence_while_writer_lock_is_held(self):
+        identifier = self.activate()
+        self.assertEqual(self.flow.context("chat", identifier), FAMILY)
+        event = {
+            "tool_name": "browser_exec",
+            "args": {"session": "spoon-" + identifier, "code": "never executed"},
+            "session_id": "chat",
+            "tool_call_id": "party-read",
+            "turn_id": "turn",
+        }
+        self.dining.before_tool(**event)
+        record = self.dining.requests["chat"]
+        self.assertEqual(record["native_calls"]["party-read"]["status"], "pending")
+        url = "https://example.com/menu"
+        excerpt = "Fresh noodles served daily."
+        result = json.dumps(
+            {"success": True, "exit_code": 0, "output": f"Page URL: {url}\n{excerpt}"}
+        )
+        with closing(sqlite3.connect(self.store.path, isolation_level=None)) as writer:
+            writer.execute("BEGIN IMMEDIATE")
+            try:
+                self.dining.after_tool(**event, status="ok", result=result)
+                self.assertTrue(writer.in_transaction)
+                self.assertEqual(record["native_calls"]["party-read"]["status"], "retained")
+                self.assertEqual(
+                    record["evidence"]["e1"],
+                    {"sources": {url: {"text": excerpt}}, "party": FAMILY},
+                )
+            finally:
+                writer.rollback()
 
     def test_other_process_deletion_invalidates_active_outing(self):
         identifier = self.activate()
@@ -258,6 +288,7 @@ class CompanionTests(unittest.TestCase):
         )
         self.assertEqual(preview["preview"]["household"]["rules"], [group["rules"][1]])
         self.command(preview["confirmation"].removeprefix("/spoon "))
+        self.assertEqual(self.flow.context("chat", identifier)["rules"], [group["rules"][1]])
         self.assertEqual(self.store.read("local-cli")["family"]["household"], group)
 
     def test_expired_party_cannot_render_an_old_comparison_as_solo(self):
@@ -278,7 +309,7 @@ class CompanionTests(unittest.TestCase):
         self.dining.research(args, session_id="chat")
         self.assertEqual(self.dining.requests["chat"]["targets"], {"Tokyo noodles menu"})
 
-    def test_reset_and_another_profile_cannot_reuse_pending_confirmation(self):
+    def test_reset_and_changed_storage_directory_cannot_reuse_pending_confirmation(self):
         preview = self.prepare()
         command = preview["confirmation"].removeprefix("/spoon ")
         self.flow.forget("chat")
@@ -296,6 +327,42 @@ class CompanionTests(unittest.TestCase):
             self.store.read("local-cli")
         self.command("companions delete family confirm")
         self.assertEqual(self.store.read("local-cli"), {})
+
+    def test_corrupt_sibling_does_not_block_active_party(self):
+        identifier = self.activate()
+        with self.store.transaction() as db:
+            db.execute(
+                "INSERT INTO companions VALUES (?, ?, ?, ?)",
+                ("local-cli", "broken", "r" * 24, "{}"),
+            )
+        with self.assertRaises(TasteError):
+            self.store.read("local-cli")
+        with patch.object(CompanionStore, "read", side_effect=AssertionError("Full group read")):
+            self.assertEqual(self.flow.context("chat", identifier), FAMILY)
+        self.assertIsNone(self.store.read_group("other-owner", "family"))
+        self.assertIsNone(self.store.read_group("local-cli", "missing"))
+
+    def test_single_group_read_preserves_active_row_validation(self):
+        for label, revision, raw in (
+            ("Invalid", "r" * 24, json.dumps(FAMILY)),
+            ("family", "short", json.dumps(FAMILY)),
+            ("family", "r" * 24, " " * 100001 + json.dumps(FAMILY)),
+            ("family", "r" * 24, "{}"),
+            ("family", "r" * 24, "invalid JSON"),
+        ):
+            with self.subTest(label=label, revision=revision, raw_length=len(raw)):
+                self.store.delete_group("local-cli", "family")
+                self.save()
+                with self.store.transaction() as db:
+                    db.execute(
+                        "UPDATE companions SET label=?, revision=?, data=? WHERE owner=?",
+                        (label, revision, raw, "local-cli"),
+                    )
+                with self.assertRaises(TasteError):
+                    self.store.read_group("local-cli", label)
+                # Restore the row directly so the next case starts from valid storage.
+                with self.store.transaction() as db:
+                    db.execute("DELETE FROM companions WHERE owner=?", ("local-cli",))
 
     def test_saved_groups_and_deletion_are_owner_isolated(self):
         self.save()

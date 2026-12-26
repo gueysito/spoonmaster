@@ -15,8 +15,9 @@ from urllib.parse import urlencode, urlsplit
 
 from .cards import plain
 from .ledger import session_key
-from .locales import bundled, place, source_url
+from .locales import dining_city, public_priorities, source_url
 from .outing import DINING_GUIDANCE, VENUE_GUIDANCE
+from .places import nearby
 from .taste import TasteError, text
 
 TOOLS = ("research_search", "research_read", "web_search", "web_extract")
@@ -125,7 +126,10 @@ CANDIDATE = {
             "type": "string",
             "description": "Google Place ID only if sourced for this branch.",
         },
-        "open_status": {"type": "string", "enum": ["published_open", "closed", "unknown"]},
+        "open_status": {
+            "type": "string",
+            "enum": ["published_open", "closed", "temporary", "unknown"],
+        },
         "constraint_fit": {"type": "string", "enum": ["supported", "conflict", "unknown"]},
         "evidence": {"type": "array", "items": EVIDENCE, "minItems": 1, "maxItems": 6},
         "distance_m": {
@@ -149,8 +153,9 @@ CANDIDATE["properties"]["name"] = {
 PRESENT = schema(
     "spoon_present",
     (
-        "For venue inquiries give the subject first, with status in why. Only if closed, "
-        "add one local alternative. For discovery rank up to three picks. Never pad. "
+        "For venue inquiries give the subject first. Use closed for permanent closures, "
+        "temporary for a break or night off. Only then offer a verified nearby published_open "
+        "alternative with address and explain proximity. Rank up to three discovery picks. "
         "Include actual rejections and gaps for /why. Lead with personal fit, including "
         "drinks or atmosphere. In food give one or two independently praised dishes or drinks. "
         "Include branch address, approximate price with currency and basis, local hours for the "
@@ -249,7 +254,7 @@ def retained_evidence(raw, tool, targets):
         return sources
     if tool == "browser_exec" and isinstance(raw, str) and raw.startswith("Page URL:"):
         header, _, body = raw.partition("\n")
-        if not re.search(r"(?im)^\s*Page URL:", body):
+        if not re.search(r"(?im)^[^\S\n]*Page URL:", body):
             visit({"url": header.removeprefix("Page URL:").strip(), "text": body})
         return sources
     visit(raw)
@@ -415,26 +420,20 @@ class ResearchFlow:
                 self.requests.pop(next(iter(self.requests)))
         # Public source priorities are guidance, never an access grant or membership gate.
         country = args.get("country_code")
-        city = args.get("city")
-        if not city and country and args.get("location"):
-            try:
-                place(country, args["location"])
-                city = args["location"]
-            except TasteError:
-                pass  # A landmark or street address need not be a city.
+        city = dining_city(country, args.get("city"), args.get("location"))
         if self.locales:
             priorities = self.locales.source_context(country, city, session_id)
         else:
-            base = bundled(country, city if country else None)
-            priorities = {
-                "status": base["status"],
-                "sources": (base.get("ladder") or {}).get("sources", base["baseline"]),
-            }
+            priorities = public_priorities(country, city)
+        saved = []
+        if country and city and profile and profile["enabled"] and not args.get("venue"):
+            saved = nearby(self.taste, session_id, country, city, args["meal"], args["location"])
         return json.dumps(
             {
                 "request_id": record["id"],
                 "browser_session": "spoon-" + record["id"],
                 "request": args,
+                **({"my_places": saved} if saved else {}),
                 "current_utc": datetime.now(timezone.utc).isoformat(),
                 "taste_profile": profile if profile and profile.get("enabled") else None,
                 "source_priorities": priorities,
@@ -629,6 +628,15 @@ class ResearchFlow:
                     raise ValueError("invalid_candidates")
                 if not text(args.get("coverage"), 1500):
                     raise ValueError("coverage_required")
+                normalized_sources = {}
+
+                def source_text(evidence, url):
+                    source = evidence["sources"][url]
+                    key = id(source)
+                    if key not in normalized_sources:
+                        normalized_sources[key] = normal(source["text"])
+                    return normalized_sources[key]
+
                 for candidate_index, candidate in enumerate(candidates):
                     if set(candidate) - set(CANDIDATE["properties"]) or set(
                         CANDIDATE["required"]
@@ -658,7 +666,10 @@ class ResearchFlow:
                         raise ValueError("invalid_distance")
                     if not candidate["name"] or not candidate["why"]:
                         raise ValueError("candidate_name_and_reason_required")
-                    if candidate["open_status"] not in ("published_open", "closed", "unknown"):
+                    if (
+                        candidate["open_status"]
+                        not in CANDIDATE["properties"]["open_status"]["enum"]
+                    ):
                         raise ValueError("invalid_hours_status")
                     if candidate["constraint_fit"] not in ("supported", "conflict", "unknown"):
                         raise ValueError("invalid_constraint_status")
@@ -667,6 +678,8 @@ class ResearchFlow:
                         raise ValueError("supporting_evidence_required")
                     place_id = candidate.pop("place_id", "")
                     for citation_index, citation in enumerate(citations):
+                        quote = citation.get("quote")
+                        normalized_quote = normal(quote) if isinstance(quote, str) else None
                         evidence = record["evidence"].get(citation.get("evidence_id"))
                         if "evidence_id" not in citation and public_url(citation.get("url")):
                             evidence = next(
@@ -674,9 +687,8 @@ class ResearchFlow:
                                     e
                                     for e in record["evidence"].values()
                                     if citation["url"] in e["sources"]
-                                    and isinstance(citation.get("quote"), str)
-                                    and normal(citation["quote"])
-                                    in normal(e["sources"][citation["url"]]["text"])
+                                    and normalized_quote is not None
+                                    and normalized_quote in source_text(e, citation["url"])
                                 ),
                                 None,
                             )
@@ -700,7 +712,7 @@ class ResearchFlow:
                             issue = "Use a public HTTP(S) source URL without credentials."
                         elif url not in evidence["sources"]:
                             issue = "URL missing: use the exact source URL in this evidence."
-                        elif normal(quote) not in normal(evidence["sources"][url]["text"]):
+                        elif normalized_quote not in source_text(evidence, url):
                             issue = "Quotation missing from this URL. Check the venue and branch."
                         else:
                             source = evidence["sources"][url]
@@ -741,7 +753,7 @@ class ResearchFlow:
                 if profile != record["profile"]:
                     raise ValueError("preferences_changed_restart_with_current_context")
                 result = render(args, record["request"])
-                record["result"] = copy.deepcopy(args)
+                record["result"] = args
                 record["pending_output"] = (self.turns.get(session_id), result)
             return json.dumps(
                 {
@@ -770,6 +782,9 @@ class ResearchFlow:
         if not isinstance(response_text, str) or not turn_id:
             return None
         with self.lock:
+            pending = self.requests.get(session_id, {}).get("pending_output")
+            if not pending or pending[0] != turn_id:
+                return None
             try:
                 record = self._get(session_id)
                 self.party_context(session_id, record["id"])
@@ -779,9 +794,12 @@ class ResearchFlow:
             if not pending or pending[0] != turn_id:
                 return None
             try:
-                if self.taste.read(session_id) != record["profile"]:
-                    return None
-            except (TasteError, OSError, RuntimeError):
+                profile = self.taste.read(session_id)
+            except TasteError:
+                profile = None
+            except (OSError, RuntimeError):
+                return None
+            if profile != record["profile"]:
                 return None
             additions, label = [], "Restaurant"
             for line in pending[1].splitlines():
@@ -860,7 +878,9 @@ def place_block(item, request, prefix):
         if item["caveat"]:
             lines.append(plain(item["caveat"], 1500))
         return "  \n".join(lines)
-    location = "" if venue else request["location"]
+    location = (
+        (request.get("city") or request.get("location", "")) if venue else request["location"]
+    )
     address = item["address"]
     query = ", ".join(
         filter(
@@ -903,20 +923,26 @@ def render(result, request):
         if not candidates:
             return "I couldn't verify this restaurant from the available sources."
         subject, *candidates = candidates
-        closed = subject["open_status"] == "closed"
-        blocks.append(place_block(subject, request, "Closed · " if closed else ""))
-        if not closed:
+        label = {"closed": "Closed · ", "temporary": "Temporarily unavailable · "}.get(
+            subject["open_status"], ""
+        )
+        blocks.append(place_block(subject, request, label))
+        if not label:
             return blocks[0]
 
     brands = set()
     for item in candidates:
         if (
             item["rejection"]
-            or item["open_status"] == "closed"
+            or item["open_status"] in ("closed", "temporary")
             or item["constraint_fit"] == "conflict"
         ):
             continue
         if subject:
+            if item["open_status"] != "published_open" or not item["address"].strip():
+                continue
+            if subject.get("place_id") and item.get("place_id") == subject["place_id"]:
+                continue
             if all(normal(item[k]) == normal(subject[k]) for k in ("name", "address")):
                 continue
             blocks.append(place_block(item, request, "Nearby alternative · "))

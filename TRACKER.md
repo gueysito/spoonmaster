@@ -9,6 +9,9 @@ Estimates are hours of build time; reforecast when a task passes twice its estim
 
 | Checkpoint | Status | Evidence |
 |---|---|---|
+| Manual Telegram profile exception | done | [Testing boundaries](README.md#spoonmaster-testing-profile) allow one persistent owner test profile. Policy only. Provisioning, pairing and gateway changes are on hold pending the owner's go-ahead. |
+| Destination guidance and review fixes | done | [SOP](docs/destination-sop.md) and [source checks](docs/community-checks.md). Inspected non-Reddit alternatives in 26 guides, 39 aliases and 19 Bali areas. A simulated denial retained only the independent result. Neon High review informed general prompts, Unicode and Tokyo lookup, Bali fallback, review dates and off-hours guidance. Private source keys preserved. Live provider access and ranking remain field checks. |
+| My Places and local review priorities | done | Existing profile tool and local storage. Registration tests cover branch saves, tags, moving, cross-session city recall, pause, export, removal and deletion. Taste service tests cover cross-diner isolation. Live conversational recall and ranking remain Phase 4 checks. |
 | Named restaurant questions | done | One brief answer from name or clues. For closures, seek a nearby chef connection first, then the closest local match. Model-free tests cover one result, a successor and no verified match. Live selection remains unverified. |
 | Phase 3 personalization | done | Three optional questions, feedback invitation, occasion-aware recommendations, familiar flavors and editable drafts with memory off. [Implementation and limits](CURRENT-STATE.md#phase-3). |
 | Phase 1 and 2 review corrections | done | Scoped search continuation, browser and native reads, branch numbers, city guidance and lookup, quiz resume and translated hours. See [verification](CURRENT-STATE.md#review-corrections). |

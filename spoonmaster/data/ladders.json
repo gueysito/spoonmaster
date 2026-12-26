@@ -1,245 +1,50 @@
 {
   "version": 1,
-  "reviewed_on": "2026-11-09",
-  "basis": "Country guides and 23 researched city guides. Source reputation does not grant access rights.",
+  "reviewed_on": "2026-12-21",
+  "basis": "Japan, Indonesia and Thailand defaults, Bangkok, Bali and 23 other city guides. Sources never grant access.",
   "baseline": [
-    {
-      "name": "TripAdvisor",
-      "roles": [
-        "local_opinion"
-      ],
-      "domains": [
-        "tripadvisor.com"
-      ],
-      "access": "search_or_user_content",
-      "reason": "Cross-city crowd references when no reviewed local ladder exists; branch-match evidence, original scale and count remain required. No direct scraping."
-    },
-    {
-      "name": "Yelp",
-      "roles": [
-        "local_opinion"
-      ],
-      "domains": [
-        "yelp.com"
-      ],
-      "access": "search_or_user_content",
-      "reason": "Optional cross-city crowd reference; missing regional coverage is unknown, not negative. No direct scraping or account/API access."
-    },
-    {
-      "name": "Venue website",
-      "roles": [
-        "current_facts",
-        "booking"
-      ],
-      "domains": [],
-      "access": "host_permitted",
-      "reason": "Current branch menus and published hours through available host tools with normal access controls."
-    },
-    {
-      "name": "Google Maps",
-      "roles": [
-        "navigation"
-      ],
-      "domains": [
-        "google.com"
-      ],
-      "access": "link_only",
-      "reason": "Directions links; no Places API or inferred travel time."
-    }
+    {"name": "TripAdvisor", "roles": ["local_opinion"], "domains": ["tripadvisor.com"], "access": "search_or_user_content", "reason": "Cross-city crowd references when no reviewed local ladder exists; branch-match evidence, original scale and count remain required. No direct scraping."},
+    {"name": "Yelp", "roles": ["local_opinion"], "domains": ["yelp.com"], "access": "search_or_user_content", "reason": "Optional cross-city crowd reference; missing regional coverage is unknown, not negative. No direct scraping or account/API access."},
+    {"name": "Venue website", "roles": ["current_facts", "booking"], "domains": [], "access": "host_permitted", "reason": "Current branch menus and published hours through available host tools with normal access controls."},
+    {"name": "Google Maps", "roles": ["navigation"], "domains": ["google.com"], "access": "link_only", "reason": "Directions links; no Places API or inferred travel time."}
   ],
   "countries": {
     "JP": {
-      "name": "Japan (Tokyo pilot)",
+      "name": "Japan",
       "sources": [
-        {
-          "name": "Tabelog",
-          "roles": [
-            "quality",
-            "local_opinion"
-          ],
-          "domains": [
-            "tabelog.com"
-          ],
-          "access": "search_or_user_content",
-          "reason": "Local dining signal; retain original score scale and review count. Direct access remains disabled until terms review."
-        },
-        {
-          "name": "Google Maps",
-          "roles": [
-            "navigation",
-            "current_facts"
-          ],
-          "domains": [
-            "google.com"
-          ],
-          "access": "link_only",
-          "reason": "Use tappable links and only observed facts; do not infer current status from a link."
-        },
-        {
-          "name": "Venue website",
-          "roles": [
-            "current_facts",
-            "booking"
-          ],
-          "domains": [],
-          "access": "host_permitted",
-          "reason": "Current branch menus, published hours and booking facts through available host tools with normal access controls."
-        },
-        {
-          "name": "TableCheck, Gurunavi and NAVITIME",
-          "roles": [
-            "current_facts",
-            "booking"
-          ],
-          "domains": [
-            "tablecheck.com",
-            "gurunavi.com",
-            "navitime.co.jp"
-          ],
-          "access": "search_or_user_content",
-          "reason": "Corroborate observed hours, menu and booking information; direct adapters are not enabled."
-        },
-        {
-          "name": "HotPepper Gourmet",
-          "roles": [
-            "discovery",
-            "booking"
-          ],
-          "domains": [
-            "hotpepper.jp"
-          ],
-          "access": "disabled",
-          "reason": "Account/free-tier eligibility has not been verified."
-        }
+        {"name": "Tabelog", "roles": ["quality", "local_opinion"], "domains": ["tabelog.com"], "access": "search_or_user_content", "reason": "Local dining signal; retain original score scale and review count. Direct access remains disabled until terms review."},
+        {"name": "Google Maps", "roles": ["navigation", "current_facts"], "domains": ["google.com"], "access": "link_only", "reason": "Use tappable links and only observed facts; do not infer current status from a link."},
+        {"name": "Retty", "domains": ["retty.me"], "roles": ["local_opinion"], "access": "search_or_user_content", "reason": "Look for dated Japanese accounts of preparation, texture and seating. Check branch and repeat visits."},
+        {"name": "The Japan Times · Tokyo Food File", "domains": ["japantimes.co.jp"], "roles": ["quality"], "access": "search_or_user_content", "reason": "Robbie Swinnerton for resident criticism. Use only visible material. Skip paywalls."},
+        {"name": "Food Sake Tokyo", "domains": ["foodsaketokyo.com"], "roles": ["quality"], "access": "search_or_user_content", "reason": "Tokyo only. Yukari Sakamoto for specialist commentary on ingredients and counter experiences."},
+        {"name": "Inside Kyoto", "domains": ["insidekyoto.com"], "roles": ["discovery"], "access": "search_or_user_content", "reason": "Kyoto visitor context on menu language, setting and access. Verify current details."},
+        {"name": "Venue website", "roles": ["current_facts", "booking"], "domains": [], "access": "host_permitted", "reason": "Current branch menus, published hours and booking facts through available host tools with normal access controls."},
+        {"name": "TableCheck, Gurunavi and NAVITIME", "roles": ["current_facts", "booking"], "domains": ["tablecheck.com", "gurunavi.com", "navitime.co.jp"], "access": "search_or_user_content", "reason": "Corroborate observed hours, menu and booking information; direct adapters are not enabled."},
+        {"name": "HotPepper Gourmet", "roles": ["discovery", "booking"], "domains": ["hotpepper.jp"], "access": "disabled", "reason": "Account/free-tier eligibility has not been verified."}
       ],
       "notes": [
-        "No automatic chain, cafe or family-restaurant exclusion. That requires an explicit user preference."
+        "Check lunch versus dinner, queue cutoffs and seating when relevant. Verify service style at this branch. Do not exclude chains by default."
       ]
     },
     "TH": {
-      "name": "Thailand (Bangkok field ladder)",
+      "name": "Thailand",
       "sources": [
-        {
-          "name": "Wongnai and LINE MAN",
-          "roles": [
-            "quality",
-            "local_opinion"
-          ],
-          "domains": [
-            "wongnai.com"
-          ],
-          "access": "search_or_user_content",
-          "reason": "Local dining signal from the approved field ladder; direct adapters are not enabled."
-        },
-        {
-          "name": "Google Maps",
-          "roles": [
-            "navigation"
-          ],
-          "domains": [
-            "google.com"
-          ],
-          "access": "link_only",
-          "reason": "Directions links only."
-        },
-        {
-          "name": "Michelin Guide",
-          "roles": [
-            "quality"
-          ],
-          "domains": [
-            "guide.michelin.com"
-          ],
-          "access": "search_or_user_content",
-          "reason": "Guide signal where a venue is actually listed; no inferred coverage."
-        },
-        {
-          "name": "Venue website",
-          "roles": [
-            "current_facts",
-            "booking"
-          ],
-          "domains": [],
-          "access": "host_permitted",
-          "reason": "Current branch menus and published hours through available host tools with normal access controls."
-        },
-        {
-          "name": "Chope and Grab Dine Out",
-          "roles": [
-            "booking"
-          ],
-          "domains": [
-            "chope.co",
-            "grab.com"
-          ],
-          "access": "search_or_user_content",
-          "reason": "Booking leads only; no account or direct adapter enabled."
-        }
-      ],
-      "notes": [
-        "Confirm transport, queue tolerance and seating needs; do not invent traffic estimates."
+        {"name": "Wongnai and LINE MAN", "roles": ["quality", "local_opinion"], "domains": ["wongnai.com", "lineman.line.me"], "access": "search_or_user_content", "reason": "Search in Thai by dish and สาขา. Prefer recent Wongnai visits over LINE MAN delivery popularity."},
+        {"name": "Google Maps", "roles": ["navigation"], "domains": ["google.com"], "access": "link_only", "reason": "Directions links only."},
+        {"name": "Michelin Guide", "roles": ["quality"], "domains": ["guide.michelin.com"], "access": "search_or_user_content", "reason": "Guide signal where a venue is actually listed; no inferred coverage."},
+        {"name": "Venue website", "roles": ["current_facts", "booking"], "domains": [], "access": "host_permitted", "reason": "Current branch menus and published hours through available host tools with normal access controls."},
+        {"name": "Chope and Grab Dine Out", "roles": ["booking"], "domains": ["chope.co", "grab.com"], "access": "search_or_user_content", "reason": "Booking leads only; no account or direct adapter enabled."}
       ]
     },
     "ID": {
-      "name": "Indonesia (Bali field ladder)",
+      "name": "Indonesia",
       "sources": [
-        {
-          "name": "Google Maps",
-          "roles": [
-            "navigation"
-          ],
-          "domains": [
-            "google.com"
-          ],
-          "access": "link_only",
-          "reason": "Directions links only."
-        },
-        {
-          "name": "Chope and Grab Dine Out",
-          "roles": [
-            "booking"
-          ],
-          "domains": [
-            "chope.co",
-            "grab.com"
-          ],
-          "access": "search_or_user_content",
-          "reason": "Booking leads; availability and direct access remain unverified."
-        },
-        {
-          "name": "Venue website",
-          "roles": [
-            "current_facts",
-            "booking"
-          ],
-          "domains": [],
-          "access": "host_permitted",
-          "reason": "Current branch menus and published hours through available host tools with normal access controls."
-        },
-        {
-          "name": "Local guides",
-          "roles": [
-            "quality",
-            "local_opinion"
-          ],
-          "domains": [],
-          "access": "search_or_user_content",
-          "reason": "Use attributed guide evidence and cross-check venue identity; no bundled guide endorsement."
-        },
-        {
-          "name": "TripAdvisor",
-          "roles": [
-            "quality"
-          ],
-          "domains": [
-            "tripadvisor.com"
-          ],
-          "access": "search_or_user_content",
-          "reason": "Tourist-signal cross-check only, not the primary quality ranking."
-        }
-      ],
-      "notes": [
-        "Confirm transport and family needs; traffic, heat and rain require actual evidence."
+        {"name": "r/kulineria", "domains": ["reddit.com"], "roles": ["local_opinion"], "access": "search_or_user_content", "reason": "Look for first-hand Indonesian dish reports by neighborhood. Distinguish original outlets, side dishes and spice levels."},
+        {"name": "detikFood", "domains": ["food.detik.com"], "roles": ["quality"], "access": "search_or_user_content", "reason": "Regional Indonesian reporting for warungs and specialties. Verify the exact outlet and service time."},
+        {"name": "Venue website", "roles": ["current_facts", "booking"], "domains": [], "access": "host_permitted", "reason": "Current branch menus and published hours through available host tools with normal access controls."},
+        {"name": "Google Maps", "roles": ["navigation"], "domains": ["google.com"], "access": "link_only", "reason": "Directions links only."},
+        {"name": "Chope and Grab Dine Out", "roles": ["booking"], "domains": ["chope.co", "grab.com"], "access": "search_or_user_content", "reason": "Booking leads; availability and direct access remain unverified."},
+        {"name": "TripAdvisor", "roles": ["discovery"], "domains": ["tripadvisor.com"], "access": "search_or_user_content", "reason": "Tourist-signal cross-check only, not the primary quality ranking."}
       ]
     }
   },
@@ -278,218 +83,364 @@
     "SG:新加坡": "SG:singapore",
     "SG:singapura": "SG:singapore",
     "SG:singapur": "SG:singapore",
-    "AU:sídney": "AU:sydney"
+    "AU:sídney": "AU:sydney",
+    "TH:กรุงเทพมหานคร": "TH:bangkok",
+    "TH:กรุงเทพ": "TH:bangkok",
+    "TH:กรุงเทพฯ": "TH:bangkok",
+    "JP:東京": "JP:tokyo",
+    "JP:京都": "JP:kyoto"
   },
   "cities": {
     "US:new york city": {
       "name": "New York City",
       "sources": [
+        {"name": "r/FoodNYC", "domains": ["reddit.com"], "roles": ["local_opinion"], "access": "search_or_user_content", "reason": "Compare repeat visits by borough, block and specialty. Distinguish counters from sit-down service."},
+        {"name": "OpenTable", "domains": ["opentable.com"], "roles": ["local_opinion"], "access": "search_or_user_content", "reason": "Check room size and pacing at the precise Brooklyn or Manhattan branch."},
         {"name": "Eater NY", "domains": ["ny.eater.com"], "roles": ["quality"], "access": "search_or_user_content", "reason": "Robert Sietsema on regional cooking. Search by specialty, borough and neighborhood."},
         {"name": "Time Out New York", "domains": ["timeout.com"], "roles": ["quality"], "access": "search_or_user_content", "reason": "Reported profiles for the people, preparation and atmosphere behind a specialty."},
-        {"name": "r/FoodNYC", "domains": ["reddit.com"], "roles": ["local_opinion"], "access": "search_or_user_content", "reason": "Compare recent visits by neighborhood. Verify moves and stall tenancy."},
         {"name": "Venue website", "domains": [], "roles": ["current_facts"], "access": "host_permitted", "reason": "Match borough, cross street and stall. Check the actual counter's menu."}
+      ],
+      "notes": [
+        "Before a show, weigh transfers from the actual counter and line against curtain time."
       ]
     },
     "US:san francisco": {
       "name": "San Francisco",
       "sources": [
+        {"name": "r/SFFood", "domains": ["reddit.com"], "roles": ["local_opinion"], "access": "search_or_user_content", "reason": "Seek neighborhood reports on texture and regional styles. Cross-check r/AskSF for walk-in counters."},
+        {"name": "OpenTable", "domains": ["opentable.com"], "roles": ["local_opinion"], "access": "search_or_user_content", "reason": "Match street and service period before using reports on cart service or waits."},
         {"name": "The San Francisco Standard", "domains": ["sfstandard.com"], "roles": ["quality"], "access": "search_or_user_content", "reason": "Sara Deseran for dish-level comparisons, service and the bill."},
         {"name": "Eater SF", "domains": ["sf.eater.com"], "roles": ["quality"], "access": "search_or_user_content", "reason": "Neighborhood guides, openings and changes. Separate reported visits from lists."},
-        {"name": "r/sanfrancisco", "domains": ["reddit.com"], "roles": ["local_opinion"], "access": "search_or_user_content", "reason": "Look for local debates on technique and value. Favor recent visits."},
         {"name": "Venue website", "domains": [], "roles": ["current_facts"], "access": "host_permitted", "reason": "Check the SF storefront and latest menu. Don't import East Bay hours."}
+      ],
+      "notes": [
+        "For a short walk, check hills between the diner and the storefront. Verify shelter for outdoor seating."
       ]
     },
     "US:los angeles": {
       "name": "Los Angeles",
       "sources": [
+        {"name": "r/FoodLosAngeles", "domains": ["reddit.com"], "roles": ["local_opinion"], "access": "search_or_user_content", "reason": "Compare current cross streets and hours for stalls, and recent kitchen or chef changes for bars."},
+        {"name": "Food Talk Central", "domains": ["foodtalkcentral.com"], "roles": ["local_opinion"], "access": "search_or_user_content", "reason": "Read current LA field reports for cut, texture and portion size. Separate reporting from first-hand visits."},
         {"name": "Eater LA", "domains": ["la.eater.com"], "roles": ["quality"], "access": "search_or_user_content", "reason": "Mona Holmes for neighborhood reporting and regional specialties across LA."},
         {"name": "Time Out Los Angeles", "domains": ["timeout.com"], "roles": ["quality"], "access": "search_or_user_content", "reason": "Individual reviews for drinks and signature dishes. Recheck old menu details."},
-        {"name": "r/FoodLosAngeles", "domains": ["reddit.com"], "roles": ["local_opinion"], "access": "search_or_user_content", "reason": "Compare prices and portions by exact shop. Distinguish delivery from dining in."},
         {"name": "Venue website", "domains": [], "roles": ["current_facts"], "access": "host_permitted", "reason": "Match street number and kitchen hours. Check actual travel across LA."}
+      ],
+      "notes": [
+        "For a view, check the dining area itself. A roof bar and the kitchen can have different hours."
       ]
     },
     "US:chicago": {
       "name": "Chicago",
       "sources": [
+        {"name": "r/chicagofood", "domains": ["reddit.com"], "roles": ["local_opinion"], "access": "search_or_user_content", "reason": "Look for different preparations at the same restaurant and reports on walk-in availability."},
+        {"name": "OpenTable", "domains": ["opentable.com"], "roles": ["local_opinion"], "access": "search_or_user_content", "reason": "Check the named outlet and bake time against the planned sitting."},
         {"name": "Chicago Magazine", "domains": ["chicagomag.com"], "roles": ["discovery"], "access": "search_or_user_content", "reason": "Use critic lists for neighborhood leads from West Loop to Little Village. A ranking alone cannot support a dish."},
         {"name": "Time Out Chicago", "domains": ["timeout.com"], "roles": ["quality"], "access": "search_or_user_content", "reason": "Amy Cavanaugh and team for menu detail, sharing and room fit. Look beyond tasting menus."},
-        {"name": "r/chicagofood", "domains": ["reddit.com"], "roles": ["local_opinion"], "access": "search_or_user_content", "reason": "Compare preparation, counter seating and waits by neighborhood."},
         {"name": "Venue website", "domains": [], "roles": ["current_facts"], "access": "host_permitted", "reason": "Check the current service menu and rotating specials."}
+      ],
+      "notes": [
+        "For tavern pizza check style, kitchen cutoff and whether a group can sit together during the bar rush."
       ]
     },
     "US:miami": {
       "name": "Miami",
       "sources": [
+        {"name": "r/Miami", "domains": ["reddit.com"], "roles": ["local_opinion"], "access": "search_or_user_content", "reason": "Separate regulars' branch-specific experiences from nostalgic votes and food-court mentions."},
+        {"name": "OpenTable", "domains": ["opentable.com"], "roles": ["local_opinion"], "access": "search_or_user_content", "reason": "Check indoor versus sidewalk seating and noise in the right beach district."},
         {"name": "Eater Miami", "domains": ["miami.eater.com"], "roles": ["quality"], "access": "search_or_user_content", "reason": "Find neighborhood leads by cuisine and local dish name across Miami."},
         {"name": "Time Out Miami", "domains": ["timeout.com"], "roles": ["quality"], "access": "search_or_user_content", "reason": "Falyn Wood on preparation, ingredients and house specialties."},
-        {"name": "r/Miami", "domains": ["reddit.com"], "roles": ["local_opinion"], "access": "search_or_user_content", "reason": "Compare texture and value by kitchen. Look for recent local visits."},
         {"name": "Venue website", "domains": [], "roles": ["current_facts"], "access": "host_permitted", "reason": "Distinguish city, neighboring municipalities and food hall branches."}
+      ],
+      "notes": [
+        "Check whether a causeway crossing or an exposed outdoor table changes the fit."
       ]
     },
     "US:austin": {
       "name": "Austin",
       "sources": [
+        {"name": "r/austinfood", "domains": ["reddit.com"], "roles": ["local_opinion"], "access": "search_or_user_content", "reason": "Compare current waits and specific cuts or daily specials across venues. Avoid fixed line estimates."},
+        {"name": "OpenTable", "domains": ["opentable.com"], "roles": ["local_opinion"], "access": "search_or_user_content", "reason": "Distinguish booked experiences from the walk-up line."},
         {"name": "Eater Austin", "domains": ["austin.eater.com"], "roles": ["quality"], "access": "search_or_user_content", "reason": "Veronica Meewes for independent kitchens and trucks. Look for the requested style."},
         {"name": "MICHELIN Guide Austin", "domains": ["guide.michelin.com"], "roles": ["quality"], "access": "search_or_user_content", "reason": "Inspector notes on technique and signatures. Coverage is selective."},
-        {"name": "r/austinfood", "domains": ["reddit.com"], "roles": ["local_opinion"], "access": "search_or_user_content", "reason": "Compare texture, value and sellouts. Weigh uneven visits alongside acclaim."},
         {"name": "Venue website", "domains": [], "roles": ["current_facts"], "access": "host_permitted", "reason": "Check truck location, service days and the difference between counter and tasting menus."}
+      ],
+      "notes": [
+        "Check remaining cuts and service window before recommending a barbecue line or uncovered food truck."
       ]
     },
     "US:boston": {
       "name": "Boston",
       "sources": [
+        {"name": "r/FoodBoston", "domains": ["reddit.com"], "roles": ["local_opinion"], "access": "search_or_user_content", "reason": "Separate Cambridge from Boston. Compare preparation, price basis and counter versus seated visits."},
+        {"name": "OpenTable", "domains": ["opentable.com"], "roles": ["local_opinion"], "access": "search_or_user_content", "reason": "Look for the named waterfront location, shellfish selection and table noise."},
         {"name": "The Food Lens", "domains": ["thefoodlens.com"], "roles": ["quality"], "access": "search_or_user_content", "reason": "Search by neighborhood and dish in the local community’s language. Compare ingredients."},
         {"name": "Boston Magazine", "domains": ["bostonmagazine.com"], "roles": ["quality"], "access": "search_or_user_content", "reason": "Best of Boston for seafood, drinks and occasions. Filter Cambridge and other nearby towns."},
-        {"name": "r/boston", "domains": ["reddit.com"], "roles": ["local_opinion"], "access": "search_or_user_content", "reason": "Compare portions, prices and alternatives near the stated stop."},
         {"name": "Venue website", "domains": [], "roles": ["current_facts"], "access": "host_permitted", "reason": "Check the street address, seats versus takeaway, transit area and today’s service."}
+      ],
+      "notes": [
+        "For an outing on the T, verify the counter is reachable before the kitchen closes and has seats if needed."
       ]
     },
     "US:washington dc": {
       "name": "Washington DC",
       "sources": [
+        {"name": "r/washdc", "domains": ["reddit.com"], "roles": ["local_opinion"], "access": "search_or_user_content", "reason": "Seek named dishes and regional comparisons. Separate the District from nearby suburbs."},
+        {"name": "OpenTable", "domains": ["opentable.com"], "roles": ["local_opinion"], "access": "search_or_user_content", "reason": "Check portions for shared meals and recent service pace."},
         {"name": "Washingtonian", "domains": ["washingtonian.com"], "roles": ["quality"], "access": "search_or_user_content", "reason": "Ann Limpert and team for regional comparisons. Filter to the District."},
         {"name": "DonRockwell.com", "domains": ["donrockwell.com"], "roles": ["local_opinion"], "access": "search_or_user_content", "reason": "Compare branches and combinations in recent restaurant threads."},
-        {"name": "r/washdc", "domains": ["reddit.com"], "roles": ["local_opinion"], "access": "search_or_user_content", "reason": "Compare local favorites by neighborhood. Keep Maryland and Virginia distinct."},
         {"name": "Venue website", "domains": [], "roles": ["current_facts"], "access": "host_permitted", "reason": "Check NW versus NE and the exact branch before using posted hours."}
+      ],
+      "notes": [
+        "For lunch near a Metro stop check the exit, quadrant and whether the service format fits the available time."
       ]
     },
     "US:houston": {
       "name": "Houston",
       "sources": [
+        {"name": "r/HoustonFood", "domains": ["reddit.com"], "roles": ["local_opinion"], "access": "search_or_user_content", "reason": "Prioritize recent seasoning, portion and seasonal catch reports. Recheck remembered venues."},
+        {"name": "OpenTable", "domains": ["opentable.com"], "roles": ["local_opinion"], "access": "search_or_user_content", "reason": "Look for recent portions and availability at this precise seafood branch."},
         {"name": "Houstonia", "domains": ["houstoniamag.com"], "roles": ["quality"], "access": "search_or_user_content", "reason": "Asiatown on Bellaire spans several cuisines and miles. Search by specialty, not just district."},
         {"name": "Eater Houston", "domains": ["houston.eater.com"], "roles": ["quality"], "access": "search_or_user_content", "reason": "Look for seasoning, regional styles and branch changes."},
-        {"name": "r/HoustonFood", "domains": ["reddit.com"], "roles": ["local_opinion"], "access": "search_or_user_content", "reason": "Match dish-specific leads to the named neighborhood or market stall."},
         {"name": "Venue website", "domains": [], "roles": ["current_facts"], "access": "host_permitted", "reason": "Check suite, seasonal availability, market pricing and service hours."}
+      ],
+      "notes": [
+        "Confirm seasonal crawfish availability and price basis before a long drive across the metro area."
       ]
     },
     "US:dallas": {
       "name": "Dallas",
       "sources": [
+        {"name": "r/dallasfood", "domains": ["reddit.com"], "roles": ["local_opinion"], "access": "search_or_user_content", "reason": "Read preparation comparisons and match named intersections, especially for branches outside downtown."},
+        {"name": "OpenTable", "domains": ["opentable.com"], "roles": ["local_opinion"], "access": "search_or_user_content", "reason": "Cross-check service speed, drinks and setting for downtown dining."},
         {"name": "D Magazine", "domains": ["dmagazine.com"], "roles": ["quality"], "access": "search_or_user_content", "reason": "Brian Reinhart revisits restaurants for changed menus, drinks and service. Look for the latest visit."},
         {"name": "Eater Dallas", "domains": ["dallas.eater.com"], "roles": ["quality"], "access": "search_or_user_content", "reason": "Specialties and closure updates. Separate Dallas, Fort Worth and suburban picks."},
-        {"name": "r/dallasfood", "domains": ["reddit.com"], "roles": ["local_opinion"], "access": "search_or_user_content", "reason": "Compare neighborhood favorites by preparation and price. Check city limits."},
         {"name": "Venue website", "domains": [], "roles": ["current_facts"], "access": "host_permitted", "reason": "Check counter versus dine-in addresses and hours."}
+      ],
+      "notes": [
+        "Check whether evening drinks and patio seating are offered at this branch rather than a nearby counter."
       ]
     },
     "MX:mexico city": {
       "name": "Mexico City",
       "sources": [
+        {"name": "r/MexicoCity", "domains": ["reddit.com"], "roles": ["local_opinion"], "access": "search_or_user_content", "reason": "Search Spanish reports by colonia and shift. Compare neighborhood stands with prominent names."},
+        {"name": "OpenTable", "domains": ["opentable.com.mx"], "roles": ["local_opinion"], "access": "search_or_user_content", "reason": "Check pacing and service language at full-service venues, not street stalls."},
         {"name": "Chilango", "domains": ["chilango.com"], "roles": ["quality"], "access": "search_or_user_content", "reason": "Busca por colonia, especialidad y turno. Look beyond Roma and Condesa."},
         {"name": "Guía MICHELIN México", "domains": ["guide.michelin.com"], "roles": ["quality"], "access": "search_or_user_content", "reason": "Spanish inspector notes on preparation and room. Coverage is selective."},
-        {"name": "r/MexicoCity", "domains": ["reddit.com"], "roles": ["local_opinion"], "access": "search_or_user_content", "reason": "Busca opiniones recientes por platillo y colonia. Compare local and visitor reports."},
         {"name": "Venue website", "domains": [], "roles": ["current_facts"], "access": "host_permitted", "reason": "Confirm colonia, alcaldía, street and evening service. A daytime storefront can change use."}
+      ],
+      "notes": [
+        "A late-night trompo may operate only after the daytime business closes. Verify cross streets and hours."
       ]
     },
     "MX:guadalajara": {
       "name": "Guadalajara",
       "sources": [
+        {"name": "r/Guadalajara", "domains": ["reddit.com"], "roles": ["local_opinion"], "access": "search_or_user_content", "reason": "Look for Spanish reports on stall changes, regional preparation and who runs the kitchen today."},
+        {"name": "OpenTable", "domains": ["opentable.com.mx"], "roles": ["local_opinion"], "access": "search_or_user_content", "reason": "Use dated comments on contemporary tasting menus and portion sizes."},
         {"name": "El Informador", "domains": ["informador.mx"], "roles": ["quality"], "access": "search_or_user_content", "reason": "Busca por colonia, especialidad y horario. Compare styles across barrios."},
         {"name": "Guía MICHELIN Jalisco", "domains": ["guide.michelin.com"], "roles": ["quality"], "access": "search_or_user_content", "reason": "Spanish reviews for preparation, portions and atmosphere."},
-        {"name": "r/Guadalajara", "domains": ["reddit.com"], "roles": ["local_opinion"], "access": "search_or_user_content", "reason": "Tapatío discussion of specialties and branches. Separate Guadalajara from Zapopan."},
         {"name": "Venue website", "domains": [], "roles": ["current_facts"], "access": "host_permitted", "reason": "Confirm branch, service time, daily specials and possible sellouts."}
+      ],
+      "notes": [
+        "Check the morning batch, market stall and likely sellout before a trip to Tlaquepaque."
       ]
     },
     "FR:paris": {
       "name": "Paris",
       "sources": [
+        {"name": "r/paris", "domains": ["reddit.com"], "roles": ["local_opinion"], "access": "search_or_user_content", "reason": "Use French neighborhood comparisons on preparation, sides and waits. Distinguish visitor itineraries."},
+        {"name": "TheFork", "domains": ["thefork.fr"], "roles": ["local_opinion"], "access": "search_or_user_content", "reason": "Read recent avis for service at the stated sitting and exact arrondissement."},
         {"name": "Le Fooding", "domains": ["lefooding.com"], "roles": ["quality"], "access": "search_or_user_content", "reason": "Chercher par arrondissement, bistrot, assiette et ambiance sonore. Read the critic's reservations too."},
         {"name": "Time Out Paris", "domains": ["timeout.fr"], "roles": ["quality"], "access": "search_or_user_content", "reason": "French visits for changing menus, drinks and service pace by arrondissement."},
-        {"name": "Avis de quartier", "domains": [], "roles": ["local_opinion"], "access": "search_or_user_content", "reason": "Chercher avis récents par quartier, adresse et spécialité. Compare service, noise and value in French."},
-        {"name": "r/ParisTravelGuide", "domains": ["reddit.com"], "roles": ["local_opinion"], "access": "search_or_user_content", "reason": "For visitor logistics only. Seek French diner reports by quartier and venue for local opinion."},
         {"name": "Venue website", "domains": [], "roles": ["current_facts"], "access": "host_permitted", "reason": "Confirm street, arrondissement, formule, service and current carte."}
+      ],
+      "notes": [
+        "Check service continu versus a kitchen break and whether terrace tables serve the full menu."
       ]
     },
     "IT:rome": {
       "name": "Rome",
       "sources": [
+        {"name": "r/roma", "domains": ["reddit.com"], "roles": ["local_opinion"], "access": "search_or_user_content", "reason": "Compare Roman diners’ descriptions of technique and ingredients when authenticity is disputed."},
+        {"name": "TheFork", "domains": ["thefork.it"], "roles": ["local_opinion"], "access": "search_or_user_content", "reason": "Use Italian recensioni for dish execution, crowding and service."},
         {"name": "Scatti di Gusto", "domains": ["scattidigusto.it"], "roles": ["quality"], "access": "search_or_user_content", "reason": "Cerca per quartiere, cucina e piatto. Compare technique at the specific branch."},
         {"name": "Katie Parla", "domains": ["katieparla.com"], "roles": ["discovery"], "access": "search_or_user_content", "reason": "Rome specialist for neighborhood dining and holiday exceptions. Check dates."},
-        {"name": "r/roma", "domains": ["reddit.com"], "roles": ["local_opinion"], "access": "search_or_user_content", "reason": "Italian comparisons by quartiere. Prefer firsthand detail over superlatives."},
         {"name": "Venue website", "domains": [], "roles": ["current_facts"], "access": "host_permitted", "reason": "Check address, turni, giorno di chiusura and holiday notices."}
+      ],
+      "notes": [
+        "For families confirm garden tables at the requested sitting, not just a photo of a courtyard."
       ]
     },
     "GB:london": {
       "name": "London",
       "sources": [
+        {"name": "r/LondonFood", "domains": ["reddit.com"], "roles": ["local_opinion"], "access": "search_or_user_content", "reason": "Compare regional styles and actual visits by station. Check portions and menu changes."},
+        {"name": "OpenTable", "domains": ["opentable.co.uk"], "roles": ["local_opinion"], "access": "search_or_user_content", "reason": "Check set-menu pacing and portion reports before a show."},
         {"name": "Hot Dinners", "domains": ["hot-dinners.com"], "roles": ["discovery"], "access": "search_or_user_content", "reason": "Gavin Hanly on openings, occasions and kitchen changes. Distinguish previews from reviews."},
         {"name": "MICHELIN Guide London", "domains": ["guide.michelin.com"], "roles": ["quality"], "access": "search_or_user_content", "reason": "Inspector notes on spice, regional influences, grills and counter atmosphere."},
-        {"name": "r/LondonFood", "domains": ["reddit.com"], "roles": ["local_opinion"], "access": "search_or_user_content", "reason": "Ask by specific dish or setting. Check solo counter experiences, heat and value."},
         {"name": "Venue website", "domains": [], "roles": ["current_facts"], "access": "host_permitted", "reason": "Check the exact street, kitchen service, current menu and service charge."}
+      ],
+      "notes": [
+        "For pre-theatre dining check the last set-menu sitting. Pub kitchens often finish before the bar."
       ]
     },
     "PT:lisbon": {
       "name": "Lisbon",
       "sources": [
+        {"name": "r/lisboa", "domains": ["reddit.com"], "roles": ["local_opinion"], "access": "search_or_user_content", "reason": "Search Portuguese replies by freguesia for daily cooking, atmosphere and recent changes."},
+        {"name": "TheFork", "domains": ["thefork.pt"], "roles": ["local_opinion"], "access": "search_or_user_content", "reason": "Check avaliações for table spacing and conversation noise."},
         {"name": "Time Out Lisboa", "domains": ["timeout.pt"], "roles": ["quality"], "access": "search_or_user_content", "reason": "Alfredo Lacerda and local critics on tascas and Portuguese cooking. Check the visit date separately from list updates."},
         {"name": "Lisboa Secreta", "domains": ["lisboasecreta.co"], "roles": ["discovery"], "access": "search_or_user_content", "reason": "Pesquisar por bairro, cozinha e ocasião. Check daily specials and serving size."},
         {"name": "NiT", "domains": ["nit.pt"], "roles": ["discovery"], "access": "search_or_user_content", "reason": "Portuguese reporting on branches, moves and encerramentos. Look for newer local reporting before relying on lists."},
-        {"name": "r/lisboa", "domains": ["reddit.com"], "roles": ["local_opinion"], "access": "search_or_user_content", "reason": "Local Portuguese comparisons by bairro. Check the named rua against visitor lists."},
         {"name": "Venue website", "domains": [], "roles": ["current_facts"], "access": "host_permitted", "reason": "Verify closures, almoço versus jantar and whether the quoted price is for a shared travessa."}
+      ],
+      "notes": [
+        "For a short walk compare hills and stairs. Check if a posted fish price is per kilo or portion."
       ]
     },
     "PT:porto": {
       "name": "Porto",
       "sources": [
+        {"name": "r/porto", "domains": ["reddit.com"], "roles": ["local_opinion"], "access": "search_or_user_content", "reason": "Look for repeat visits comparing seasonings, sauces and portion sizes by branch."},
+        {"name": "TheFork", "domains": ["thefork.pt"], "roles": ["local_opinion"], "access": "search_or_user_content", "reason": "Use recent avaliações for service pace and room conditions."},
         {"name": "Time Out Porto", "domains": ["timeout.pt"], "roles": ["quality"], "access": "search_or_user_content", "reason": "Pesquisar por zona, especialidade e ambiente. Compare price and service."},
         {"name": "Guia da Francesinha", "domains": ["guiadafrancesinha.pt"], "roles": ["quality"], "access": "search_or_user_content", "reason": "Only for francesinhas. Compare sauce balance and portions by street."},
-        {"name": "r/porto", "domains": ["reddit.com"], "roles": ["local_opinion"], "access": "search_or_user_content", "reason": "Search by bairro and dish. Keep Gaia and nearby councils separate."},
         {"name": "Venue website", "domains": [], "roles": ["current_facts"], "access": "host_permitted", "reason": "Check rua, serving size, supplements and kitchen hours."}
+      ],
+      "notes": [
+        "Check the river bank, bridge level and uphill return before suggesting a supposedly nearby table."
       ]
     },
     "DE:munich": {
       "name": "Munich",
       "sources": [
+        {"name": "r/Munich", "domains": ["reddit.com"], "roles": ["local_opinion"], "access": "search_or_user_content", "reason": "Use German reports on regional cooking and self-service versus full dining."},
+        {"name": "TheFork", "domains": ["thefork.de"], "roles": ["local_opinion"], "access": "search_or_user_content", "reason": "Check recent Bewertungen on portions and service in the actual dining room."},
         {"name": "Mit Vergnügen München", "domains": ["muenchen.mitvergnuegen.com"], "roles": ["quality"], "access": "search_or_user_content", "reason": "Suche nach Stadtviertel, Küche und Atmosphäre. Compare central and quieter districts."},
         {"name": "IN München", "domains": ["in-muenchen.de"], "roles": ["discovery"], "access": "search_or_user_content", "reason": "Regional specialties, rooms and terraces. Check seasonal changes."},
-        {"name": "r/Munich", "domains": ["reddit.com"], "roles": ["local_opinion"], "access": "search_or_user_content", "reason": "Compare recent visits in German by Stadtviertel, preparation and value."},
         {"name": "Venue website", "domains": [], "roles": ["current_facts"], "access": "host_permitted", "reason": "Verify Küchenzeiten separately from closing time and seasonal garden service."}
+      ],
+      "notes": [
+        "Check garden service, indoor backup and Küchenzeiten separately when the weather matters."
       ]
     },
     "DE:berlin": {
       "name": "Berlin",
       "sources": [
+        {"name": "r/berlinsocialclub", "domains": ["reddit.com"], "roles": ["local_opinion"], "access": "search_or_user_content", "reason": "Use neighborhood exchanges for named dishes and repeat visits. Prefer specialists for a specific style."},
+        {"name": "OpenTable", "domains": ["opentable.de"], "roles": ["local_opinion"], "access": "search_or_user_content", "reason": "Read German branch reviews for group seating and shared portions."},
         {"name": "Berlin Food Stories", "domains": ["berlinfoodstories.com"], "roles": ["quality"], "access": "search_or_user_content", "reason": "Per Meurling on regional specialties and dining across Berlin. Search by Kiez and occasion."},
         {"name": "TAG24 Berlin", "domains": ["tag24.de"], "roles": ["discovery"], "access": "search_or_user_content", "reason": "Search Ladenumzug, neuer Standort and Kiez for moves and openings."},
-        {"name": "Gästeberichte im Kiez", "domains": [], "roles": ["local_opinion"], "access": "search_or_user_content", "reason": "Search recent German guest reports by Kiez, venue and cuisine. Compare atmosphere, value and service."},
-        {"name": "r/doener", "domains": ["reddit.com"], "roles": ["local_opinion"], "access": "search_or_user_content", "reason": "Only for döner. Compare preparation and queues by street."},
+        {"name": "r/doener", "domains": ["reddit.com"], "roles": ["local_opinion"], "access": "search_or_user_content", "reason": "Only for döner. Compare current reports on bread, meat and sauces at the right branch."},
         {"name": "Venue website", "domains": [], "roles": ["current_facts"], "access": "host_permitted", "reason": "Confirm Straße and Hausnummer. Distinguish relocated shops from namesakes."}
+      ],
+      "notes": [
+        "For a late stop verify payment restrictions and the kitchen cutoff at the specific address."
       ]
     },
     "NL:amsterdam": {
       "name": "Amsterdam",
       "sources": [
+        {"name": "r/Amsterdam", "domains": ["reddit.com"], "roles": ["local_opinion"], "access": "search_or_user_content", "reason": "Search in Dutch by buurt for atmosphere, menu value and drinks. Recheck quoted prices."},
+        {"name": "TheFork", "domains": ["thefork.nl"], "roles": ["local_opinion"], "access": "search_or_user_content", "reason": "Look for Dutch reports on shared menus, service and minimum party size."},
         {"name": "Gault&Millau Nederland", "domains": ["gault-millau.nl"], "roles": ["quality"], "access": "search_or_user_content", "reason": "Zoek per buurt, keuken en gelegenheid. Read Dutch tasting notes for food and drinks."},
         {"name": "Your Little Black Book", "domains": ["yourlittleblackbook.me"], "roles": ["discovery"], "access": "search_or_user_content", "reason": "Discovery by buurt, time of day and occasion. Check season and promotional labels."},
-        {"name": "r/Amsterdam", "domains": ["reddit.com"], "roles": ["local_opinion"], "access": "search_or_user_content", "reason": "Compare individual dishes, heat and neighborhood favorites. Check for recent return visits."},
         {"name": "Venue website", "domains": [], "roles": ["current_facts"], "access": "host_permitted", "reason": "Confirm à la carte versus fixed courses, terrace season and kitchen hours."}
+      ],
+      "notes": [
+        "Check terrace availability, canal-side seating and whether a rijsttafel requires a minimum party."
       ]
     },
     "KR:seoul": {
       "name": "Seoul",
       "sources": [
+        {"name": "뽈레 Polle", "domains": ["polle.com"], "roles": ["local_opinion"], "access": "search_or_user_content", "reason": "Search in Hangul by road address. Compare flavor, portions and noise using recent visits."},
+        {"name": "Visit Seoul", "domains": ["english.visitseoul.net"], "roles": ["discovery"], "access": "search_or_user_content", "reason": "Use for dish background and visitor context. Check current venue details separately."},
         {"name": "미쉐린 가이드 서울", "domains": ["guide.michelin.com"], "roles": ["quality"], "access": "search_or_user_content", "reason": "Search in Korean by 동, 본점 and dish. Compare preparation at the named branch."},
         {"name": "Korea JoongAng Daily", "domains": ["koreajoongangdaily.com"], "roles": ["quality"], "access": "search_or_user_content", "reason": "Woo Ji-won on regional styles and seasonal variations beyond central Seoul."},
-        {"name": "뽈레 Polle", "domains": ["polle.com"], "roles": ["local_opinion"], "access": "search_or_user_content", "reason": "Korean visit reports on texture, portions, 혼밥 and shared seating. Match the Hangul name and road address."},
         {"name": "Venue website", "domains": [], "roles": ["current_facts"], "access": "host_permitted", "reason": "Confirm 본점 versus 직영점, break time, last service and possible early sellout."}
+      ],
+      "notes": [
+        "For a solo meal check minimum portions, 혼밥, 브레이크타임 and whether the queue closes early."
       ]
     },
     "SG:singapore": {
       "name": "Singapore",
       "sources": [
+        {"name": "r/SingaporeEats", "domains": ["reddit.com"], "roles": ["local_opinion"], "access": "search_or_user_content", "reason": "Compare texture, spice and preparation at the named hawker unit. Look beyond famous stalls."},
+        {"name": "Burpple", "domains": ["burpple.com"], "roles": ["local_opinion"], "access": "search_or_user_content", "reason": "Check stall and posted date. Older laksa notes help with style only."},
         {"name": "联合早报", "domains": ["zaobao.com.sg"], "roles": ["quality"], "access": "search_or_user_content", "reason": "Search in Chinese by area and dish. Look for 招牌菜, preparation and station access."},
         {"name": "ieatishootipost", "domains": ["ieatishootipost.sg"], "roles": ["quality"], "access": "search_or_user_content", "reason": "Leslie Tay for hawker history and regional styles. Refresh historical prices and locations."},
-        {"name": "r/SingaporeEats", "domains": ["reddit.com"], "roles": ["local_opinion"], "access": "search_or_user_content", "reason": "Compare texture, portions and value by outlet. Distinguish dine-in from takeaway."},
         {"name": "Venue website", "domains": [], "roles": ["current_facts"], "access": "host_permitted", "reason": "Check exact unit, outlet-only specials, rest days and hawker centre closures."}
+      ],
+      "notes": [
+        "Verify stall rest days and centre cleaning closures. Compare queue exposure and covered seating in rain."
       ]
     },
     "AU:sydney": {
       "name": "Sydney",
       "sources": [
+        {"name": "r/foodies_sydney", "domains": ["reddit.com"], "roles": ["local_opinion"], "access": "search_or_user_content", "reason": "Compare repeat visits by suburb for portion, preparation, price and changes of operator."},
+        {"name": "OpenTable", "domains": ["opentable.com.au"], "roles": ["local_opinion"], "access": "search_or_user_content", "reason": "Check guest reports for the view from the actual dining area."},
         {"name": "Broadsheet Sydney", "domains": ["broadsheet.com.au"], "roles": ["quality"], "access": "search_or_user_content", "reason": "Dan Cunningham and local venue profiles for food, drinks and setting by suburb."},
         {"name": "Time Out Sydney", "domains": ["timeout.com"], "roles": ["quality"], "access": "search_or_user_content", "reason": "Avril Treasure and local writers on cuisine, price and occasion across suburbs."},
-        {"name": "r/foodies_sydney", "domains": ["reddit.com"], "roles": ["local_opinion"], "access": "search_or_user_content", "reason": "Search by suburb and occasion. Compare noise, seating and recent visits."},
         {"name": "Venue website", "domains": [], "roles": ["current_facts"], "access": "host_permitted", "reason": "Confirm suburb, operator and kitchen hours separately from bar hours."}
+      ],
+      "notes": [
+        "Check the return ferry when relevant and whether harbour views are from the table or only the bar."
+      ]
+    },
+    "TH:bangkok": {
+      "name": "Bangkok",
+      "sources": [
+        {"name": "Wongnai and LINE MAN", "roles": ["quality", "local_opinion"], "domains": ["wongnai.com", "lineman.line.me"], "access": "search_or_user_content", "reason": "Search in Thai by dish and สาขา. Prefer recent Wongnai visits over LINE MAN delivery popularity."},
+        {"name": "Time Out Bangkok", "domains": ["timeout.com"], "roles": ["quality"], "access": "search_or_user_content", "reason": "Bangkok food reviews for particular dishes, service format and street landmarks."},
+        {"name": "Michelin Guide", "roles": ["quality"], "domains": ["guide.michelin.com"], "access": "search_or_user_content", "reason": "Guide signal where a venue is actually listed; no inferred coverage."},
+        {"name": "Venue website", "roles": ["current_facts", "booking"], "domains": [], "access": "host_permitted", "reason": "Check public venue notices for branches, last service, move and queue changes. Never initiate messages."},
+        {"name": "Google Maps", "roles": ["navigation"], "domains": ["google.com"], "access": "link_only", "reason": "Directions links only."}
+      ],
+      "notes": [
+        "For short trips compare BTS/MRT exits against cross-district traffic. Check queues, spice, shade, indoor seating and air conditioning when relevant."
+      ]
+    },
+    "ID:bali": {
+      "name": "Bali",
+      "sources": [
+        {"name": "r/PulauDewata", "domains": ["reddit.com"], "roles": ["local_opinion"], "access": "search_or_user_content", "reason": "Indonesian neighborhood exchanges. Search warung, lauk and a district. Check recent diners, not nostalgic votes."},
+        {"name": "r/kulineria", "domains": ["reddit.com"], "roles": ["local_opinion"], "access": "search_or_user_content", "reason": "Look for first-hand Indonesian dish reports by neighborhood. Distinguish original outlets, side dishes and spice levels."},
+        {"name": "OpenTable", "domains": ["opentable.com"], "roles": ["local_opinion"], "access": "search_or_user_content", "reason": "For resort dining, check recent guest reports on portions and setting. Do not extend them to warungs."},
+        {"name": "Bali Post", "domains": ["balipost.com"], "roles": ["quality"], "access": "search_or_user_content", "reason": "Local reporting on warungs, preparations and branch locations. Verify current service."},
+        {"name": "detikBali", "domains": ["detik.com"], "roles": ["quality"], "access": "search_or_user_content", "reason": "Search kuliner, named village and dish. Check original branch, accompaniments and daytime service."},
+        {"name": "NOW! Bali", "domains": ["nowbali.co.id"], "roles": ["discovery"], "access": "search_or_user_content", "reason": "Setting and regional discovery only. Distinguish sponsored or resort features from independent reviews."},
+        {"name": "Venue website", "roles": ["current_facts", "booking"], "domains": [], "access": "host_permitted", "reason": "Verify opening, branch, rain cover, beach access and minimum spend via public venue posts. Never message."},
+        {"name": "Google Maps", "roles": ["navigation"], "domains": ["google.com"], "access": "link_only", "reason": "Directions links only."}
+      ],
+      "notes": [
+        "Compare the trip from the stated base with closer options. Check warung sellouts, covered tables or beach-club minimums if relevant. Never guess traffic."
       ]
     }
+  },
+  "areas": {
+    "ID:ubud": "ID:bali",
+    "ID:canggu": "ID:bali",
+    "ID:denpasar": "ID:bali",
+    "ID:sanur": "ID:bali",
+    "ID:seminyak": "ID:bali",
+    "ID:uluwatu": "ID:bali",
+    "ID:kuta": "ID:bali",
+    "ID:legian": "ID:bali",
+    "ID:jimbaran": "ID:bali",
+    "ID:nusa dua": "ID:bali",
+    "ID:pererenan": "ID:bali",
+    "ID:kerobokan": "ID:bali",
+    "ID:berawa": "ID:bali",
+    "ID:ungasan": "ID:bali",
+    "ID:amed": "ID:bali",
+    "ID:lovina": "ID:bali",
+    "ID:sidemen": "ID:bali",
+    "ID:gianyar": "ID:bali",
+    "ID:tabanan": "ID:bali"
   }
 }

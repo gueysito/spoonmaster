@@ -13,6 +13,7 @@ profiles/
 cache/
 *.db
 *.sqlite
+*.sqlite3*
 
 # Agent scratch is local only.
 .agents/

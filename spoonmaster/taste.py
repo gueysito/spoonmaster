@@ -102,9 +102,11 @@ class TasteStore:
         self.path = Path(path)
 
     @contextmanager
-    def transaction(self, create=False):
+    def transaction(self, create=False, *, readonly=False):
         connection = None
         try:
+            if readonly and create:
+                raise TasteError("storage_unavailable")
             if not create and not self.path.exists():
                 yield None
                 return
@@ -119,9 +121,19 @@ class TasteStore:
                 )
                 if fd is not None:
                     os.close(fd)
-            connection = sqlite3.connect(self.path, timeout=2, isolation_level=None)
-            connection.execute("PRAGMA secure_delete=ON")
-            connection.execute("BEGIN IMMEDIATE")
+            if readonly:
+                connection = sqlite3.connect(
+                    f"{self.path.resolve().as_uri()}?mode=rw",
+                    uri=True,
+                    timeout=2,
+                    isolation_level=None,
+                )
+                connection.execute("PRAGMA query_only=ON")
+                connection.execute("BEGIN DEFERRED")
+            else:
+                connection = sqlite3.connect(self.path, timeout=2, isolation_level=None)
+                connection.execute("PRAGMA secure_delete=ON")
+                connection.execute("BEGIN IMMEDIATE")
             version = connection.execute("PRAGMA user_version").fetchone()[0]
             if version not in (0, 1):
                 raise TasteError("unsupported_store_version")
@@ -133,7 +145,10 @@ class TasteStore:
                 )
                 connection.execute("PRAGMA user_version=1")
             yield connection
-            connection.commit()
+            if readonly:
+                connection.rollback()
+            else:
+                connection.commit()
         except (sqlite3.Error, OSError, ValueError, TypeError, KeyError, RecursionError) as error:
             raise TasteError("storage_unavailable") from error
         finally:
@@ -149,8 +164,59 @@ class TasteStore:
         return validate_profile(json.loads(row[0])) if row else None
 
     def read(self, owner):
-        with self.transaction() as db:
+        with self.transaction(readonly=True) as db:
             return self._get(db, owner)
+
+    def places(self, owner, cities=(), *, export=False):
+        with self.transaction(readonly=True) as db:
+            profile = self._get(db, owner)
+            if not export and (not profile or not profile["enabled"]):
+                raise TasteError("storage_not_enabled")
+            if db is None:
+                return []
+            if not db.execute("SELECT 1 FROM sqlite_master WHERE name='places'").fetchone():
+                return []
+            clause = " AND city IN (" + ",".join("?" for _ in cities) + ")" if cities else ""
+            rows = db.execute(
+                "SELECT data FROM places WHERE owner=?" + clause + " ORDER BY rowid DESC",
+                (owner, *cities),
+            )
+            return [json.loads(row[0]) for row in rows]
+
+    def change_place(self, owner, key, city=None, item=None, *, move_to=None):
+        with self.transaction() as db:
+            profile = self._get(db, owner)
+            if not profile or not profile["enabled"]:
+                raise TasteError("storage_not_enabled")
+            db.execute(
+                "CREATE TABLE IF NOT EXISTS places (owner TEXT, id TEXT, city TEXT, "
+                "data TEXT, PRIMARY KEY(owner,id))"
+            )
+            if move_to:
+                row = db.execute(
+                    "SELECT data FROM places WHERE owner=? AND id=?", (owner, key)
+                ).fetchone()
+                if not row:
+                    raise TasteError("place_not_found")
+                item = json.loads(row[0])
+                item["collection"] = move_to
+                db.execute(
+                    "UPDATE places SET data=? WHERE owner=? AND id=?",
+                    (json.dumps(item, ensure_ascii=False), owner, key),
+                )
+                return item
+            if item is None:
+                if not db.execute(
+                    "DELETE FROM places WHERE owner=? AND id=?", (owner, key)
+                ).rowcount:
+                    raise TasteError("place_not_found")
+                profile["revision"] += 1
+                self._save(db, owner, profile)
+            else:
+                db.execute(
+                    "INSERT OR REPLACE INTO places VALUES (?,?,?,?)",
+                    (owner, key, city, json.dumps(item, ensure_ascii=False)),
+                )
 
     def _save(self, db, owner, profile):
         validate_profile(profile)
@@ -162,6 +228,8 @@ class TasteStore:
             if action == "delete":
                 if db is not None:
                     db.execute("DELETE FROM profiles WHERE owner=?", (owner,))
+                    if db.execute("SELECT 1 FROM sqlite_master WHERE name='places'").fetchone():
+                        db.execute("DELETE FROM places WHERE owner=?", (owner,))
                     if db.execute(
                         "SELECT 1 FROM sqlite_master WHERE type='table' AND name='onboarding'"
                     ).fetchone():

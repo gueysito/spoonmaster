@@ -7,6 +7,7 @@ from pathlib import Path
 from types import SimpleNamespace
 from unittest.mock import patch
 
+from spoonmaster.places import my_places
 from spoonmaster.research_flow import ResearchFlow
 from spoonmaster.taste import TasteError
 from spoonmaster.taste_service import TasteService, owner_key, runtime_owner
@@ -29,6 +30,25 @@ class TasteServiceTests(unittest.TestCase):
 
         self.dining = ResearchFlow(self.service)
         self.service.invalidate_context = self.dining.invalidate_tastes
+
+    def test_bookmarks_are_private_to_the_bound_diner(self):
+        self.command("enable")
+        self.command("enable", session="other", source=dm("two"))
+        save = dict(
+            action="places_save",
+            city="Tokyo",
+            country_code="JP",
+            name="Example",
+            address="Sample street",
+            collection="try",
+            tags=["sushi"],
+        )
+        saved = json.loads(my_places(self.service, save, "first"))["saved"]
+        listing = {"action": "places_list"}
+        self.assertEqual(json.loads(my_places(self.service, listing, "other"))["places"], [])
+        remove = {"action": "places_remove", "id": saved["id"]}
+        self.assertIn("place_not_found", my_places(self.service, remove, "other"))
+        self.assertEqual(json.loads(my_places(self.service, listing, "first"))["places"], [saved])
 
     def start(self):
         return json.loads(
@@ -95,6 +115,32 @@ class TasteServiceTests(unittest.TestCase):
         shown = self.command("profile")
         self.assertIn("Taste memory is paused", shown)
         self.assertIn("Prefer to avoid: ramen (time: lunch)", shown)
+
+    def test_profile_tool_hides_paused_tastes_and_restores_them_on_enable(self):
+        self.command("profile")
+        self.assertEqual(
+            json.loads(self.service.profile_tool({}, session_id="first")), {"profile": None}
+        )
+        self.command("enable")
+        saved = self.feedback([pref("saffron noodles", kind="dish")])["diff"]["added"]
+        self.command("pause")
+        response = self.service.profile_tool({}, session_id="first")
+        result = json.loads(response)
+        self.assertEqual(result["error"], "storage_not_enabled")
+        self.assertNotIn("profile", result)
+        self.assertNotIn("saffron noodles", response)
+        self.assertEqual(
+            result["action"],
+            "Use /spoon profile to view or /spoon enable to resume in a private chat.",
+        )
+        paused = self.service.read("first")
+        self.assertFalse(paused["enabled"])
+        self.assertEqual(paused["prefs"], saved)
+        self.assertEqual(json.loads(self.command("export"))["profile"], paused)
+        self.command("enable")
+        restored = json.loads(self.service.profile_tool({}, session_id="first"))["profile"]
+        self.assertTrue(restored["enabled"])
+        self.assertEqual(restored["prefs"], saved)
 
     def test_identity_swap_shared_chat_and_model_supplied_owner_fail_closed(self):
         self.command("enable")

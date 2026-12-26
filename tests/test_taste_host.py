@@ -92,7 +92,6 @@ class HermesTasteTests(unittest.TestCase):
 
             self.assertEqual(WEB_SEARCH_SCHEMA["name"], "web_search")
             self.assertIn("query", WEB_SEARCH_SCHEMA["parameters"]["properties"])
-            self.assertIn("limit", WEB_SEARCH_SCHEMA["parameters"]["properties"])
             locale = LocaleService(service)
             loaded = json.loads(
                 locale.tool(

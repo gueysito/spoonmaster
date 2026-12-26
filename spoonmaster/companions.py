@@ -42,21 +42,39 @@ class CompanionStore(TasteStore):
             raise TasteError("corrupt_companions")
         result = {}
         for label, revision, raw in rows:
-            if (
-                not valid_label(label)
-                or not isinstance(revision, str)
-                or len(revision) != 24
-                or len(raw) > 100_000
-            ):
-                raise TasteError("corrupt_companions")
-            value = json.loads(raw)
-            if not valid_household(value):
-                raise TasteError("corrupt_companions")
-            result[label] = {"revision": revision, "household": value}
+            result[label] = self._decode_group(label, revision, raw)
         return result
 
+    def _decode_group(self, label, revision, raw):
+        if (
+            not valid_label(label)
+            or not isinstance(revision, str)
+            or len(revision) != 24
+            or len(raw) > 100_000
+        ):
+            raise TasteError("corrupt_companions")
+        value = json.loads(raw)
+        if not valid_household(value):
+            raise TasteError("corrupt_companions")
+        return {"revision": revision, "household": value}
+
+    def read_group(self, owner, label):
+        with self.transaction(readonly=True) as db:
+            if (
+                db is None
+                or not db.execute(
+                    "SELECT 1 FROM sqlite_master WHERE type='table' AND name='companions'"
+                ).fetchone()
+            ):
+                return None
+            row = db.execute(
+                "SELECT label, revision, data FROM companions WHERE owner=? AND label=?",
+                (owner, label),
+            ).fetchone()
+            return self._decode_group(*row) if row else None
+
     def read(self, owner):
-        with self.transaction() as db:
+        with self.transaction(readonly=True) as db:
             return self.groups(db, owner)
 
     def save_group(self, owner, label, household, expected):
@@ -312,7 +330,7 @@ class CompanionService:
         if not party:
             return None
         owner, path, store = self._access(session)
-        group = store.read(owner).get(party["label"])
+        group = store.read_group(owner, party["label"])
         record = self.dining.current(session)
         if party["binding"] != (owner, path) or not group or group["revision"] != party["revision"]:
             self.dining.forget(session)

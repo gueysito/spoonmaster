@@ -1,14 +1,13 @@
 # Current state
 
-## Phase 3
+## Phases 3 and 4
 
 - Three optional questions cover favorites, dislikes and the space or occasion.
-  Taste labels save together. Only explicit feedback can inform future preferences.
-- Hermes compares dishes and drinks and drafts reviews on request with memory off.
-- Gemini Neon High verified both corrections. A stale draft can restart and the last
-  answer for the same preference wins within a draft.
-- Hermes doctor, validation, 127 model-free tests and isolated cleanup passed.
-- Live conversation, privacy of model-extracted labels and ranking need field checks.
+  Hermes compares flavors and drafts reviews on request with memory off.
+- My Places adds Favorites and Want to Try with city and tag recall under existing
+  private memory controls. Live conversational selection needs field checks.
+- [Destination SOP](docs/destination-sop.md) covers the 23 cities, Japan, Bangkok
+  and Bali. Reddit is optional. Live ranking and label privacy need field checks.
 
 ## Review corrections
 

@@ -30,7 +30,9 @@ the chef's next local kitchen or one nearby place with a similar feel and menu.
    plans to run. Detailed dining guidance and optional tastes load here. An unrelated
    conversation gets no dining prompt.
 2. Hermes runs available native search and reading tools under its own permissions.
-   Independent searches can run together. Local reviews help judge quality, while
+   Independent searches can run together. Reviews from the platforms locals use
+   carry extra weight for specific dishes and drinks. In Japan that starts with
+   Tabelog search excerpts or content you share. Current
    official pages help check hours and prices. A named browser session is optional
    for meaningful gaps. A denied action stays denied.
 3. `spoon_present` returns one shortlist. Spoonmaster checks that each excerpt belongs
@@ -79,11 +81,23 @@ Ambiguous dietary transcription must be clarified.
 - `/spoon pause`: stops saved-taste use/learning while preserving the profile.
 - `/spoon confirm <id>`: makes a tentative preference lasting.
 - `/spoon correct <id> like|dislike|neutral` or `/spoon remove <id>`: edits one preference.
-- `/spoon delete confirm`: removes this identity's tastes, companions, city lists and
+- `/spoon delete confirm`: removes this identity's tastes, places, companions, city lists and
   onboarding records. Hermes transcripts and backups are separate.
 
 Taste feedback has a visible change receipt. One meal's needs can remain temporary. Health/allergy data must not enter
 taste fields; saving dietary needs requires separate companion consent.
+
+## My Places
+
+With private memory on, say “Save the second one for next time” for **Want to Try**
+or “Add it to my **Favorites**.” Ask “Which sushi places did I save in Tokyo?”
+or “Remove that one from my list.” Typed and transcribed requests work the same way.
+
+Hermes adds tags for the area, cuisine or specialties. Spoonmaster saves the public
+branch name and address, city, country, tags, collection and a Google Maps link
+locally. Saving a place says nothing about whether you visited. When you search
+in that city again, Hermes considers matching places and checks current details
+before recommending one. Pause, export and deletion also cover My Places.
 
 ## Companions and reusable sources
 
@@ -99,9 +113,16 @@ established by a menu or review. Confirm handling directly with the venue.
 `/spoon companions solo` clears current company and the request without deleting groups.
 Corrections use a full replacement preview. Merging profiles is deferred.
 
-This checkout includes [23 city guides](docs/source-ladders.md#city-roadmap) alongside
-country guidance for Japan, Thailand and Indonesia. A guide tells Hermes which critics,
-specialist publications and local conversations to check. Other cities still work.
+This checkout covers the [23 expansion cities](docs/source-ladders.md#city-roadmap),
+Bangkok and Bali, with country guidance for Japan, Thailand and Indonesia.
+Hermes looks for first-hand comparisons, local critics, current branch details
+and practical differences that matter to your plans. Other cities still work.
+
+Reddit is optional. Hermes can use permitted search excerpts or an authorized tool
+for leads. If a discussion is blocked or unhelpful, it can switch to another
+review source or local reporting. No Reddit login or setup is required.
+See [community examples](docs/community-checks.md) and the
+[guide for adding destinations](docs/destination-sop.md).
 
 Ask in your language. Hermes can search in another language, keep the original evidence
 and explain the picks in yours. Try “¿Dónde comer un buen caldo de res en Seúl?”
@@ -177,7 +198,7 @@ profile, installs the plugin, runs doctor/validate/tests and removes its test tr
 with the same runtime arguments plus an owned `--root`. Its profiles stay outside the
 live registry. Only public model/provider/backend names are seeded, never credentials
 or existing conversations. Remote actions require named authorization. Retained owner
-test profiles are removed after testing ends; disposable engineering profiles are
+CLI profiles are removed after testing ends; disposable engineering profiles are
 removed after verification. Live agents are not changed by these scripts.
 
 Eight tools and six hooks are documented in [architecture](docs/architecture.md).
@@ -188,3 +209,22 @@ Read [AGENTS](AGENTS.md), [product spec](docs/prd.md), [decisions](DECISIONS.md)
 [tracker](TRACKER.md) before code work. Current native and channel verification limits
 are explicit in the tracker. Public release/catalog submission, accounts, paid APIs
 and live-agent installation require separate authorization.
+
+### Spoonmaster Testing Profile
+
+One persistent Hermes profile, `spoonmaster-test`, is reserved for manual Telegram
+testing by the owner. Keep automated verification disposable. The existing CLI
+test script parks its gateway and must never manage this profile.
+
+- Name it **Spoonmaster Testing Profile**. Mark its local README **Keep during
+  routine cleanup**. Identify its purpose, link back here and require
+  explicit owner approval for retirement. Keep machine details and secrets out of Git.
+- Use a dedicated bot, owner-only access, separate gateway, private sessions,
+  preferences and plugin copy. Verify the target profile and gateway before pairing
+  or restarting. Stop if the action could affect another agent.
+- Reuse only intended model and research access. Check inherited permissions
+  before activation. Never copy bot tokens or duplicate login files manually.
+  Shared accounts may share quotas, billing and access to external data.
+- Refresh only this profile's plugin when testing a Spoonmaster change. Treat
+  upgrades to a shared Hermes installation as separate maintenance requiring
+  owner approval. Stop only the test gateway when idle. Preserve the profile.

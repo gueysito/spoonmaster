@@ -5,8 +5,14 @@ import json
 from .spoonmaster.companions import COMPANIONS_SCHEMA, CompanionService
 from .spoonmaster.locales import SOURCE_SCHEMA, LocaleService
 from .spoonmaster.onboarding import ONBOARD_SCHEMA, Onboarding
+from .spoonmaster.places import my_places
 from .spoonmaster.research_flow import PRESENT, RESEARCH, START, ResearchFlow
-from .spoonmaster.taste_service import FEEDBACK_SCHEMA, TasteService, owner_key
+from .spoonmaster.taste_service import (
+    DELETE_CONFIRMATION,
+    FEEDBACK_SCHEMA,
+    TasteService,
+    owner_key,
+)
 
 
 def register(ctx):
@@ -36,6 +42,12 @@ def register(ctx):
         return json.dumps({"text": explain("", **kwargs), "basis": "source-led comparison"})
 
     def profile(args, **kwargs):
+        if isinstance(args, dict) and args.get("action") in (
+            "places_save",
+            "places_list",
+            "places_remove",
+        ):
+            return my_places(taste, args, kwargs.get("session_id"))
         if isinstance(args, dict) and args.get("action") in ("sources_get", "sources_propose"):
             return locales.tool(
                 {**args, "action": args["action"].removeprefix("sources_")}, **kwargs
@@ -65,7 +77,7 @@ def register(ctx):
             return companions.command(raw_args, **kwargs)
         result = onboarding.command(raw_args, **kwargs)
         if isinstance(raw_args, str) and raw_args.split() == ["delete", "confirm"]:
-            if result == "Your saved taste profile and companions have been deleted.":
+            if result == DELETE_CONFIRMATION:
                 dining.forget(kwargs.get("session_id"))
                 owner = owner_key(kwargs.get("source"), kwargs.get("platform"))
                 path = taste.state_directory() / "taste.sqlite3"
