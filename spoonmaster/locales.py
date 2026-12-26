@@ -1,6 +1,5 @@
 """Data-driven source ladders and owner-reviewed city proposals; no source-page fetching."""
 
-import ipaddress
 import json
 import re
 import secrets
@@ -65,11 +64,7 @@ def source_url(value):
             return False
         if host.endswith((".local", ".localhost", ".internal", ".test", ".invalid")):
             return False
-        try:
-            ipaddress.ip_address(host)
-            return False
-        except ValueError:
-            return True
+        return True
     except ValueError:
         return False
 
@@ -175,7 +170,7 @@ def public_priorities(country, city):
 class LocaleStore(TasteStore):
     def memory_mode(self, owner, db=None):
         if db is None:
-            with self.transaction() as connection:
+            with self.transaction(readonly=True) as connection:
                 return self._memory_mode(connection, owner)
         return self._memory_mode(db, owner)
 
@@ -202,7 +197,7 @@ class LocaleStore(TasteStore):
             db.execute("INSERT OR REPLACE INTO source_memory VALUES (?, ?)", (owner, int(enabled)))
 
     def read_city(self, owner, key):
-        with self.transaction() as db:
+        with self.transaction(readonly=True) as db:
             if (
                 db is None
                 or not db.execute(
@@ -314,21 +309,6 @@ class LocaleService:
         except TasteError:
             pass
         return result
-
-    def review_sources(self, country, city, session):
-        """Resolve only a private caller's current, confirmed source priorities."""
-        key = place(country, city)
-        owner, path = self.taste.binding(session)
-        saved = LocaleStore(path).read_city(owner, key)
-        if saved and saved["status"] != "confirmed":
-            raise TasteError("locale_review_required")
-        base = bundled(country, city)
-        sources = (
-            saved["sources"]
-            if saved
-            else (base.get("ladder") or {}).get("sources", base["baseline"])
-        )
-        return sources, (owner, path, self.generation, saved)
 
     def forget(self, session_id=None, **kwargs):
         with self.lock:

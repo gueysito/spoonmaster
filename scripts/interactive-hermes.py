@@ -110,7 +110,9 @@ def main() -> None:
         shutil.copytree(
             Path(__file__).resolve().parents[1],
             plugin,
-            ignore=shutil.ignore_patterns(".git", ".agents", ".venv", "__pycache__", ".ruff_cache"),
+            ignore=shutil.ignore_patterns(
+                ".git", ".agents", ".venv", ".env", ".env.*", "__pycache__", ".ruff_cache"
+            ),
         )
         cli(home, "plugins", "enable", "spoonmaster")
         cli(home, "plugins", "doctor", str(plugin), "--ci")

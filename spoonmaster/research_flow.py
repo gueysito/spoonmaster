@@ -254,7 +254,7 @@ def retained_evidence(raw, tool, targets):
         return sources
     if tool == "browser_exec" and isinstance(raw, str) and raw.startswith("Page URL:"):
         header, _, body = raw.partition("\n")
-        if not re.search(r"(?im)^\s*Page URL:", body):
+        if not re.search(r"(?im)^[^\S\n]*Page URL:", body):
             visit({"url": header.removeprefix("Page URL:").strip(), "text": body})
         return sources
     visit(raw)
@@ -628,6 +628,15 @@ class ResearchFlow:
                     raise ValueError("invalid_candidates")
                 if not text(args.get("coverage"), 1500):
                     raise ValueError("coverage_required")
+                normalized_sources = {}
+
+                def source_text(evidence, url):
+                    source = evidence["sources"][url]
+                    key = id(source)
+                    if key not in normalized_sources:
+                        normalized_sources[key] = normal(source["text"])
+                    return normalized_sources[key]
+
                 for candidate_index, candidate in enumerate(candidates):
                     if set(candidate) - set(CANDIDATE["properties"]) or set(
                         CANDIDATE["required"]
@@ -669,6 +678,8 @@ class ResearchFlow:
                         raise ValueError("supporting_evidence_required")
                     place_id = candidate.pop("place_id", "")
                     for citation_index, citation in enumerate(citations):
+                        quote = citation.get("quote")
+                        normalized_quote = normal(quote) if isinstance(quote, str) else None
                         evidence = record["evidence"].get(citation.get("evidence_id"))
                         if "evidence_id" not in citation and public_url(citation.get("url")):
                             evidence = next(
@@ -676,9 +687,8 @@ class ResearchFlow:
                                     e
                                     for e in record["evidence"].values()
                                     if citation["url"] in e["sources"]
-                                    and isinstance(citation.get("quote"), str)
-                                    and normal(citation["quote"])
-                                    in normal(e["sources"][citation["url"]]["text"])
+                                    and normalized_quote is not None
+                                    and normalized_quote in source_text(e, citation["url"])
                                 ),
                                 None,
                             )
@@ -702,7 +712,7 @@ class ResearchFlow:
                             issue = "Use a public HTTP(S) source URL without credentials."
                         elif url not in evidence["sources"]:
                             issue = "URL missing: use the exact source URL in this evidence."
-                        elif normal(quote) not in normal(evidence["sources"][url]["text"]):
+                        elif normalized_quote not in source_text(evidence, url):
                             issue = "Quotation missing from this URL. Check the venue and branch."
                         else:
                             source = evidence["sources"][url]
@@ -743,7 +753,7 @@ class ResearchFlow:
                 if profile != record["profile"]:
                     raise ValueError("preferences_changed_restart_with_current_context")
                 result = render(args, record["request"])
-                record["result"] = copy.deepcopy(args)
+                record["result"] = args
                 record["pending_output"] = (self.turns.get(session_id), result)
             return json.dumps(
                 {
@@ -772,6 +782,9 @@ class ResearchFlow:
         if not isinstance(response_text, str) or not turn_id:
             return None
         with self.lock:
+            pending = self.requests.get(session_id, {}).get("pending_output")
+            if not pending or pending[0] != turn_id:
+                return None
             try:
                 record = self._get(session_id)
                 self.party_context(session_id, record["id"])
@@ -781,9 +794,12 @@ class ResearchFlow:
             if not pending or pending[0] != turn_id:
                 return None
             try:
-                if self.taste.read(session_id) != record["profile"]:
-                    return None
-            except (TasteError, OSError, RuntimeError):
+                profile = self.taste.read(session_id)
+            except TasteError:
+                profile = None
+            except (OSError, RuntimeError):
+                return None
+            if profile != record["profile"]:
                 return None
             additions, label = [], "Restaurant"
             for line in pending[1].splitlines():

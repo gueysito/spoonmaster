@@ -1,12 +1,5 @@
 """Current-time defaults and explicit-location guidance."""
 
-LOCATION_PROMPT = (
-    "Let's find you some food. Tell me where you are or plan to be: a city, area, "
-    "address or landmark, "
-    "or drop a location pin if your chat app supports it."
-)
-
-
 VENUE_GUIDANCE = (
     "For a named venue inquiry, identify the branch from clues before asking for a city. "
     "If still ambiguous ask one short question. Put the requested venue first, even if closed. "

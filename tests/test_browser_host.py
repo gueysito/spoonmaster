@@ -78,6 +78,15 @@ class HermesBrowserHooksTests(unittest.TestCase):
         )
         evidence = collected["results"][0]
         self.assertEqual(evidence["urls"], ["https://example.com/menu"])
+        event["tool_call_id"] = "blocked-call"
+        self.assertEqual(invoke_hook("pre_tool_call", **event), [])
+        invoke_hook("post_tool_call", **event, result=result, status="blocked")
+        self.assertEqual(
+            tool("spoon_research", {"request_id": started["request_id"], "collect_browser": True})[
+                "results"
+            ],
+            [],
+        )
         presented = tool(
             "spoon_present",
             {
@@ -99,15 +108,6 @@ class HermesBrowserHooksTests(unittest.TestCase):
             },
         )
         self.assertIn("Synthetic Noodles", presented["text"])
-        event["tool_call_id"] = "blocked-call"
-        self.assertEqual(invoke_hook("pre_tool_call", **event), [])
-        invoke_hook("post_tool_call", **event, result=result, status="blocked")
-        self.assertEqual(
-            tool("spoon_research", {"request_id": started["request_id"], "collect_browser": True})[
-                "results"
-            ],
-            [],
-        )
         invoke_hook("on_session_reset", **context)
         self.assertEqual(
             tool("spoon_research", {"request_id": started["request_id"], "collect_browser": True})[

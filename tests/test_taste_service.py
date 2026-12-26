@@ -116,6 +116,32 @@ class TasteServiceTests(unittest.TestCase):
         self.assertIn("Taste memory is paused", shown)
         self.assertIn("Prefer to avoid: ramen (time: lunch)", shown)
 
+    def test_profile_tool_hides_paused_tastes_and_restores_them_on_enable(self):
+        self.command("profile")
+        self.assertEqual(
+            json.loads(self.service.profile_tool({}, session_id="first")), {"profile": None}
+        )
+        self.command("enable")
+        saved = self.feedback([pref("saffron noodles", kind="dish")])["diff"]["added"]
+        self.command("pause")
+        response = self.service.profile_tool({}, session_id="first")
+        result = json.loads(response)
+        self.assertEqual(result["error"], "storage_not_enabled")
+        self.assertNotIn("profile", result)
+        self.assertNotIn("saffron noodles", response)
+        self.assertEqual(
+            result["action"],
+            "Use /spoon profile to view or /spoon enable to resume in a private chat.",
+        )
+        paused = self.service.read("first")
+        self.assertFalse(paused["enabled"])
+        self.assertEqual(paused["prefs"], saved)
+        self.assertEqual(json.loads(self.command("export"))["profile"], paused)
+        self.command("enable")
+        restored = json.loads(self.service.profile_tool({}, session_id="first"))["profile"]
+        self.assertTrue(restored["enabled"])
+        self.assertEqual(restored["prefs"], saved)
+
     def test_identity_swap_shared_chat_and_model_supplied_owner_fail_closed(self):
         self.command("enable")
         self.feedback([pref()])

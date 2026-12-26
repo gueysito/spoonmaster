@@ -75,7 +75,15 @@ def check_runtime(source: Path, python: Path, plugin_source: Path) -> None:
             plugin_source,
             copied,
             ignore=shutil.ignore_patterns(
-                ".git", ".agents", ".venv", "__pycache__", ".ruff_cache", ".pytest_cache", "*.pyc"
+                ".git",
+                ".agents",
+                ".venv",
+                ".env",
+                ".env.*",
+                "__pycache__",
+                ".ruff_cache",
+                ".pytest_cache",
+                "*.pyc",
             ),
         )
         cli("-p", profile_name, "plugins", "enable", "spoonmaster")

@@ -155,7 +155,11 @@ class RegistrationTests(unittest.TestCase):
         before = sorted(str(p) for p in package.rglob("*"))
         script = """
 from unittest.mock import patch
-with patch('urllib.request.OpenerDirector.open', side_effect=AssertionError('unexpected network')):
+with (
+    patch('urllib.request.OpenerDirector.open', side_effect=AssertionError('unexpected network')),
+    patch('socket.create_connection', side_effect=AssertionError('unexpected socket connection')),
+    patch('socket.socket.connect', side_effect=AssertionError('unexpected socket connection')),
+):
     import fixture_plugin
     class Context:
         def register_tool(self, **kwargs): print(kwargs['name'])

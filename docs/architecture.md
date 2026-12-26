@@ -36,7 +36,8 @@ a different time. The model converts to the destination's local time.
 For a single restaurant, `spoon_dine(venue=...)` accepts clues without a meal
 or location. Hermes resolves the branch, checks status and ranks a local
 successor or similar venue using the existing research budget. The subject
-comes first in `spoon_present`. Only a closed subject allows one alternative.
+comes first in `spoon_present`. A permanent or temporary closure, including a
+night off, allows one verified nearby `published_open` alternative when available.
 Permanent closures hide stale details. Temporary ones keep the map and
 reopening details. Alternatives need a published opening and address.
 Hermes checks proximity and local relevance. A business that

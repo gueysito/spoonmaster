@@ -102,9 +102,11 @@ class TasteStore:
         self.path = Path(path)
 
     @contextmanager
-    def transaction(self, create=False):
+    def transaction(self, create=False, *, readonly=False):
         connection = None
         try:
+            if readonly and create:
+                raise TasteError("storage_unavailable")
             if not create and not self.path.exists():
                 yield None
                 return
@@ -119,9 +121,19 @@ class TasteStore:
                 )
                 if fd is not None:
                     os.close(fd)
-            connection = sqlite3.connect(self.path, timeout=2, isolation_level=None)
-            connection.execute("PRAGMA secure_delete=ON")
-            connection.execute("BEGIN IMMEDIATE")
+            if readonly:
+                connection = sqlite3.connect(
+                    f"{self.path.resolve().as_uri()}?mode=rw",
+                    uri=True,
+                    timeout=2,
+                    isolation_level=None,
+                )
+                connection.execute("PRAGMA query_only=ON")
+                connection.execute("BEGIN DEFERRED")
+            else:
+                connection = sqlite3.connect(self.path, timeout=2, isolation_level=None)
+                connection.execute("PRAGMA secure_delete=ON")
+                connection.execute("BEGIN IMMEDIATE")
             version = connection.execute("PRAGMA user_version").fetchone()[0]
             if version not in (0, 1):
                 raise TasteError("unsupported_store_version")
@@ -133,7 +145,10 @@ class TasteStore:
                 )
                 connection.execute("PRAGMA user_version=1")
             yield connection
-            connection.commit()
+            if readonly:
+                connection.rollback()
+            else:
+                connection.commit()
         except (sqlite3.Error, OSError, ValueError, TypeError, KeyError, RecursionError) as error:
             raise TasteError("storage_unavailable") from error
         finally:
@@ -149,11 +164,11 @@ class TasteStore:
         return validate_profile(json.loads(row[0])) if row else None
 
     def read(self, owner):
-        with self.transaction() as db:
+        with self.transaction(readonly=True) as db:
             return self._get(db, owner)
 
     def places(self, owner, cities=(), *, export=False):
-        with self.transaction() as db:
+        with self.transaction(readonly=True) as db:
             profile = self._get(db, owner)
             if not export and (not profile or not profile["enabled"]):
                 raise TasteError("storage_not_enabled")
