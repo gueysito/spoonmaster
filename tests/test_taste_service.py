@@ -9,7 +9,7 @@ from unittest.mock import patch
 
 from spoonmaster.places import my_places
 from spoonmaster.research_flow import ResearchFlow
-from spoonmaster.taste import TasteError
+from spoonmaster.taste import MAX_PLACES, TasteError
 from spoonmaster.taste_service import TasteService, owner_key, runtime_owner
 from tests.test_taste import pref
 
@@ -265,3 +265,30 @@ class TasteServiceTests(unittest.TestCase):
             )
         )
         self.assertEqual(result["error"], "private_context_changed")
+
+    def test_places_save_reports_full_and_can_update_at_cap(self):
+        self.command("enable")
+        save = {
+            "action": "places_save",
+            "city": "Tokyo",
+            "country_code": "JP",
+            "address": "Sample street",
+            "collection": "try",
+            "tags": ["sushi"],
+        }
+        for index in range(MAX_PLACES):
+            result = json.loads(
+                my_places(self.service, {**save, "name": f"Example {index}"}, "first")
+            )
+            self.assertIn("saved", result)
+        full = {**save, "name": "New example"}
+        self.assertEqual(
+            json.loads(my_places(self.service, full, "first")), {"error": "places_full"}
+        )
+        updated = json.loads(
+            my_places(self.service, {**save, "name": "Example 0", "tags": ["noodles"]}, "first")
+        )["saved"]
+        self.assertEqual(updated["tags"], ["noodles"])
+        listed = json.loads(my_places(self.service, {"action": "places_list"}, "first"))["places"]
+        self.assertEqual(len(listed), MAX_PLACES)
+        self.assertIn(updated, listed)

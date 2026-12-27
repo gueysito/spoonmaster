@@ -12,6 +12,7 @@ KINDS = ("dish", "attribute", "cuisine", "venue", "vibe")
 SCOPES = ("durable", "situational", "tentative")
 CONTEXT_KEYS = ("season", "time", "occasion", "company")
 MAX_PREFS = 100
+MAX_PLACES = 200
 
 
 class TasteError(Exception):
@@ -192,6 +193,7 @@ class TasteStore:
                 "CREATE TABLE IF NOT EXISTS places (owner TEXT, id TEXT, city TEXT, "
                 "data TEXT, PRIMARY KEY(owner,id))"
             )
+            db.execute("CREATE INDEX IF NOT EXISTS places_owner_city ON places (owner, city)")
             if move_to:
                 row = db.execute(
                     "SELECT data FROM places WHERE owner=? AND id=?", (owner, key)
@@ -213,6 +215,17 @@ class TasteStore:
                 profile["revision"] += 1
                 self._save(db, owner, profile)
             else:
+                exists = db.execute(
+                    "SELECT 1 FROM places WHERE owner=? AND id=?", (owner, key)
+                ).fetchone()
+                if (
+                    not exists
+                    and db.execute(
+                        "SELECT count(*) FROM places WHERE owner=?", (owner,)
+                    ).fetchone()[0]
+                    >= MAX_PLACES
+                ):
+                    raise TasteError("places_full")
                 db.execute(
                     "INSERT OR REPLACE INTO places VALUES (?,?,?,?)",
                     (owner, key, city, json.dumps(item, ensure_ascii=False)),

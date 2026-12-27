@@ -167,7 +167,8 @@ Optional SQLite data lives in Hermes's profile-specific `ctx.state.data_dir`, wi
 0600. This is local access control, not encryption. Taste records store item, kind,
 polarity, scope, confidence, provenance, context and timestamps, up to 100 preferences
 per identity and 100 identities. No raw meal diary or exact-location history is stored.
-Onboarding stores status/attempt/reminder markers; draft answers expire after two hours.
+My Places allows up to 200 saved places per identity.
+Onboarding stores status and attempt markers; draft answers expire after two hours.
 Companions allow 20 groups per identity, 12 members/20 rules per group, up to 20 KB.
 Companion previews/attachments expire after 15 minutes. City lists allow 20 cities per
 identity and eight sources per city, with review/retrieval dates. Confirmation previews

@@ -16,7 +16,7 @@ INTRO = (
     "Personalizing takes three optional questions and saves tastes locally for future sessions, "
     "then learns from your choices and feedback. Tastes may reach your model provider. "
     "You can view, correct or delete them anytime. Skipping saves only your onboarding "
-    "choice/reminder status, not tastes."
+    "choice, not tastes."
 )
 FIND_NOW = (
     "Let's find you some food. Tell me where you are or plan to be, or drop a location "
@@ -24,10 +24,6 @@ FIND_NOW = (
     "you specify another time. If you've already told me, I'll use that context."
 )
 
-REMINDER = (
-    "Want more personal picks? Say ‘get me onboarded’ anytime. "
-    "A few quick questions, then I learn from your choices and feedback."
-)
 QUESTIONS = (
     "What do you love eating and drinking? Think dishes, cuisines, flavors or drinks.",
     "Anything you dislike or prefer to avoid?",
@@ -133,7 +129,7 @@ class Onboarding:
         self.forget(session)
         owner, _, store, scope = self._access(session)
         with self.lock:
-            self.offered[scope] = {"time": self.clock(), "offered": True}
+            self.offered[scope] = {"time": self.clock()}
             self._prune()
         try:
             store.skip(owner)
@@ -211,19 +207,6 @@ class Onboarding:
                 "space or service. I'll use your feedback to personalize future picks.\n" + receipt
             )
 
-    def selected(self, session):
-        try:
-            owner, _, store, scope = self._access(session)
-            state = store.status(owner)
-            with self.lock:
-                self._prune()
-                offered = self.offered.get(scope, {}).get("offered", False)
-            if state is None and offered:
-                store.skip(owner)
-            return REMINDER if store.claim_reminder(owner) else None
-        except TasteError:
-            return None  # A reminder/storage failure must never block the selected venue.
-
     def before_turn(self, session_id=None, user_message="", **kwargs):
         if not isinstance(user_message, str):
             return None
@@ -268,7 +251,7 @@ class Onboarding:
                         }
                     if scope in self.offered:
                         return None
-                    self.offered[scope] = {"time": self.clock(), "offered": False}
+                    self.offered[scope] = {"time": self.clock()}
                     self._prune()
                 if store.status(owner) is not None or self.taste.read(session_id) is not None:
                     return None
@@ -276,7 +259,7 @@ class Onboarding:
                     return None
                 response = INTRO
             with self.lock:
-                self.offered[scope] = {"time": self.clock(), "offered": True}
+                self.offered[scope] = {"time": self.clock()}
                 self._prune()
             return {
                 "context": "Relay this Spoonmaster onboarding response. Do not block an "
@@ -301,7 +284,7 @@ class Onboarding:
     def _interactive(self, session, *, personalize=False):
         _, _, _, scope = self._access(session)
         with self.lock:
-            self.offered[scope] = {"time": self.clock(), "offered": True}
+            self.offered[scope] = {"time": self.clock()}
             self._prune()
         if not personalize:
             choice = self._ask(

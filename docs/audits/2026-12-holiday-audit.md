@@ -1,5 +1,18 @@
 # Spoonmaster Holiday Audit (2026-12-26)
 
+## Round 2 Track C Summary (2026-12-27 — C5 & C1)
+
+- **Branch:** `fix/holiday-round2-places-cap-c1` (branched from `origin/main` at `fe7ae6a`).
+- **Implemented scope:**
+  - **C5 (My Places storage cap + city index):** Added `MAX_PLACES = 200` per owner in `spoonmaster/taste.py` (`TasteStore.change_place()`), raising `TasteError("places_full")` on new inserts at capacity while still permitting updates to existing `(owner, id)` rows, `move_to` collection changes, removals, and saves for other owners. Added `CREATE INDEX IF NOT EXISTS places_owner_city ON places (owner, city)` so city-filtered queries and per-owner counts use the index (including on existing databases on next write). Documented the 200-place per-identity cap in `README.md`.
+  - **C1 (Retire disconnected onboarding reminder):** Removed dead `REMINDER`, `Onboarding.selected()`, `OnboardingStore.claim_reminder()`, and leftover `"offered"` flag in `self.offered`, while preserving stored SQLite `reminded` boolean field compatibility in `OnboardingStore`. Updated `INTRO`, `README.md`, `TRACKER.md` (including T7 note), and tests (`tests/test_onboarding.py`, `tests/test_taste_host.py`).
+- **Test & Verification Results:**
+  - **Local suite:** `.venv/bin/python -B -m unittest discover -v` — **150 tests run (2 host-only skipped), 0 failures**.
+  - **Isolated Hermes check (`scripts/check-hermes.py`):** `plugins doctor`, `plugins validate --install-deps`, **150/150 tests passed (`1.784s`, 0 skipped)**, and native profile deletion/teardown verified.
+  - **Static gates:** `.venv/bin/ruff format --check .`, `.venv/bin/ruff check .`, `sh .standards/check-standards.sh`, and `git diff --check` all passed.
+- **Claude Opus Adversarial Review Verdict (`claude -p --model opus --effort high --permission-mode plan`):**
+  - **PASS** — 0 MUST-FIX findings. Applied both MINOR polish items (dropped dead `"offered"` key from `self.offered[scope]` in `spoonmaster/onboarding.py` and tightened `TRACKER.md` evidence + T7 retirement note).
+
 ## Pass 2 Summary & Deferred Backlog
 
 - **Branch:** `chore/holiday-pass2-cleanup` (branched from `main` at `55cdc23`).
@@ -20,10 +33,10 @@
 - **Claude Opus Adversarial Review Verdict (`claude -p --model opus --effort high --permission-mode plan`):**
   - Initial review flagged 1 MUST-FIX (`?mode=ro` failing with `SQLITE_READONLY_ROLLBACK` on hot journals) and minor test/hint items. Fixed via `?mode=rw` + `PRAGMA query_only=ON` + `BEGIN DEFERRED` + hot-journal subprocess crash test, paused hint update, real `TasteService` shared-chat test, duplicate tuple removal, and `socket.socket.connect` guard.
   - Re-review verdict: **No MUST-FIX issues remain, and the code is ready to commit** (with Ruff lint/format, `git diff --check`, and `scripts/check-hermes.py` all passing).
-- **Preserved Deferred Backlog (Untouched in Pass 2):**
-  - **C1:** Restore or retire disconnected onboarding reminder (`onboarding.py`, `onboarding_store.py`, `README.md`).
+- **Preserved Deferred Backlog (Untouched in Pass 2; C1 and C5 resolved in Round 2 Track C):**
+  - ~~**C1:** Restore or retire disconnected onboarding reminder (`onboarding.py`, `onboarding_store.py`, `README.md`).~~ *(Resolved 2026-12-27: retired runtime reminder, kept SQLite `reminded` compatibility.)*
   - **C4:** Coalesce up to 4 startup SQLite transactions in `spoon_dine`.
-  - **C5:** Add storage cap and city index for My Places (`places.py`, `taste.py`, `README.md`).
+  - ~~**C5:** Add storage cap and city index for My Places (`places.py`, `taste.py`, `README.md`).~~ *(Resolved 2026-12-27: added `MAX_PLACES = 200` and `places_owner_city` index.)*
   - **C6:** Slim `taste_profile` JSON returned by `spoon_dine`.
   - **C7:** Consolidate tool schemas and dining instructions (`__init__.py`, `outing.py`, `research_flow.py`).
   - **C8:** Change `spoon_research` index from full URL list to incremental.

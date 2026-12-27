@@ -1,13 +1,14 @@
-"""First-use choices, consent, transactional seeding and one-time reminders."""
+"""First-use choices, consent, transactional seeding and stored marker compatibility."""
 
 import json
+import sqlite3
 import tempfile
 import unittest
-from concurrent.futures import ThreadPoolExecutor
+from contextlib import closing
 from pathlib import Path
 from unittest.mock import Mock
 
-from spoonmaster.onboarding import INTRO, REMINDER, Onboarding
+from spoonmaster.onboarding import INTRO, Onboarding
 from spoonmaster.onboarding_store import OnboardingStore
 from spoonmaster.taste import TasteError, TasteStore
 from spoonmaster.taste_service import TasteService
@@ -53,17 +54,13 @@ class OnboardingTests(unittest.TestCase):
         self.assertIsNone(self.flow.before_turn(session_id="chat", user_message="dinner nearby"))
         self.assertFalse(self.path.exists())
 
-    def test_skip_starts_search_without_profile_and_reminds_once_across_restart(self):
+    def test_skip_starts_search_without_profile_across_restart(self):
         self.assertIn("Let's find you some food", self.command("now"))
         self.assertIsNone(self.store.read("local-cli"))
-        self.assertEqual(self.flow.selected("chat"), REMINDER)
         restarted = Onboarding(self.taste)
-        self.assertIsNone(restarted.selected("chat"))
-        self.assertIsNone(restarted.before_turn(session_id="chat", user_message="hello"))
-
-    def test_no_reminder_or_disk_write_before_any_offer_or_choice(self):
-        self.assertIsNone(self.flow.selected("chat"))
-        self.assertFalse(self.path.exists())
+        self.assertIsNone(restarted.before_turn(session_id="chat", user_message="spoonmaster"))
+        self.assertEqual(OnboardingStore(self.store.path).status("local-cli")["status"], "skipped")
+        self.assertIsNone(OnboardingStore(self.store.path).read("local-cli"))
 
     def test_three_questions_commit_together_and_invite_feedback(self):
         self.first_two()
@@ -86,7 +83,6 @@ class OnboardingTests(unittest.TestCase):
         self.assertEqual([p["polarity"] for p in prefs], [1, 1, -1, 1])
         self.assertEqual(prefs[-1]["context"], {"occasion": "business lunch"})
         self.assertTrue(all(p["scope"] == "tentative" for p in prefs))
-        self.assertIsNone(self.flow.selected("chat"))
         self.assertEqual(self.store.status("local-cli")["status"], "complete")
 
     def test_cancel_midway_does_not_enable_or_save_partial_tastes(self):
@@ -165,16 +161,6 @@ class OnboardingTests(unittest.TestCase):
         self.taste.bind("chat", "other-person")
         self.assertIn("No active questions", self.flow.answer("chat", 1, "skip"))
 
-    def test_reminder_claim_is_atomic_across_instances(self):
-        self.command("now")
-        with ThreadPoolExecutor(max_workers=2) as pool:
-            results = list(
-                pool.map(
-                    lambda _: OnboardingStore(self.store.path).claim_reminder("local-cli"), range(2)
-                )
-            )
-        self.assertEqual(sorted(results), [False, True])
-
     def test_store_failure_does_not_block_search_or_claim_saved_tastes(self):
         from unittest.mock import patch
 
@@ -195,7 +181,6 @@ class OnboardingTests(unittest.TestCase):
     def test_existing_profile_without_an_offer_is_not_nagged(self):
         self.taste.command("enable", platform="cli", session_id="chat")
         self.assertIsNone(self.flow.before_turn(session_id="chat", user_message="hello"))
-        self.assertIsNone(self.flow.selected("chat"))
 
     def test_final_write_failure_rolls_back_tastes_and_completion_together(self):
         import sqlite3
@@ -233,3 +218,45 @@ class OnboardingTests(unittest.TestCase):
             self.flow.before_turn(session_id="chat", user_message="Find noodles nearby")
         )
         self.assertFalse(self.path.exists())
+
+    def test_legacy_reminded_booleans_load_and_transition(self):
+        self.command("now")
+        for reminded in (False, True):
+            for status in ("active", "skipped", "complete"):
+                with self.subTest(reminded=reminded, status=status):
+                    owner = f"legacy-{status}-{reminded}"
+                    legacy = {
+                        "status": status,
+                        "attempt": "a" * 24 if status == "active" else None,
+                        "reminded": reminded,
+                    }
+                    with closing(sqlite3.connect(self.store.path)) as db:
+                        db.execute(
+                            "INSERT INTO onboarding VALUES (?, ?)", (owner, json.dumps(legacy))
+                        )
+                        db.commit()
+                    store = OnboardingStore(self.store.path)
+                    self.assertEqual(store.status(owner), legacy)
+                    store.skip(owner)
+                    self.assertEqual(
+                        store.status(owner),
+                        {
+                            "status": "complete" if status == "complete" else "skipped",
+                            "attempt": None,
+                            "reminded": reminded,
+                        },
+                    )
+                    attempt = store.begin(owner)
+                    self.assertEqual(
+                        store.status(owner),
+                        {"status": "active", "attempt": attempt["attempt"], "reminded": False},
+                    )
+                    store.finish(owner, attempt["attempt"], attempt["revision"], [[pref()], [], []])
+                    self.assertEqual(
+                        store.status(owner),
+                        {"status": "complete", "attempt": None, "reminded": True},
+                    )
+                    self.assertEqual(store.read(owner)["prefs"][0]["item"], "ramen")
+                    attempt = store.begin(owner)
+                    store.finish(owner, attempt["attempt"], attempt["revision"], [[], [], []])
+                    self.assertEqual(store.status(owner)["status"], "complete")

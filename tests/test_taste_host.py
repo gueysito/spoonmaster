@@ -47,8 +47,6 @@ class HermesTasteTests(unittest.TestCase):
             self.assertIsNone(service.bind_turn(session_id="new", platform="telegram"))
             onboarding = Onboarding(service)
             onboarding.command("now", source=source, session_id="new")
-            self.assertIsNotNone(onboarding.selected("new"))
-            self.assertIsNone(Onboarding(service).selected("new"))
             onboarding.command("personalize", source=source, session_id="new")
             for step, item in enumerate(("mezcal", "sugar", "terraces"), 1):
                 taste = {

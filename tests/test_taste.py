@@ -8,7 +8,7 @@ from concurrent.futures import ThreadPoolExecutor
 from contextlib import closing
 from pathlib import Path
 
-from spoonmaster.taste import TasteError, TasteStore
+from spoonmaster.taste import MAX_PLACES, TasteError, TasteStore
 
 
 def pref(item="ramen", **updates):
@@ -136,3 +136,56 @@ class TasteTests(unittest.TestCase):
         with self.assertRaisesRegex(TasteError, "storage_unavailable"):
             self.enable()
         self.assertEqual(self.path.read_bytes(), b"not a SQLite database")
+
+    def test_places_cap_allows_updates_moves_removal_and_other_owners(self):
+        self.enable()
+        for index in range(MAX_PLACES):
+            self.store.change_place(
+                "one", str(index), "tokyo", {"id": str(index), "collection": "try"}
+            )
+        before = self.store.places("one")
+        with self.assertRaisesRegex(TasteError, "^places_full$"):
+            self.store.change_place("one", "new", "tokyo", {"id": "new"})
+        self.assertEqual(self.store.places("one"), before)
+
+        updated = {"id": "0", "collection": "try", "tags": ["sushi"]}
+        self.store.change_place("one", "0", "osaka", updated)
+        self.assertEqual(self.store.places("one", ("osaka",)), [updated])
+        moved = self.store.change_place("one", "0", move_to="favorite")
+        self.assertEqual(moved, {**updated, "collection": "favorite"})
+        self.assertEqual(len(self.store.places("one")), MAX_PLACES)
+        self.assertEqual(self.store.places("one", ("osaka",)), [moved])
+
+        self.enable("two")
+        self.store.change_place("two", "0", "osaka", {"id": "0", "collection": "try"})
+        self.assertEqual(self.store.places("two"), [{"id": "0", "collection": "try"}])
+        self.assertEqual(self.store.places("one", ("osaka",)), [moved])
+
+        self.store.change_place("one", "0")
+        self.assertEqual(len(self.store.places("one")), MAX_PLACES - 1)
+        self.assertEqual(self.store.places("one", ("osaka",)), [])
+        self.store.change_place("one", "new", "osaka", {"id": "new"})
+        self.assertEqual(len(self.store.places("one")), MAX_PLACES)
+        self.assertEqual(self.store.places("one", ("osaka",)), [{"id": "new"}])
+
+    def test_places_city_index_is_created_for_existing_tables(self):
+        self.enable()
+        with closing(sqlite3.connect(self.path)) as db:
+            db.execute(
+                "CREATE TABLE places (owner TEXT, id TEXT, city TEXT, "
+                "data TEXT, PRIMARY KEY(owner,id))"
+            )
+            db.execute(
+                "INSERT INTO places VALUES (?, ?, ?, ?)",
+                ("one", "old", "tokyo", json.dumps({"id": "old"})),
+            )
+            db.commit()
+        self.store.change_place("one", "new", "osaka", {"id": "new"})
+        with closing(sqlite3.connect(self.path)) as db:
+            indexes = {row[1] for row in db.execute("PRAGMA index_list('places')")}
+            self.assertIn("places_owner_city", indexes)
+            columns = [row[2] for row in db.execute("PRAGMA index_info('places_owner_city')")]
+            self.assertEqual(columns, ["owner", "city"])
+        self.assertEqual(self.store.places("one", ("tokyo",)), [{"id": "old"}])
+        self.assertEqual(self.store.places("one", ("osaka",)), [{"id": "new"}])
+        self.assertEqual(self.store.places("one", ("kyoto",)), [])

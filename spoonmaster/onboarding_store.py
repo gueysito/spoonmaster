@@ -71,15 +71,6 @@ class OnboardingStore(TasteStore):
                 {"status": "skipped", "attempt": None, "reminded": bool(old and old["reminded"])},
             )
 
-    def claim_reminder(self, owner):
-        with self.transaction() as db:
-            state = self._state(db, owner)
-            if not state or state["status"] != "skipped" or state["reminded"]:
-                return False
-            state["reminded"] = True
-            self._write_state(db, owner, state)
-            return True
-
     def finish(self, owner, attempt, revision, choices):
         if not isinstance(choices, list) or len(choices) != 3:
             raise TasteError("incomplete_onboarding")
