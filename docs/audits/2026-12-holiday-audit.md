@@ -2,7 +2,7 @@
 
 ## Round 2 Track C Summary (2026-12-27 — C5 & C1)
 
-- **Branch:** `fix/holiday-round2-places-cap-c1` (branched from `origin/main` at `fe7ae6a`).
+- Local `main` fast-forwarded from `fe7ae6a` to Round 2 commit `23955ea`.
 - **Implemented scope:**
   - **C5 (My Places storage cap + city index):** Added `MAX_PLACES = 200` per owner in `spoonmaster/taste.py` (`TasteStore.change_place()`), raising `TasteError("places_full")` on new inserts at capacity while still permitting updates to existing `(owner, id)` rows, `move_to` collection changes, removals, and saves for other owners. Added `CREATE INDEX IF NOT EXISTS places_owner_city ON places (owner, city)` so city-filtered queries and per-owner counts use the index (including on existing databases on next write). Documented the 200-place per-identity cap in `README.md`.
   - **C1 (Retire disconnected onboarding reminder):** Removed dead `REMINDER`, `Onboarding.selected()`, `OnboardingStore.claim_reminder()`, and leftover `"offered"` flag in `self.offered`, while preserving stored SQLite `reminded` boolean field compatibility in `OnboardingStore`. Updated `INTRO`, `README.md`, `TRACKER.md` (including T7 note), and tests (`tests/test_onboarding.py`, `tests/test_taste_host.py`).
@@ -16,7 +16,7 @@
 ## Pass 2 Summary & Deferred Backlog
 
 - **Branch:** `chore/holiday-pass2-cleanup` (branched from `main` at `55cdc23`).
-- **Commit status:** Blocked on `git commit` in this subagent shell by the native pre-tool provenance hook (`Native tool/provenance validation failed`), so all Pass 2 changes are staged/unstaged in the working tree on `chore/holiday-pass2-cleanup` awaiting commit from the parent session in logical chunks (Buckets 1+2 runtime/hygiene, Bucket 1+2 tests, C12, C3+C11, C2, and this audit update).
+- PR #3 merged Pass 2 commit `c1a066d` into `main` at `fe7ae6a` on 2026-12-26.
 - **Implemented scope:**
   - **Bucket 1 (H1–H17):** Bounded `Page URL:` regex (`^[^\S\n]*Page URL:`) + `\n\rPage URL:` regression test (H1); early `pending_output` check in `finish_output()` before `_get()`/`party_context()` (H2); removed dead `review_sources`, `LOCATION_PROMPT`, `picker=None`, and redundant `deepcopy` in `present()` (H3–H6); cleaned up `test_locales.py`, `test_research_flow.py`, `test_companions.py`, `test_registration.py` (with `socket.create_connection` + `socket.socket.connect` guards), and `test_taste_host.py` (H7–H13); removed 63 orphan `.pyc` files (H14); ignored `.env*` in test copy scripts and `*.sqlite3*` in `.gitignore` (H15–H16); extracted shared `DELETE_CONFIRMATION` constant (H17).
   - **Bucket 2 (M1–M5):** Cached normalized source text per `present()` call (M1); added single-group `CompanionStore.read_group()` for `_party()` (M2); removed unreachable `ipaddress.ip_address(host)` check (M3); moved blocked `browser_exec` case before `spoon_present` in `test_browser_host.py` (M4); restored omitted Google Maps links in shared chats when `taste.read()` raises `TasteError` (M5).
@@ -32,11 +32,9 @@
   - **H1 regex benchmark (5-run median):** `16k_lf`: `977.584 ms -> 0.268 ms` (~3,648x faster); `16k_crlf`: `1975.357 ms -> 0.540 ms` (~3,658x faster).
 - **Claude Opus Adversarial Review Verdict (`claude -p --model opus --effort high --permission-mode plan`):**
   - Initial review flagged 1 MUST-FIX (`?mode=ro` failing with `SQLITE_READONLY_ROLLBACK` on hot journals) and minor test/hint items. Fixed via `?mode=rw` + `PRAGMA query_only=ON` + `BEGIN DEFERRED` + hot-journal subprocess crash test, paused hint update, real `TasteService` shared-chat test, duplicate tuple removal, and `socket.socket.connect` guard.
-  - Re-review verdict: **No MUST-FIX issues remain, and the code is ready to commit** (with Ruff lint/format, `git diff --check`, and `scripts/check-hermes.py` all passing).
-- **Preserved Deferred Backlog (Untouched in Pass 2; C1 and C5 resolved in Round 2 Track C):**
-  - ~~**C1:** Restore or retire disconnected onboarding reminder (`onboarding.py`, `onboarding_store.py`, `README.md`).~~ *(Resolved 2026-12-27: retired runtime reminder, kept SQLite `reminded` compatibility.)*
+  - Re-review verdict: **No MUST-FIX issues remained** (with Ruff lint/format, `git diff --check`, and `scripts/check-hermes.py` all passing).
+- **Deferred after Round 2 (C4 and C6–C10)**
   - **C4:** Coalesce up to 4 startup SQLite transactions in `spoon_dine`.
-  - ~~**C5:** Add storage cap and city index for My Places (`places.py`, `taste.py`, `README.md`).~~ *(Resolved 2026-12-27: added `MAX_PLACES = 200` and `places_owner_city` index.)*
   - **C6:** Slim `taste_profile` JSON returned by `spoon_dine`.
   - **C7:** Consolidate tool schemas and dining instructions (`__init__.py`, `outing.py`, `research_flow.py`).
   - **C8:** Change `spoon_research` index from full URL list to incremental.
@@ -151,7 +149,9 @@ All remaining Codex suggestions and initial audit hypotheses were verified and *
 
 ---
 
-## Recommended Pass 2 Order & Scope Limits
+## Historical Pass 2 execution checklist
+
+This was the original plan. The summaries above record both rounds and the remaining deferrals.
 
 1. **H1** (regex fix + `\n\rPage URL:` regression test) and **M5** (shared-chat Maps link restoration + test, if approved).
 2. **H2–H6** (small runtime cleanups) and **H15–H17** (`.env` copy-ignore, `.gitignore`, shared delete constant).

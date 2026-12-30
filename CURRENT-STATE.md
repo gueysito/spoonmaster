@@ -1,13 +1,17 @@
 # Current state
 
+## Main as of 2026-12-30
+
+- [Holiday Audit](docs/audits/2026-12-holiday-audit.md) Pass 2 (`c1a066d`) merged via PR #3 at `fe7ae6a` (`origin/main`).
+- Local `main` is one commit ahead at `23955ea`. Round 2 capped My Places at 200 per owner, indexed cities and retired the onboarding reminder. C4 and C6–C10 remain deferred.
+
 ## Phases 3 and 4
 
 - Three optional questions cover favorites, dislikes and the space or occasion.
   Hermes compares flavors and drafts reviews on request with memory off.
 - My Places adds Favorites and Want to Try with city and tag recall under existing
   private memory controls. Live conversational selection needs field checks.
-- [Destination SOP](docs/destination-sop.md) covers the 23 cities, Japan, Bangkok
-  and Bali. Reddit is optional. Live ranking and label privacy need field checks.
+- [Destination SOP](docs/destination-sop.md) covers the 23 cities, Japan, Bangkok and Bali. Reddit is optional. Live ranking and label privacy need field checks.
 
 ## Review corrections
 
@@ -30,14 +34,14 @@
 - Image results, other browser backends and minimum-version behavior remain unverified.
 - Seven replay requests completed with five or six retained comparisons each.
 - Chinese discovery found China Town, but no final comparison was delivered.
-- End-to-end latency improvement is not established; compaction still occurred.
-- Measurements and limits: [TRACKER](TRACKER.md#owner-approved-research-quality-and-context-efficiency-d-022).
+- Compaction persisted. End-to-end speedup remains unproven. See [TRACKER](TRACKER.md#owner-approved-research-quality-and-context-efficiency-d-022).
 
-## Next action
+## Remaining [release stages](TRACKER.md#next-version-sequence)
 
-Phase 4 continues with ChatGPT trials, including single-venue inquiries.
-Tabelog access, Telegram and security checks follow. The [roadmap](TRACKER.md#next-version-sequence)
-requires the full update and owner approval before Marketplace submission.
+- **Phase 4 is in progress.** Run live ChatGPT trials including single-venue questions. Review Tabelog access (V5) and check Telegram images and interactions (V1/V2).
+- Finish clean install, failure and privacy checks (T12), then security review (T14). Resolve blockers before owner acceptance.
+- **Stage 5 (T17)** follows acceptance. Finalize the orange mascot banner, real-use screenshot, quick start and listing.
+- At release cut, match version and metadata to the release commit, pin images and obtain separate owner approval for the catalog update.
 
 Hermes merged [catalog PR #153203](https://github.com/NousResearch/hermes-agent/pull/153203)
 on 2026-11-12. The [Marketplace listing](https://hermesagent.com/marketplace/spoonmaster)
@@ -48,5 +52,4 @@ catalog update. The owner confirmed the demo and form submission.
 
 Model judgment interprets sources and ranks; code retains evidence and enforces
 consent, bounded work and conversation isolation. Reusable city source lists remain.
-T14 is approved for the final review stage, not yet performed. No live-agent upgrade is included.
-Voice ingestion, Telegram display and external host-memory writes are not live-verified.
+No live-agent upgrade is included. Voice ingestion, Telegram display and external host-memory writes are not live-verified.
