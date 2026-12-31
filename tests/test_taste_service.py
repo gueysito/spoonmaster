@@ -116,6 +116,58 @@ class TasteServiceTests(unittest.TestCase):
         self.assertIn("Taste memory is paused", shown)
         self.assertIn("Prefer to avoid: ramen (time: lunch)", shown)
 
+    def test_dine_compacts_tastes_without_losing_polarity_scope_or_context(self):
+        self.command("enable")
+        self.feedback(
+            [
+                pref("ramen", polarity=1),
+                pref(
+                    "noisy",
+                    kind="vibe",
+                    polarity=-1,
+                    scope="situational",
+                    context={"occasion": "business lunch"},
+                ),
+                pref("sweet", kind="attribute", polarity=0),
+            ]
+        )
+        profile = self.service.read("first")
+        flow = ResearchFlow(self.service)
+        response = json.loads(
+            flow.start({"location": "Tokyo", "meal": "noodles"}, session_id="first")
+        )
+        compact = response["taste_profile"]
+        self.assertEqual(set(compact), {"enabled", "prefs"})
+        self.assertTrue(compact["enabled"])
+        expected = [
+            {key: pref[key] for key in ("item", "kind", "polarity", "scope", "context")}
+            for pref in profile["prefs"]
+        ]
+        self.assertEqual(compact["prefs"], expected)
+        self.assertEqual([pref["polarity"] for pref in compact["prefs"]], [1, -1, 0])
+        self.assertEqual(flow.requests["first"]["profile"], profile)
+        self.assertEqual(self.service.read("first"), profile)
+        for field in ("id", "updated_at", "provenance", "confidence", "version", "revision"):
+            self.assertNotIn('"' + field + '"', json.dumps(compact))
+        self.command("correct " + profile["prefs"][0]["id"] + " like")
+        # Metadata is absent from context but still invalidates stale personalization.
+        changed = json.loads(
+            flow.present(
+                {"request_id": response["request_id"], "candidates": [], "coverage": "No match."},
+                session_id="first",
+            )
+        )
+        self.assertEqual(changed["error"], "preferences_changed_restart_with_current_context")
+        current = json.loads(
+            flow.start({"location": "Tokyo", "meal": "noodles"}, session_id="first")
+        )
+        self.assertEqual(current["taste_profile"], compact)
+        self.command("pause")
+        response = json.loads(
+            flow.start({"location": "Tokyo", "meal": "noodles"}, session_id="first")
+        )
+        self.assertIsNone(response["taste_profile"])
+
     def test_profile_tool_hides_paused_tastes_and_restores_them_on_enable(self):
         self.command("profile")
         self.assertEqual(

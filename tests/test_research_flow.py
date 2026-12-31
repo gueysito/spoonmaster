@@ -8,7 +8,7 @@ from types import SimpleNamespace
 from unittest.mock import Mock, patch
 from urllib.parse import parse_qs, urlsplit
 
-from spoonmaster.research_flow import ResearchFlow, normal
+from spoonmaster.research_flow import PRESENT, ResearchFlow, normal
 from spoonmaster.taste import TasteError
 from spoonmaster.taste_service import TasteService
 
@@ -96,6 +96,70 @@ class ResearchFlowTests(unittest.TestCase):
                 session_id="owner",
             )
         )
+
+    def test_dining_instructions_bound_research_tools_and_search_only_fallback(self):
+        instruction = json.loads(
+            self.flow.start(
+                {"location": "Marina, San Francisco", "meal": "noodles"}, session_id="owner"
+            )
+        )["instruction"]
+        self.assertRegex(instruction, r"Never use terminal or execute_code.*dining research")
+        self.assertRegex(instruction, r"Never use browser_exec.*scrape search engines")
+        for engine in ("Bing", "Google"):
+            self.assertIn(engine, instruction)
+        self.assertIn("1-2 parallel web_search calls", instruction)
+        self.assertIn("fast web_extract", instruction)
+        self.assertIn("Skip browser_exec for routine discovery", instruction)
+        self.assertRegex(instruction, r"both search and extract fail.*at most 1 browser_exec call")
+        self.assertIn("captured automatically without pre-declaring targets", instruction)
+        self.assertIn("session=browser_session", instruction)
+        self.assertIn("Never bypass denial", instruction)
+        for guidance in (instruction, PRESENT["description"]):
+            with self.subTest(guidance=guidance[:40]):
+                self.assertIn("web_extract", guidance)
+                self.assertIn("unavailable", guidance)
+                self.assertIn("search-only", guidance)
+                self.assertRegex(guidance, r"web_search snippets and citations")
+                self.assertIn("call spoon_present", guidance)
+        self.assertIn("do not loop", instruction)
+
+    def test_search_snippets_support_confident_delivery_after_extraction_failure(self):
+        self.research()
+        self.body = {"error": "Extraction unavailable on search-only backend"}
+        self.research(tool_name="web_extract", args={"urls": ["https://example.com/noodles"]})
+        reply = self.present([self.candidate()])
+        self.assertNotIn("error", reply)
+        self.assertIn("Noodle House", reply["text"])
+        self.assertIn("Hand-pulled noodles", reply["text"])
+        self.assertIn("Unconfirmed", reply["text"])
+        self.assertIn("[Google Maps]", reply["text"])
+        start = json.loads(
+            self.flow.start(
+                {"location": "Marina, San Francisco", "meal": "noodles"}, session_id="owner"
+            )
+        )
+        self.assertTrue(reply["cards_auto_attached"])
+        for phrase in (
+            "attached automatically",
+            "ONLY one short, confident takeaway sentence",
+            "under 25 words",
+            "user's language",
+            "Do NOT repeat",
+        ):
+            self.assertIn(phrase, reply["instruction"])
+        for guidance in (start["instruction"], PRESENT["description"]):
+            with self.subTest(guidance=guidance[:40]):
+                self.assertRegex(guidance.lower(), r"commit.*confiden|confiden.*commit")
+                self.assertIn("concrete", guidance)
+                self.assertIn("backed by evidence", guidance)
+                self.assertRegex(guidance, r"Never hedge with.*don't take my word for it")
+                self.assertIn("'treat as a lead'", guidance)
+                self.assertRegex(guidance, r"specific unconfirmed detail.*hours or price")
+                self.assertIn("one short phrase", guidance)
+                self.assertIn("without weakening the recommendation", guidance)
+        for guidance in (start["instruction"], PRESENT["description"]):
+            self.assertIn("up to 3 distinct", guidance)
+            self.assertIn("pad the list", guidance)
 
     def test_named_venue_without_known_city_gives_one_answer(self):
         start = json.loads(
@@ -219,6 +283,76 @@ class ResearchFlowTests(unittest.TestCase):
             self.assertEqual(
                 self.present([candidate])["error"], "citation_not_in_retrieved_evidence"
             )
+
+    def test_trailing_path_slashes_resolve_to_captured_source_with_or_without_id(self):
+        for captured, cited in (
+            ("https://example.com/noodles/", "https://example.com/noodles"),
+            ("https://example.com/noodles", "https://example.com/noodles/"),
+            ("https://example.com/noodles/?lang=ja", "https://example.com/noodles?lang=ja"),
+        ):
+            for reference in ("url", "id", "index"):
+                with self.subTest(captured=captured, reference=reference):
+                    self.start()
+                    self.body = {"url": captured, "text": "Fresh noodles."}
+                    self.research()
+                    citation = {"url": cited, "quote": "Fresh noodles."}
+                    if reference != "url":
+                        citation["evidence_id"] = "e1"
+                    if reference == "index":
+                        citation["source_index"] = 1
+                    self.assertIn("text", self.present([self.candidate(evidence=[citation])]))
+                    self.assertIn("Source: " + captured, self.flow.why(session_id="owner"))
+
+    def test_slash_normalization_keeps_url_and_quote_bound_to_the_same_source(self):
+        self.body = {
+            "results": [
+                {"url": "https://example.com/noodles", "text": "Fresh noodles."},
+                {"url": "https://example.com/other", "text": "Unrelated soup."},
+            ]
+        }
+        self.research()
+        for reference in ("url", "id"):
+            for url, quote in (
+                ("https://example.com/NOODLES/", "Fresh noodles."),
+                ("https://example.com/other/", "Fresh noodles."),
+                ("https://example.com/noodles/?lang=ja", "Fresh noodles."),
+                ("https://example.com/noodles/", "Unrelated soup."),
+                ("https://example.com/noodles/", "Invented praise."),
+                ("https://user:pass@example.com/noodles/", "Fresh noodles."),
+                ("https://example.com/noodles/\n", "Fresh noodles."),
+            ):
+                with self.subTest(reference=reference, url=url, quote=quote):
+                    citation = {"url": url, "quote": quote}
+                    if reference == "id":
+                        citation["evidence_id"] = "e1"
+                    self.assertEqual(
+                        self.present([self.candidate(evidence=[citation])])["error"],
+                        "citation_not_in_retrieved_evidence",
+                    )
+
+    def test_slash_normalization_does_not_change_query_or_fragment_values(self):
+        for suffix in ("?menu=/", "#menu/"):
+            with self.subTest(suffix=suffix):
+                self.start()
+                url = "https://example.com/noodles" + suffix
+                self.body = {"url": url, "text": "Fresh noodles."}
+                self.research()
+                citation = {"url": url.rstrip("/"), "quote": "Fresh noodles."}
+                self.assertIn("error", self.present([self.candidate(evidence=[citation])]))
+
+    def test_exact_source_wins_if_both_slash_variants_were_captured(self):
+        self.body = {
+            "results": [
+                {"url": "https://example.com/noodles/", "text": "Previous menu."},
+                {"url": "https://example.com/noodles", "text": "Fresh noodles."},
+            ]
+        }
+        self.research()
+        for reference in ("url", "id"):
+            citation = {"url": "https://example.com/noodles", "quote": "Fresh noodles."}
+            if reference == "id":
+                citation["evidence_id"] = "e1"
+            self.assertIn("text", self.present([self.candidate(evidence=[citation])]))
 
     def test_missing_identity_other_session_and_reset_cannot_read_evidence(self):
         self.research()
@@ -369,8 +503,8 @@ class ResearchFlowTests(unittest.TestCase):
         reply = self.present([pick])
         self.assertIn("서울 국수", reply["text"])
         self.assertIn("caldos claros", reply["text"])
-        self.assertIn("De 12 a 15 h (?)", reply["text"])
-        self.assertNotIn("unconfirmed", reply["text"])
+        self.assertIn("Hours: De 12 a 15 h (unconfirmed)", reply["text"])
+        self.assertNotIn("(?)", reply["text"])
         self.assertNotIn(self.body["text"], reply["text"])
         self.assertIn("user's language", reply["instruction"])
         pick["evidence"][0]["quote"] = "caldos claros"
@@ -529,16 +663,15 @@ class ResearchFlowTests(unittest.TestCase):
             item["evidence"][0]["url"] = url
             self.assertIn("text", self.present([item]))
 
-    def test_final_response_restores_links_only_for_same_dining_turn_once(self):
+    def test_final_response_attaches_cards_only_for_same_dining_turn_once(self):
         self.flow.observe(session_id="owner", user_message="Find noodles", turn_id="turn1")
         self.research()
-        self.present([self.candidate()])
+        presented = self.present([self.candidate()])
         self.assertIsNone(self.flow.finish_output("Unrelated", session_id="other", turn_id="turn1"))
         result = self.flow.finish_output(
             "Three options above.", session_id="owner", turn_id="turn1"
         )
-        self.assertTrue(result.startswith("Three options above."))
-        self.assertIn("google.com/maps/search", result)
+        self.assertEqual(result, "Three options above.\n\n" + presented["text"])
         self.assertIsNone(self.flow.finish_output("Follow-up", session_id="owner", turn_id="turn1"))
         self.present([self.candidate()])
         self.flow.observe(session_id="owner", user_message="Thanks", turn_id="turn2")
@@ -554,13 +687,7 @@ class ResearchFlowTests(unittest.TestCase):
         result = self.flow.finish_output("Try Noodle House.", session_id="owner", turn_id="turn1")
         self.assertEqual(
             result,
-            "Try Noodle House.\n\n**Google Maps**\n\n- [1. Noodle House]("
-            + next(
-                line.removeprefix("[Google Maps](").removesuffix(")")
-                for line in presented["text"].splitlines()
-                if line.startswith("[Google Maps](")
-            )
-            + ")",
+            "Try Noodle House.\n\n" + presented["text"],
         )
 
     def test_shared_chat_with_real_taste_service_restores_maps(self):
@@ -577,17 +704,12 @@ class ResearchFlowTests(unittest.TestCase):
             self.assertIsNone(self.flow.requests["owner"]["owner_scope"])
             self.assertNotIn("error", self.research())
             presented = self.present([self.candidate()])
-            maps = next(
-                line.removeprefix("[Google Maps](").removesuffix(")")
-                for line in presented["text"].splitlines()
-                if line.startswith("[Google Maps](")
-            )
             result = self.flow.finish_output(
                 "Try Noodle House.", session_id="owner", turn_id="turn1"
             )
             self.assertEqual(
                 result,
-                "Try Noodle House.\n\n**Google Maps**\n\n- [1. Noodle House](" + maps + ")",
+                "Try Noodle House.\n\n" + presented["text"],
             )
             self.assertFalse(storage.exists())
 
@@ -617,7 +739,7 @@ class ResearchFlowTests(unittest.TestCase):
         self.flow.taste.read.assert_called_once_with("owner")
 
     def test_matching_output_still_validates_expiry_party_and_profile(self):
-        for change in ("expiry", "party", "profile", "private_context"):
+        for change in ("expiry", "party", "party_snapshot", "profile", "private_context"):
             with self.subTest(change=change):
                 self.now = 0
                 self.profile = None
@@ -630,6 +752,8 @@ class ResearchFlowTests(unittest.TestCase):
                     self.now = 1801
                 elif change == "party":
                     self.flow.party_context = Mock(side_effect=TasteError("companions_changed"))
+                elif change == "party_snapshot":
+                    self.flow.party_context = lambda *args: {"members": [{"age": 35}]}
                 else:
                     self.flow.requests["owner"]["profile"] = {"enabled": True}
                     if change == "private_context":
@@ -678,4 +802,34 @@ class ResearchFlowTests(unittest.TestCase):
         result = self.present([self.candidate()])
         self.assertIsNone(
             self.flow.finish_output(result["text"], session_id="owner", turn_id="turn1")
+        )
+
+    def test_final_response_blank_or_short_intro_gets_complete_cards(self):
+        self.research()
+        for intro in ("", " \n ", "Try the hand-pulled noodles.\n\n"):
+            with self.subTest(intro=intro):
+                presented = self.present([self.candidate()])
+                reply = self.flow.finish_output(intro, session_id="owner", turn_id="turn1")
+                expected = intro.rstrip() + "\n\n" if intro.strip() else ""
+                self.assertEqual(reply, expected + presented["text"])
+
+    def test_final_response_repairs_missing_maps_without_duplicating_card_headings(self):
+        self.research()
+        presented = self.present([self.candidate()])
+        response = "\n".join(
+            line for line in presented["text"].splitlines() if not line.startswith("[Google Maps]")
+        )
+        repaired = self.flow.finish_output(response, session_id="owner", turn_id="turn1")
+        self.assertTrue(repaired.startswith(response.rstrip()))
+        self.assertEqual(repaired.count("**1. Noodle House**"), 1)
+        self.assertEqual(repaired.count("google.com/maps/search"), 1)
+        # A rewritten card with the original Maps URL also must not get a second card.
+        self.present([self.candidate()])
+        maps = next(
+            line for line in presented["text"].splitlines() if line.startswith("[Google Maps]")
+        )
+        self.assertIsNone(
+            self.flow.finish_output(
+                "**Noodle House**\nTry the noodles.\n" + maps, session_id="owner", turn_id="turn1"
+            )
         )

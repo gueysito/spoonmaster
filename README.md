@@ -26,24 +26,31 @@ the chef's next local kitchen or one nearby place with a similar feel and menu.
 
 ## How it works
 
-1. `spoon_dine` starts a request with your area, intent and the public queries Hermes
-   plans to run. Detailed dining guidance and optional tastes load here. An unrelated
+1. `spoon_dine` starts a request with your area and intent. Detailed dining guidance
+   and compact optional tastes load here. An unrelated
    conversation gets no dining prompt.
 2. Hermes runs available native search and reading tools under its own permissions.
-   Independent searches can run together. Reviews from the platforms locals use
+   Finish in 1-2 parallel search/extract rounds total, roughly 2-4 tool calls.
+   Present once strong picks and dish evidence are available. State minor gaps,
+   such as exact holiday hours, briefly rather than running another round.
+   Reviews from the platforms locals use
    carry extra weight for specific dishes and drinks. In Japan that starts with
    Tabelog search excerpts or content you share. Current
-   official pages help check hours and prices. A named browser session is optional
-   for meaningful gaps. A denied action stays denied.
-3. `spoon_present` returns one shortlist. Spoonmaster checks that each excerpt belongs
+   official pages help check hours and prices. Use at most one named browser call
+   if both search and extraction fail on a critical venue fact. A denied action stays denied.
+3. `spoon_present` returns one shortlist, automatically attached after Hermes's brief
+   takeaway sentence. Spoonmaster checks that each excerpt belongs
    to its cited page and rejects conflicting venue details when supplied by the source.
    The model checks branch identity, relevance and freshness. Known closures,
    conflicts and repeated brands cannot fill slots. Uncertain details stay uncertain.
    Maps opens a sourced place ID when available, otherwise a name and address search.
+   Cards use labeled Order, Price, Hours, Note and Check lines as relevant, with
+   readable unconfirmed details and location segments deduplicated in Maps queries.
 
 The plugin never dispatches a search or browser action. Passive hooks observe matching
 native `web_search`, `web_extract`, `research_search`, `research_read` and `browser_exec`
-calls. `spoon_research` can declare more targets or return a compact source index.
+calls in the active request turn without target pre-declaration. `spoon_research`
+returns a compact source index or resumes an unfinished request across turns.
 Missing hooks, failed results and stale calls supply no evidence. No provider setup,
 credentials or extra mapping service are required by Spoonmaster.
 
@@ -113,8 +120,10 @@ established by a menu or review. Confirm handling directly with the venue.
 `/spoon companions solo` clears current company and the request without deleting groups.
 Corrections use a full replacement preview. Merging profiles is deferred.
 
-This checkout covers the [23 expansion cities](docs/source-ladders.md#city-roadmap),
-Bangkok and Bali, with country guidance for Japan, Thailand and Indonesia.
+This checkout bundles [58 city/area guides](docs/source-ladders.md#city-roadmap),
+including Bangkok and Bali, with country guidance for Japan, Thailand and Indonesia.
+The original 23-city Phase 2 batch was reviewed on 2026-12-21; 33 regional
+additions were reviewed on 2026-12-31.
 Hermes looks for first-hand comparisons, local critics, current branch details
 and practical differences that matter to your plans. Other cities still work.
 

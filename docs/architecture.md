@@ -69,9 +69,9 @@ No direct registry dispatch, provider discovery at installation or background sc
 
 ## Research and evidence
 
-- `spoon_dine` accepts public queries and URLs. Search matching ignores case and
-  repeated spaces. Page reads require exact declared or previously surfaced URLs.
-  `spoon_research` adds follow-up targets and returns a source index. Calling it
+- `spoon_dine` accepts optional query/URL planning hints. Native searches and public
+  page reads in the active request turn are captured without target pre-declaration.
+  `spoon_research` returns a source index and accepts optional planning hints. Calling it
   with the request ID or confirming a saved group resumes that request on the
   current turn. After presentation the index stays readable, with no remaining
   calls. Start a fresh request for new research or changed intent. Hermes runs the tools.
@@ -88,8 +88,12 @@ No direct registry dispatch, provider discovery at installation or background sc
   matching calls per request, including failures. Results above one million characters
   are ignored. Each operation retains at most 16 sources and 16,000 excerpt characters
   in total, with up to 2,400 per search result. No page bodies are repeated in the index.
-- Present takes a URL and short quote directly or resolves an evidence ID and source
-  index. The quote must occur in that URL's excerpt. Check explicit venue and address
+  Model guidance limits research to 1-2 parallel search/extract rounds total, roughly
+  2-4 tool calls, followed by immediate presentation with brief remaining minor gaps.
+  The retention ceiling does not enforce the model's research-round limit.
+- Present takes a public URL and short quote directly or resolves an evidence ID and source
+  index. Only trailing path slashes are ignored in URL matching; query and fragment values
+  stay exact. The normalized verbatim quote must occur in that URL's excerpt. Check venue and address
   fields for conflicts when present. The model judges branch identity from page text,
   independence, timing, relevance and ranking. A matched quote alone cannot prove fit.
 - Replacement, cancellation, reset and expiry invalidate stale work. The host may queue
@@ -103,6 +107,8 @@ No direct registry dispatch, provider discovery at installation or background sc
 `ctx.state.data_dir`, never the install directory. Explicit opt-in controls taste learning;
 revision checks prevent stale writes. Owner-scope invalidation clears request memory even
 after binding eviction, and current identity/profile checks prevent stale private output.
+`spoon_dine` returns only enabled taste preferences (item, kind, polarity, scope and context).
+The full profile remains internal for change checks; paused tastes return null.
 
 My Places shares the profile database, identity, revision and pause controls.
 Hermes interprets explicit requests and supplies public branch fields and tags
@@ -123,8 +129,10 @@ The model is instructed to keep private health details out of public searches.
 
 ## Source lists and delivery
 
-Bundled source priorities cover Japan, Thailand, Indonesia, Bangkok, Bali and
-[23 cities](source-ladders.md#city-roadmap). Country-scoped aliases match public
+Bundled source priorities cover Japan, Thailand and Indonesia, plus
+[58 city/area guides](source-ladders.md#city-roadmap), including Bangkok and Bali.
+The original 23-city Phase 2 batch is dated 2026-12-21; 33 additions carry
+per-city review dates of 2026-12-31. Country-scoped aliases match public
 guides and My Places. Region membership shares only public guidance. Private
 source-list keys remain intact. Follow the [destination SOP](destination-sop.md). Each request
 returns the relevant sources only. Hermes searches local-language terms and keeps
@@ -145,8 +153,15 @@ exposed tool support, destination and separate user approval before any host-mem
 
 One reply contains up to three distinct businesses, with a reason, highlights, cost,
 hours, material caveats and a Maps venue link. A matching source place ID improves
-the link when available. Known closures and conflicts are excluded. A same-turn
-output hook restores omitted Maps links once. The actual comparison and source links
+the link when available; fallback queries append only missing location segments.
+Cards use portable labeled lines and word-boundary truncation, allowing 400 characters
+for food, price and hours. Missing discovery prices/hours read Unconfirmed; venue
+inquiries show only supplied fields. Numeric hours with unknown status gain an
+unconfirmed note, and unresolved constraints receive a plain-English venue check.
+Known closures and conflicts are excluded. A same-turn
+output hook attaches the formatted cards after a short takeaway, once per matching
+session, turn, party and profile. Existing card headings or Maps links prevent duplicate
+cards; omitted Maps links are restored. The actual comparison and source links
 remain available through `/why`. Host-transcribed voice follows the same text path.
 
 ## Verification

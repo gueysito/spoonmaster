@@ -75,18 +75,76 @@ class NativeResearchTests(unittest.TestCase):
         self.assertNotIn("private", json.dumps(result))
         self.assertEqual(result["remaining_operations"], 9)
 
-    def test_unrelated_calls_do_not_consume_the_budget(self):
+    def test_undeclared_native_searches_and_reads_are_captured_without_collection(self):
+        self.identifier = json.loads(
+            self.flow.start({"location": "Tokyo", "meal": "lunch"}, session_id="s", task_id="task")
+        )["request_id"]
+        for count, (tool, args) in enumerate(
+            (
+                ("web_search", {"query": "東京 そば"}),
+                ("research_search", {"query": "Tokyo soba reviews"}),
+                ("web_extract", {"urls": ["https://example.com/undeclared"]}),
+                ("research_read", {"url": "https://example.com/another"}),
+            ),
+            1,
+        ):
+            with self.subTest(tool=tool):
+                event = self.begin(tool, tool_name=tool, args=args)
+                self.end(event)
+                evidence = self.flow.requests["s"]["evidence"]
+                self.assertEqual(len(evidence), count)
+                self.assertEqual(self.flow.requests["s"]["calls"], count)
+                self.assertEqual(
+                    next(reversed(evidence.values()))["sources"],
+                    {"https://example.com/menu": {"text": "Noodles"}},
+                )
+        self.assertEqual(len(self.collected()["results"]), 4)
+
+    def test_unrelated_or_unsafe_calls_do_not_consume_the_budget(self):
         for change in [
             {"turn_id": "other"},
             {"task_id": "other"},
             {"session_id": "other"},
             {"tool_name": "terminal"},
-            {"args": {"query": "other"}},
-            {"tool_name": "web_extract", "args": {"urls": ["https://example.com/other"]}},
+            {"args": {"query": ""}},
+            {"tool_name": "web_extract", "args": {"urls": []}},
+            *[
+                {"tool_name": tool, "args": args}
+                for url in (
+                    "http://127.0.0.1/private",
+                    "file:///private",
+                    "https://user:pass@example.com/",
+                    "https://example.internal/menu",
+                    "https://example.com/menu\n",
+                )
+                for tool, args in (
+                    ("web_extract", {"urls": ["https://example.com/menu", url]}),
+                    ("research_read", {"url": url}),
+                )
+            ],
         ]:
             self.end(self.begin(**change))
         self.assertEqual(self.collected()["remaining_operations"], 12)
         self.assertEqual(self.collected(targets=[])["error"], "invalid_arguments")
+
+    def test_undeclared_callbacks_fail_closed_across_task_turn_and_presentation(self):
+        for change in ({"task_id": "other"}, {"turn_id": "other"}, {"session_id": "other"}):
+            with self.subTest(change=change):
+                event = self.begin(str(change), args={"query": "undeclared"})
+                self.end({**event, **change})
+                self.assertEqual(self.collected()["results"], [])
+        pending = self.begin("pending", args={"query": "undeclared"})
+        result = json.loads(
+            self.flow.present(
+                {"request_id": self.identifier, "candidates": [], "coverage": "No verified match."},
+                session_id="s",
+            )
+        )
+        self.assertNotIn("error", result)
+        self.end(pending)
+        self.end(self.begin("after", args={"query": "undeclared"}))
+        self.assertEqual(self.collected()["results"], [])
+        self.assertNotIn("after", self.flow.requests["s"]["native_calls"])
 
     def test_replacement_and_changed_turn_discard_late_results(self):
         first = self.begin()

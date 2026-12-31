@@ -15,17 +15,22 @@ Estimates are hours of build time; reforecast when a task passes twice its estim
 | Named restaurant questions | done | One brief answer from name or clues. For closures, seek a nearby chef connection first, then the closest local match. Model-free tests cover one result, a successor and no verified match. Live selection remains unverified. |
 | Phase 3 personalization | done | Three optional questions, feedback invitation, occasion-aware recommendations, familiar flavors and editable drafts with memory off. [Implementation and limits](CURRENT-STATE.md#phase-3). |
 | Phase 1 and 2 review corrections | done | Scoped search continuation, browser and native reads, branch numbers, city guidance and lookup, quiz resume and translated hours. See [verification](CURRENT-STATE.md#review-corrections). |
+| Phase 4 research fallback and recommendation voice | done | Guidance forbids terminal/code research and search-engine browser scrapes, limits targeted browsing to 1-2 venue/menu pages and directs search-only backends to snippets and prompt presentation. Presentation commits to supported picks with brief specific unknowns. Two focused regressions added; 152 local tests run with two host-only skips; Ruff format/lint, standards and diff checks pass. Telegram behavior and latency still need owner retesting. |
+| Phase 4 latency optimization | implemented | Active-turn native evidence needs no target declaration; cards attach after one short takeaway with duplicate/link repair; guidance starts with 1-2 parallel searches and limits browser fallback to one critical-fact call. Compact tastes preserve meaning and full internal revision checks. Synthetic Tokyo payload with 16 preferences: 9,994 → 7,636 bytes (24% smaller). Local verification: 161 tests, 159 pass and two host-only skips; Ruff format/lint, standards and diff checks pass. Isolated Hermes doctor/validate could not start because the local runtime has no committed dependency environment; temporary-root teardown passed. Live Telegram latency remains unverified. |
+| Phase 4 readable cards and shorter research | implemented | Word-boundary ellipses; labeled Order/Price/Hours/Note/Check lines; 400-character food/price/hours fields; readable unknowns; Maps query location deduplication. Dining and presentation guidance cap research at 1-2 parallel rounds, roughly 2-4 calls, with immediate presentation once picks and dish evidence are strong. Nine focused regressions added and translated-hours expectation updated. Local verification: 170 tests, 168 pass and two host-only skips; Ruff format/lint, standards and diff checks pass. CURRENT-STATE remains 40 non-blank lines. Disposable Hermes doctor/validate pass (eight tools, six hooks); the extra host suite has two import errors because the test interpreter lacks ruamel.yaml. Profile deletion encountered sandbox process-inspection denial; final temporary-root removal and independent absence check pass. Live channel formatting and model adherence remain field checks. |
 
 [D-025](DECISIONS.md#d-025-help-people-decide-where-to-go-2026-12-21) replaces
 the earlier card brief and moves profile merging to a later release.
 
-**One release, all 23 cities** (D-026). These are development steps within
-the same update. Complete them before seeking catalog review.
+**One release, all original 23 Phase 2 cities** (D-026), plus the owner-requested
+33-city expansion on 2026-12-31. This checkout now bundles 58 city/area guides,
+including Bangkok and Bali. These are development steps within the same update.
+Complete them before seeking catalog review.
 
 | Stage | Work | Outcome |
 |---|---|---|
 | 1 | T11 recommendations | One useful reply. Keep the evidence behind it. Use only routes the current Hermes session allows. |
-| 2 | T18/V4 city coverage | Bundle and verify 21 additions and two refreshed guides. Reuse the current source format. |
+| 2 | T18/V4 city coverage | Original Phase 2: 21 additions and two refreshed guides. Add the 33-city regional expansion under T18a. Reuse the current source format. |
 | 3 | I-23 and I-21 personalization | Find familiar flavors at new places. Turn volunteered feedback into editable reviews on request. Keep taste memory optional. |
 | 4 | Performance and release checks | Test real requests with ChatGPT. Keep Tabelog for Japan. Review permitted access methods, T12, V1/V2 Telegram and T14 security at the end. |
 | 5 | T17 Marketplace | After owner satisfaction, finalize the orange mascot, real example, quick start and listing. Publication needs separate approval. |
@@ -264,3 +269,21 @@ and separate catalog-publication approval remain required.
 | ID | Task | Acceptance | Est | Status | Evidence |
 |---|---|---|---|---|---|
 | T18 | City research and coverage | For every [target city](docs/source-ladders.md#city-roadmap), document specialized sources, URLs, roles, credibility, cuisine and neighborhood coverage, dates, access and attribution limits and gaps. Separate recommendations from practical facts. Add or refresh guidance and verify a fresh example with sources recorded internally. | 8 | done | 2026-12-21. Bundled 21 additions and refreshed NYC/SF. [Source guide](docs/source-ladders.md#city-roadmap) and [city checks](docs/city-checks.md) link 110 distinct pages. All 23 guide lookups and two-source replays passed. Hermes 1.0.7 passed doctor, validation, 125 tests and cleanup. Live ranking, translation quality and speed remain unmeasured. |
+| T18a | Regional city expansion | Integrate all 33 verified cities and aliases from the regional research batches; preserve existing data/dates; update research tables and test local-only guide selection. | Owner request | done | 2026-12-31 initial batch: 54 guides, 95,384 bytes. All 29 initial cities and researched aliases select only their own sources/notes, including neighborhood lookup; keys, dates, domains, roles, original-data preservation and all 87 documentation rows checked. Ruff format/lint, 173-test local suite (171 pass, two host-only skips), standards and diff checks pass. Isolated Hermes doctor/validate could not start: runtime has no committed dependency environment; temporary-root teardown and independent absence check pass. Live ranking, translation and latency remain field checks. No commit or publication. Middle East continuation: Abu Dhabi, Riyadh, Doha and Amman researched and integrated, including Arabic aliases and SA:riyahd. Total 58 guides and 33 additions dated 2026-12-31; 102,679 bytes. Existing 54 guides, dates and aliases preserved. Four new rows in each research table; expanded alias and isolated source-priority checks. Ruff format/lint, 173-test local suite (171 pass, two host-only skips), standards and diff checks pass. CURRENT-STATE stays at 40 non-blank lines. Continuation isolated Hermes check could not start: the configured local launcher target lacks the required existing source/venv pair; the preflight failed before profile creation. |
+
+### Regional expansion · 2026-12-31
+
+All five supplied research batches are integrated. Munich and Berlin were already
+bundled and remain unchanged. Four accented display names use keys generated
+by `place()`; unaccented spellings remain aliases. Existing countries, areas,
+baseline, global dates, 25 guides and prior aliases are preserved.
+
+| Region | Integrated cities | Status |
+|---|---|---|
+| United States | Seattle | integrated |
+| Canada | Vancouver, Toronto, Montréal | integrated |
+| South America | Rio de Janeiro, São Paulo, Medellín, Bogotá, Cartagena, Santiago | integrated |
+| Europe | Copenhagen, Oslo, Milan, Geneva, Dublin, Barcelona, Madrid | integrated |
+| Hong Kong and mainland China | Hong Kong, Shanghai, Beijing, Shenzhen, Guangzhou, Chongqing | integrated |
+| Middle East | Tel Aviv, Dubai, Abu Dhabi, Riyadh, Doha, Amman | integrated |
+| South and Southeast Asia and Korea | Kuala Lumpur, Ho Chi Minh City, Delhi, Busan | integrated |

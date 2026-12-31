@@ -1,6 +1,7 @@
 """Bundled ladder data, private cache and explicit review without scout/network dispatch."""
 
 import json
+import re
 import tempfile
 import unittest
 from datetime import datetime, timedelta, timezone
@@ -8,12 +9,16 @@ from pathlib import Path
 from unittest.mock import patch
 
 from spoonmaster.locales import (
+    DATA,
+    ROLES,
     LocaleService,
     LocaleStore,
     bundled,
+    guide_data,
     place,
     source_url,
 )
+from spoonmaster.research_flow import ResearchFlow
 from spoonmaster.taste import TasteError, TasteStore
 from spoonmaster.taste_service import TasteService
 
@@ -24,6 +29,43 @@ SOURCES = [
         "role": "quality",
         "reason": "User-provided local guide; trust still needs review.",
     }
+]
+
+
+REGIONAL_CITIES = [
+    ("BR", "Rio de Janeiro", []),
+    ("BR", "São Paulo", ["são paulo", "sao paulo"]),
+    ("CO", "Medellín", ["medellín", "medellin"]),
+    ("CO", "Bogotá", ["bogotá", "bogota"]),
+    ("CO", "Cartagena", ["cartagena de indias"]),
+    ("CL", "Santiago", ["santiago de chile", "santiago chile"]),
+    ("DK", "Copenhagen", ["København", "kobenhavn"]),
+    ("NO", "Oslo", []),
+    ("IT", "Milan", ["Milano", "milán"]),
+    ("CH", "Geneva", ["Genève", "geneve", "genf", "ginebra"]),
+    ("IE", "Dublin", ["dublín"]),
+    ("ES", "Barcelona", []),
+    ("ES", "Madrid", []),
+    ("HK", "Hong Kong", ["香港"]),
+    ("CN", "Shanghai", ["上海", "上海市"]),
+    ("CN", "Beijing", ["北京", "北京市", "peking"]),
+    ("CN", "Shenzhen", ["shenzen", "深圳", "深圳市"]),
+    ("CN", "Guangzhou", ["广州", "廣州", "canton"]),
+    ("CN", "Chongqing", ["重庆", "重慶", "重庆市"]),
+    ("US", "Seattle", []),
+    ("CA", "Vancouver", []),
+    ("CA", "Toronto", []),
+    ("CA", "Montréal", ["montréal", "montreal"]),
+    ("IL", "Tel Aviv", ["tel aviv-yafo", "tel aviv yafo", "תל אביב", "תל אביב-יפו"]),
+    ("AE", "Dubai", ["دبي", "dubái"]),
+    ("AE", "Abu Dhabi", ["أبوظبي", "أبو ظبي", "abu dabi"]),
+    ("SA", "Riyadh", ["riyahd", "الرياض", "riad"]),
+    ("QA", "Doha", ["الدوحة"]),
+    ("JO", "Amman", ["عمان", "عمّان", "amán"]),
+    ("MY", "Kuala Lumpur", ["kl", "吉隆坡"]),
+    ("VN", "Ho Chi Minh City", ["saigon", "Sài Gòn", "hcmc", "thành phố hồ chí minh", "tp.hcm"]),
+    ("IN", "Delhi", ["new delhi", "नई दिल्ली", "दिल्ली"]),
+    ("KR", "Busan", ["부산", "부산시", "부산광역시", "pusan"]),
 ]
 
 
@@ -118,6 +160,99 @@ class LocaleTests(unittest.TestCase):
         )
         self.assertIn("Washingtonian", summary)
         self.assertIsNone(bundled("US", "Paris")["ladder"])
+        self.assertFalse(self.path.exists())
+
+    def test_regional_city_guides_and_all_researched_aliases(self):
+        data = guide_data()
+        self.assertEqual(len(REGIONAL_CITIES), 33)
+        for country, name, aliases in REGIONAL_CITIES:
+            key = place(country, name)
+            expected = data["cities"][key]
+            for label in [name, *aliases]:
+                with self.subTest(country=country, city=label):
+                    result = self.tool(country=country, city=label)
+                    self.assertEqual(result["status"], "bundled")
+                    self.assertEqual(result["reviewed_on"], "2026-12-31")
+                    self.assertEqual(result["ladder"], expected)
+                    self.assertEqual(expected["name"], name)
+                    self.assertEqual(data["aliases"].get(place(country, label), key), key)
+                    self.assertTrue(
+                        any(
+                            {"local_opinion", "quality"} & set(source["roles"])
+                            and source["domains"]
+                            and all(
+                                domain != "reddit.com" and not domain.endswith(".reddit.com")
+                                for domain in source["domains"]
+                            )
+                            and source["access"] in ("search_or_user_content", "host_permitted")
+                            for source in expected["sources"]
+                        )
+                    )
+        self.assertFalse(self.path.exists())
+
+    def test_regional_data_keys_domains_roles_and_loader_headroom(self):
+        data = guide_data()
+        self.assertEqual(len(data["cities"]), 58)
+        self.assertLess(len(DATA.read_bytes()), 250_000)
+        for country, name, aliases in REGIONAL_CITIES:
+            key = place(country, name)
+            with self.subTest(city=key):
+                guide = data["cities"][key]
+                self.assertEqual(key, place(country, guide["name"]))
+                self.assertEqual(guide["reviewed_on"], "2026-12-31")
+                for label in aliases:
+                    alias = place(country, label)
+                    target = data["aliases"].get(alias, alias)
+                    self.assertEqual(target[:2], country)
+                    self.assertIn(target, data["cities"])
+                    self.assertEqual(target, key)
+                for source in guide["sources"]:
+                    self.assertTrue(source["roles"])
+                    self.assertLessEqual(set(source["roles"]), set(ROLES))
+                    self.assertIn(
+                        source["access"],
+                        ("search_or_user_content", "host_permitted", "link_only", "disabled"),
+                    )
+                    for domain in source["domains"]:
+                        self.assertLessEqual(len(domain), 253)
+                        self.assertRegex(domain, r"^[a-z0-9.-]+\.[a-z]{2,63}$")
+                        for label in domain.split("."):
+                            self.assertIsNotNone(
+                                re.fullmatch(r"[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?", label)
+                            )
+
+    def test_spoon_dine_keeps_every_regional_guide_local_and_compact(self):
+        flow = ResearchFlow(self.taste, locales=self.service)
+        for country, name, aliases in REGIONAL_CITIES:
+            expected = guide_data()["cities"][place(country, name)]
+            for label in [name, *aliases]:
+                with self.subTest(country=country, city=label):
+                    # Also exercise location-suffix lookup without an explicit city.
+                    for explicit_city in (True, False):
+                        args = {
+                            "country_code": country,
+                            "location": "Central district, " + label,
+                            "meal": "lunch",
+                        }
+                        if explicit_city:
+                            args["city"] = label
+                        result = json.loads(flow.start(args, session_id="chat"))
+                        self.assertNotIn("error", result)
+                        self.assertEqual(
+                            result["source_priorities"],
+                            {
+                                "status": "bundled",
+                                "sources": expected["sources"],
+                                "checked_at": "2026-12-31",
+                                "memory": "unset",
+                                "notes": expected["notes"],
+                            },
+                        )
+                        self.assertNotIn("cities", result)
+                        self.assertNotIn("countries", result)
+                        # Bound context independently of the growing bundled dataset.
+                        payload = json.dumps(result["source_priorities"], ensure_ascii=False)
+                        self.assertLess(len(payload.encode("utf-8")), 6000)
         self.assertFalse(self.path.exists())
 
     def test_proposal_needs_direct_confirmation_and_survives_new_session_after_saving(self):

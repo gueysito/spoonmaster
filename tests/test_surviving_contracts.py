@@ -52,3 +52,12 @@ class SurvivingContracts(unittest.TestCase):
         self.assertIn("neighborhood is sufficient", context)
         self.assertIn("Do not infer location from IP", context)
         self.assertIn("host-transcribed voice", context)
+
+    def test_research_guidance_caps_rounds_and_presents_without_minor_details(self):
+        self.assertIn("1-2 parallel search/extract rounds total", DINING_GUIDANCE)
+        self.assertIn("roughly 2-4 tool calls max", DINING_GUIDANCE)
+        self.assertIn("Call spoon_present immediately", DINING_GUIDANCE)
+        self.assertIn("strong picks and dish evidence", DINING_GUIDANCE)
+        self.assertIn("Do not run third or fourth follow-up rounds", DINING_GUIDANCE)
+        self.assertIn("exact holiday hours", DINING_GUIDANCE)
+        self.assertIn("State any remaining minor gap briefly and present", DINING_GUIDANCE)

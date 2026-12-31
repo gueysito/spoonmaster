@@ -88,7 +88,68 @@
     "TH:กรุงเทพ": "TH:bangkok",
     "TH:กรุงเทพฯ": "TH:bangkok",
     "JP:東京": "JP:tokyo",
-    "JP:京都": "JP:kyoto"
+    "JP:京都": "JP:kyoto",
+    "BR:sao paulo": "BR:são paulo",
+    "CO:medellin": "CO:medellín",
+    "CO:bogota": "CO:bogotá",
+    "CO:cartagena de indias": "CO:cartagena",
+    "CL:santiago de chile": "CL:santiago",
+    "CL:santiago chile": "CL:santiago",
+    "DK:københavn": "DK:copenhagen",
+    "DK:kobenhavn": "DK:copenhagen",
+    "IT:milano": "IT:milan",
+    "IT:milán": "IT:milan",
+    "CH:genève": "CH:geneva",
+    "CH:geneve": "CH:geneva",
+    "CH:genf": "CH:geneva",
+    "CH:ginebra": "CH:geneva",
+    "IE:dublín": "IE:dublin",
+    "HK:香港": "HK:hong kong",
+    "CN:上海": "CN:shanghai",
+    "CN:上海市": "CN:shanghai",
+    "CN:北京": "CN:beijing",
+    "CN:北京市": "CN:beijing",
+    "CN:peking": "CN:beijing",
+    "CN:shenzen": "CN:shenzhen",
+    "CN:深圳": "CN:shenzhen",
+    "CN:深圳市": "CN:shenzhen",
+    "CN:广州": "CN:guangzhou",
+    "CN:廣州": "CN:guangzhou",
+    "CN:canton": "CN:guangzhou",
+    "CN:重庆": "CN:chongqing",
+    "CN:重慶": "CN:chongqing",
+    "CN:重庆市": "CN:chongqing",
+    "CA:montreal": "CA:montréal",
+    "IL:tel aviv-yafo": "IL:tel aviv",
+    "IL:tel aviv yafo": "IL:tel aviv",
+    "IL:תל אביב": "IL:tel aviv",
+    "IL:תל אביב-יפו": "IL:tel aviv",
+    "AE:دبي": "AE:dubai",
+    "AE:dubái": "AE:dubai",
+    "MY:kl": "MY:kuala lumpur",
+    "MY:吉隆坡": "MY:kuala lumpur",
+    "VN:saigon": "VN:ho chi minh city",
+    "VN:sài gòn": "VN:ho chi minh city",
+    "VN:hcmc": "VN:ho chi minh city",
+    "VN:thành phố hồ chí minh": "VN:ho chi minh city",
+    "VN:tp.hcm": "VN:ho chi minh city",
+    "IN:new delhi": "IN:delhi",
+    "IN:नई दिल्ली": "IN:delhi",
+    "IN:दिल्ली": "IN:delhi",
+    "KR:부산": "KR:busan",
+    "KR:부산시": "KR:busan",
+    "KR:부산광역시": "KR:busan",
+    "KR:pusan": "KR:busan",
+    "AE:أبوظبي": "AE:abu dhabi",
+    "AE:أبو ظبي": "AE:abu dhabi",
+    "AE:abu dabi": "AE:abu dhabi",
+    "SA:riyahd": "SA:riyadh",
+    "SA:الرياض": "SA:riyadh",
+    "SA:riad": "SA:riyadh",
+    "QA:الدوحة": "QA:doha",
+    "JO:عمان": "JO:amman",
+    "JO:عمّان": "JO:amman",
+    "JO:amán": "JO:amman"
   },
   "cities": {
     "US:new york city": {
@@ -419,6 +480,1853 @@
       ],
       "notes": [
         "Compare the trip from the stated base with closer options. Check warung sellouts, covered tables or beach-club minimums if relevant. Never guess traffic."
+      ]
+    },
+    "BR:rio de janeiro": {
+      "name": "Rio de Janeiro",
+      "reviewed_on": "2026-12-31",
+      "sources": [
+        {
+          "name": "r/riodejaneiro",
+          "domains": [
+            "reddit.com"
+          ],
+          "roles": [
+            "local_opinion"
+          ],
+          "access": "search_or_user_content",
+          "reason": "Buscar relatos em português por bairro e ocasião; separar experiência na mureta de refeição no salão."
+        },
+        {
+          "name": "Tripadvisor Brasil",
+          "domains": [
+            "tripadvisor.com.br"
+          ],
+          "roles": [
+            "local_opinion"
+          ],
+          "access": "search_or_user_content",
+          "reason": "Contrastar visitas e críticas ao Bar Urca; público misto, sem presumir consenso carioca ou usar destaques patrocinados."
+        },
+        {
+          "name": "VEJA RIO · Pedro Landim",
+          "domains": [
+            "vejario.abril.com.br"
+          ],
+          "roles": [
+            "quality"
+          ],
+          "access": "search_or_user_content",
+          "reason": "Cobertura local de petiscos; distinguir notícia de lançamento de crítica após visita e atualizar preços antigos."
+        },
+        {
+          "name": "Site do estabelecimento",
+          "domains": [
+            "barurca.com.br"
+          ],
+          "roles": [
+            "current_facts"
+          ],
+          "access": "host_permitted",
+          "reason": "Conferir endereço e avisos; Bar Urca remete horários ao Instagram, sem confirmação nesta revisão."
+        }
+      ],
+      "notes": [
+        "Para petiscar na Urca, distinguir mureta e salão; confirmar abrigo e horário do serviço desejado."
+      ]
+    },
+    "BR:são paulo": {
+      "name": "São Paulo",
+      "reviewed_on": "2026-12-31",
+      "sources": [
+        {
+          "name": "r/ComiEmSP",
+          "domains": [
+            "reddit.com"
+          ],
+          "roles": [
+            "local_opinion"
+          ],
+          "access": "search_or_user_content",
+          "reason": "Relatos de refeições e comparações de massa, cobertura e espera; uma fila relatada não prevê a de hoje."
+        },
+        {
+          "name": "Tripadvisor Brasil",
+          "domains": [
+            "tripadvisor.com.br"
+          ],
+          "roles": [
+            "local_opinion"
+          ],
+          "access": "search_or_user_content",
+          "reason": "Comparar visitas à unidade Mooca; separar reclamações de entrega da experiência no salão."
+        },
+        {
+          "name": "Viagem e Turismo · Comer & Beber em São Paulo",
+          "domains": [
+            "viagemeturismo.abril.com.br"
+          ],
+          "roles": [
+            "quality"
+          ],
+          "access": "search_or_user_content",
+          "reason": "Iracy Paulina, edição de Arnaldo Lorençato: estilos de pizza, tamanhos e bairros; revisar alterações da carta."
+        },
+        {
+          "name": "Site do estabelecimento",
+          "domains": [
+            "apizzadamooca.com.br"
+          ],
+          "roles": [
+            "current_facts"
+          ],
+          "access": "host_permitted",
+          "reason": "Conferir unidade, tamanho e avisos da A Pizza da Mooca; fechamento festivo prevalece sobre horário semanal."
+        }
+      ],
+      "notes": [
+        "Confirmar unidade e tamanho da pizza; consultar avisos de feriado antes de planejar a espera."
+      ]
+    },
+    "CO:medellín": {
+      "name": "Medellín",
+      "reviewed_on": "2026-12-31",
+      "sources": [
+        {
+          "name": "Degusta Medellín",
+          "domains": [
+            "degusta.com.co"
+          ],
+          "roles": [
+            "local_opinion"
+          ],
+          "access": "search_or_user_content",
+          "reason": "Comparar relatos de mondongo, chicharrón y servicio; visitas visibles antiguas y con viajeros, sin consenso local demostrado."
+        },
+        {
+          "name": "r/medellin",
+          "domains": [
+            "reddit.com"
+          ],
+          "roles": [
+            "local_opinion"
+          ],
+          "access": "search_or_user_content",
+          "reason": "Buscar comida paisa por barrio; el hilo consultado aporta nombres y discrepancias, con poco detalle de platos."
+        },
+        {
+          "name": "El Colombiano · Jaime Horacio Arango Duque",
+          "domains": [
+            "elcolombiano.com"
+          ],
+          "roles": [
+            "quality",
+            "discovery"
+          ],
+          "access": "search_or_user_content",
+          "reason": "Reportaje local sobre restaurantes tradicionales; contexto y especialidades, sin trasladar precios de 2024."
+        },
+        {
+          "name": "Sitio del establecimiento",
+          "domains": [
+            "mondongos.com.co"
+          ],
+          "roles": [
+            "current_facts"
+          ],
+          "access": "host_permitted",
+          "reason": "Distinguir La 70 y El Poblado; la página de contacto revisada no expuso horarios, pese al nombre del enlace."
+        }
+      ],
+      "notes": [
+        "Distinguir La 70 de El Poblado; confirmar horario y porción antes de cruzar la ciudad por mondongo."
+      ]
+    },
+    "CO:bogotá": {
+      "name": "Bogotá",
+      "reviewed_on": "2026-12-31",
+      "sources": [
+        {
+          "name": "Degusta Bogotá",
+          "domains": [
+            "degusta.com.co"
+          ],
+          "roles": [
+            "local_opinion"
+          ],
+          "access": "search_or_user_content",
+          "reason": "Excertos en español distinguen ajiaco, empanadas y tamales de Las Margaritas; lectura directa falló y fechas quedan sin confirmar."
+        },
+        {
+          "name": "r/Bogota",
+          "domains": [
+            "reddit.com"
+          ],
+          "roles": [
+            "local_opinion"
+          ],
+          "access": "search_or_user_content",
+          "reason": "Preguntar por ajiaco y sector; recomendaciones antiguas son pistas, sin probar calidad ni apertura actual."
+        },
+        {
+          "name": "El Espectador · Álvaro Villaverde / EFE",
+          "domains": [
+            "elespectador.com"
+          ],
+          "roles": [
+            "quality",
+            "discovery"
+          ],
+          "access": "search_or_user_content",
+          "reason": "Reportaje de Chapinero sobre tradición y platos; no confundir venta del negocio en 2023 con cierre."
+        },
+        {
+          "name": "Sitio del establecimiento",
+          "domains": [
+            "restaurantelasmargaritas.com"
+          ],
+          "roles": [
+            "current_facts"
+          ],
+          "access": "host_permitted",
+          "reason": "Verificar Calle 62 #7-77 y atención pública de fin de semana, distinta de eventos corporativos."
+        }
+      ],
+      "notes": [
+        "Para comida tradicional en Chapinero, comprobar días de atención pública; un evento privado no implica servicio diario."
+      ]
+    },
+    "CO:cartagena": {
+      "name": "Cartagena",
+      "reviewed_on": "2026-12-31",
+      "sources": [
+        {
+          "name": "Degusta Cartagena",
+          "domains": [
+            "degusta.com.co"
+          ],
+          "roles": [
+            "local_opinion"
+          ],
+          "access": "search_or_user_content",
+          "reason": "Relatos de Celele detallan platos, ambiente y ritmo; fechas visibles 2023–2025, sin inferir disponibilidad actual."
+        },
+        {
+          "name": "r/cartagena",
+          "domains": [
+            "reddit.com"
+          ],
+          "roles": [
+            "local_opinion"
+          ],
+          "access": "search_or_user_content",
+          "reason": "Buscar en español por Getsemaní, San Diego o El Laguito; el hilo revisado mezcla viajeros y recomendaciones breves."
+        },
+        {
+          "name": "El Universal",
+          "domains": [
+            "eluniversal.com.co"
+          ],
+          "roles": [
+            "discovery"
+          ],
+          "access": "search_or_user_content",
+          "reason": "Prensa cartagenera sobre Celele; la nota de premios de 2025 no es una crítica de mesa ni ranking vigente."
+        },
+        {
+          "name": "WhereLunch · Loreto Oda",
+          "domains": [
+            "experiencias.wherelunch.com"
+          ],
+          "roles": [
+            "quality"
+          ],
+          "access": "search_or_user_content",
+          "reason": "Visita regional en español a Celele, con platos y carta estacional; perspectiva visitante, no crítica residente."
+        },
+        {
+          "name": "Sitio del establecimiento",
+          "domains": [
+            "restaurantecande.com"
+          ],
+          "roles": [
+            "current_facts"
+          ],
+          "access": "host_permitted",
+          "reason": "Candé confirma Serrezuela y música en vivo; Celele presentó un desafío y sus datos oficiales quedaron pendientes."
+        }
+      ],
+      "notes": [
+        "Separar Getsemaní y San Diego; si se busca conversar, comprobar música y mesa antes de elegir."
+      ]
+    },
+    "CL:santiago": {
+      "name": "Santiago",
+      "reviewed_on": "2026-12-31",
+      "sources": [
+        {
+          "name": "r/RepublicadeChile · consultas de Santiago",
+          "domains": [
+            "reddit.com"
+          ],
+          "roles": [
+            "local_opinion"
+          ],
+          "access": "search_or_user_content",
+          "reason": "El hilo en español aporta una experiencia de comer solo en barra; comunidad general, sin autoridad gastronómica especial."
+        },
+        {
+          "name": "Tripadvisor Chile",
+          "domains": [
+            "tripadvisor.cl"
+          ],
+          "roles": [
+            "local_opinion"
+          ],
+          "access": "search_or_user_content",
+          "reason": "Excertos sobre chacarero y atención; hay reseñas incentivadas por solicitud y mezcla de sucursales, sin fechas verificadas."
+        },
+        {
+          "name": "La Tercera · Finde · Loreto Gatica",
+          "domains": [
+            "latercera.com"
+          ],
+          "roles": [
+            "quality"
+          ],
+          "access": "search_or_user_content",
+          "reason": "Guía local de fuentes de soda distingue Antigua Fuente y MUT; horarios de 2025 requieren actualización oficial."
+        },
+        {
+          "name": "Sitio del establecimiento",
+          "domains": [
+            "antiguafuente.cl"
+          ],
+          "roles": [
+            "current_facts"
+          ],
+          "access": "host_permitted",
+          "reason": "Comprobar Alameda, MUT y delivery Ossa por separado; no confundir con Fuente Alemana de Providencia o Concepción."
+        }
+      ],
+      "notes": [
+        "Distinguir Alameda, MUT y delivery Ossa; comprobar cierre dominical o festivo de la sucursal elegida."
+      ]
+    },
+    "DK:copenhagen": {
+      "name": "Copenhagen",
+      "reviewed_on": "2026-12-31",
+      "sources": [
+        {
+          "name": "Tripadvisor",
+          "domains": [
+            "tripadvisor.com"
+          ],
+          "roles": [
+            "local_opinion"
+          ],
+          "access": "search_or_user_content",
+          "reason": "Compare dated smørrebrød and service reports; visitor reviews do not establish local consensus."
+        },
+        {
+          "name": "Berlingske",
+          "domains": [
+            "berlingske.dk"
+          ],
+          "roles": [
+            "quality"
+          ],
+          "access": "search_or_user_content",
+          "reason": "Søren Jacobsen Damm on Danish lunch traditions; visible excerpts only, no paywall bypass."
+        },
+        {
+          "name": "Feinschmeckeren",
+          "domains": [
+            "feinschmeckeren.dk"
+          ],
+          "roles": [
+            "quality"
+          ],
+          "access": "search_or_user_content",
+          "reason": "Rasmus Palsgård gives dish-level Danish criticism; older visits are historical leads."
+        },
+        {
+          "name": "Venue website",
+          "domains": [],
+          "roles": [
+            "current_facts"
+          ],
+          "access": "host_permitted",
+          "reason": "Match Hauser Plads and check lunch service, seasonal menus and holiday notices."
+        }
+      ],
+      "notes": [
+        "For smørrebrød, check lunch service and holiday reopening before suggesting a visit."
+      ]
+    },
+    "NO:oslo": {
+      "name": "Oslo",
+      "reviewed_on": "2026-12-31",
+      "sources": [
+        {
+          "name": "Tripadvisor Norway",
+          "domains": [
+            "no.tripadvisor.com"
+          ],
+          "roles": [
+            "local_opinion"
+          ],
+          "access": "search_or_user_content",
+          "reason": "Compare Norwegian visits on julemat, service and seating; reports disagree."
+        },
+        {
+          "name": "Aftenposten Vink",
+          "domains": [
+            "vink.aftenposten.no"
+          ],
+          "roles": [
+            "quality"
+          ],
+          "access": "search_or_user_content",
+          "reason": "Erik Gulbrandsen separates atmosphere from food and service; use visible material."
+        },
+        {
+          "name": "Nettavisen",
+          "domains": [
+            "nettavisen.no"
+          ],
+          "roles": [
+            "quality"
+          ],
+          "access": "search_or_user_content",
+          "reason": "Heidi Schei Lilleås reports specific dishes and preparation; recheck older prices."
+        },
+        {
+          "name": "Venue website",
+          "domains": [],
+          "roles": [
+            "current_facts"
+          ],
+          "access": "host_permitted",
+          "reason": "Match Parkveien 12 and verify kitchen service separately from late bar hours."
+        }
+      ],
+      "notes": [
+        "For a late meal, confirm kitchen cutoff rather than treating bar closing time as food service."
+      ]
+    },
+    "IT:milan": {
+      "name": "Milan",
+      "reviewed_on": "2026-12-31",
+      "sources": [
+        {
+          "name": "Sluurpy",
+          "domains": [
+            "sluurpy.it"
+          ],
+          "roles": [
+            "local_opinion"
+          ],
+          "access": "search_or_user_content",
+          "reason": "Italian visit excerpts distinguish risotto, cotoletta and cost; imported Google reviews are not independent duplicates."
+        },
+        {
+          "name": "Tripadvisor",
+          "domains": [
+            "tripadvisor.com"
+          ],
+          "roles": [
+            "local_opinion"
+          ],
+          "access": "search_or_user_content",
+          "reason": "Match Santa Marta 11; translated Italian reviews provide dish and pacing leads, not local consensus."
+        },
+        {
+          "name": "Passione Gourmet Milano",
+          "domains": [
+            "milano.passionegourmet.it"
+          ],
+          "roles": [
+            "quality"
+          ],
+          "access": "search_or_user_content",
+          "reason": "Milan resident Alessandra Vittoria Pegrassi covers traditional dishes; the inspected visit is from 2022."
+        },
+        {
+          "name": "Luciano Pignataro Wine Blog",
+          "domains": [
+            "lucianopignataro.it"
+          ],
+          "roles": [
+            "quality"
+          ],
+          "access": "search_or_user_content",
+          "reason": "Lorenzo Allori describes Ratanà risotto and ossobuco; historical criticism, not a current menu."
+        },
+        {
+          "name": "Venue website",
+          "domains": [
+            "ratana.it"
+          ],
+          "roles": [
+            "current_facts"
+          ],
+          "access": "host_permitted",
+          "reason": "Check the active venue domain, exact address and dated notices; Ratanà is an official example."
+        }
+      ],
+      "notes": [
+        "Match the street before using a trattoria review, and recheck holiday or address-change notices."
+      ]
+    },
+    "CH:geneva": {
+      "name": "Geneva",
+      "reviewed_on": "2026-12-31",
+      "sources": [
+        {
+          "name": "Tripadvisor France",
+          "domains": [
+            "tripadvisor.fr"
+          ],
+          "roles": [
+            "local_opinion"
+          ],
+          "access": "search_or_user_content",
+          "reason": "French-language fondue and noise reports disagree; distinguish original French from machine translation."
+        },
+        {
+          "name": "GaultMillau Switzerland",
+          "domains": [
+            "gaultmillau.ch"
+          ],
+          "roles": [
+            "quality"
+          ],
+          "access": "search_or_user_content",
+          "reason": "Nouhad Monpays compares Geneva fondue addresses; article prices require current checks."
+        },
+        {
+          "name": "Bythelake",
+          "domains": [
+            "bythelake.ch"
+          ],
+          "roles": [
+            "quality"
+          ],
+          "access": "search_or_user_content",
+          "reason": "French first-hand regional commentary on fondue and setting; older hours and prices are historical."
+        },
+        {
+          "name": "Venue website",
+          "domains": [
+            "cafedusoleil.ch"
+          ],
+          "roles": [
+            "current_facts"
+          ],
+          "access": "host_permitted",
+          "reason": "Match Petit-Saconnex and check café versus kitchen hours and evening-only dishes."
+        }
+      ],
+      "notes": [
+        "For fondue, check kitchen hours and whether a quieter room suits the occasion."
+      ]
+    },
+    "IE:dublin": {
+      "name": "Dublin",
+      "reviewed_on": "2026-12-31",
+      "sources": [
+        {
+          "name": "Tripadvisor Ireland",
+          "domains": [
+            "tripadvisor.ie"
+          ],
+          "roles": [
+            "local_opinion"
+          ],
+          "access": "search_or_user_content",
+          "reason": "Compare dated coddle, pint and lounge reports; mixed visitor and self-described resident accounts."
+        },
+        {
+          "name": "The Infatuation Dublin",
+          "domains": [
+            "theinfatuation.com"
+          ],
+          "roles": [
+            "quality"
+          ],
+          "access": "search_or_user_content",
+          "reason": "Jake Missing distinguishes the Gravediggers dining room from the bar; visitor-facing criticism."
+        },
+        {
+          "name": "The Irish Times",
+          "domains": [
+            "irishtimes.com"
+          ],
+          "roles": [
+            "quality"
+          ],
+          "access": "search_or_user_content",
+          "reason": "Aoife McElwain explains Dublin coddle through local interviews; historical context, visible text only."
+        },
+        {
+          "name": "Venue website",
+          "domains": [
+            "isabellafinn99.wixsite.com"
+          ],
+          "roles": [
+            "current_facts"
+          ],
+          "access": "host_permitted",
+          "reason": "Check Ciaran’s Kitchen at Prospect Square separately from pub hours and holiday food closures."
+        }
+      ],
+      "notes": [
+        "A pub being open does not mean its kitchen is serving; check the lounge and day of service."
+      ]
+    },
+    "ES:barcelona": {
+      "name": "Barcelona",
+      "reviewed_on": "2026-12-31",
+      "sources": [
+        {
+          "name": "Verema",
+          "domains": [
+            "verema.com"
+          ],
+          "roles": [
+            "local_opinion"
+          ],
+          "access": "search_or_user_content",
+          "reason": "Spanish first-hand meals discuss dishes, wine and value; small, unevenly dated sample."
+        },
+        {
+          "name": "Time Out Barcelona",
+          "domains": [
+            "timeout.cat"
+          ],
+          "roles": [
+            "quality"
+          ],
+          "access": "search_or_user_content",
+          "reason": "Ricard Martín and Mireia Font describe Catalan dishes and dining rooms; refresh practical details."
+        },
+        {
+          "name": "El Nacional La Gourmeteria",
+          "domains": [
+            "elnacional.cat"
+          ],
+          "roles": [
+            "quality"
+          ],
+          "access": "search_or_user_content",
+          "reason": "Víctor Antich reports in Catalan on traditional cooking; older prices are historical."
+        },
+        {
+          "name": "Venue website",
+          "domains": [
+            "culleretes.com"
+          ],
+          "roles": [
+            "current_facts"
+          ],
+          "access": "host_permitted",
+          "reason": "Match Quintana 5 and check dinner days, service windows and holiday notices."
+        }
+      ],
+      "notes": [
+        "Check the actual dinner days before treating a lunch restaurant as an evening option."
+      ]
+    },
+    "ES:madrid": {
+      "name": "Madrid",
+      "reviewed_on": "2026-12-31",
+      "sources": [
+        {
+          "name": "Tripadvisor Spain",
+          "domains": [
+            "tripadvisor.es"
+          ],
+          "roles": [
+            "local_opinion"
+          ],
+          "access": "search_or_user_content",
+          "reason": "Spanish visits compare tortilla, crowds and counter seating; no inferred local consensus."
+        },
+        {
+          "name": "Verema",
+          "domains": [
+            "verema.com",
+            "edge.verema.com"
+          ],
+          "roles": [
+            "local_opinion"
+          ],
+          "access": "search_or_user_content",
+          "reason": "Old first-hand tortilla discussion is a preparation lead; obsolete hours must not be reused."
+        },
+        {
+          "name": "Guía Repsol",
+          "domains": [
+            "guiarepsol.com"
+          ],
+          "roles": [
+            "quality"
+          ],
+          "access": "search_or_user_content",
+          "reason": "Ramón Freixa’s Casa Dani lead and Antonella Ruggiero’s reported visit; recheck old prices."
+        },
+        {
+          "name": "Venue website",
+          "domains": [
+            "casadani.es"
+          ],
+          "roles": [
+            "current_facts"
+          ],
+          "access": "host_permitted",
+          "reason": "Match Ayala 28 in Mercado de la Paz; delivery availability does not establish dine-in hours."
+        }
+      ],
+      "notes": [
+        "Separate a crowded counter stop from a seated meal and verify dine-in hours independently of delivery."
+      ]
+    },
+    "HK:hong kong": {
+      "name": "Hong Kong",
+      "reviewed_on": "2026-12-31",
+      "sources": [
+        {
+          "name": "OpenRice 香港開飯喇",
+          "domains": [
+            "openrice.com"
+          ],
+          "roles": [
+            "local_opinion"
+          ],
+          "access": "search_or_user_content",
+          "reason": "Compare Cantonese dish and seating reports by branch; sampled review was public, but gated reviews and app actions remain out of scope."
+        },
+        {
+          "name": "r/HongKong",
+          "domains": [
+            "reddit.com"
+          ],
+          "roles": [
+            "local_opinion"
+          ],
+          "access": "search_or_user_content",
+          "reason": "Optional Cantonese noodle comparisons; sampled thread is older search evidence, not proof of current quality."
+        },
+        {
+          "name": "米芝蓮指南 · 香港",
+          "domains": [
+            "guide.michelin.com"
+          ],
+          "roles": [
+            "quality"
+          ],
+          "access": "search_or_user_content",
+          "reason": "Traditional Chinese inspector descriptions distinguish noodle texture and room fit at named branches."
+        },
+        {
+          "name": "Time Out 香港",
+          "domains": [
+            "timeout.com.hk"
+          ],
+          "roles": [
+            "quality"
+          ],
+          "access": "search_or_user_content",
+          "reason": "Local Chinese restaurant profiles add preparation detail; dated examples need current branch checks."
+        },
+        {
+          "name": "Venue website",
+          "domains": [],
+          "roles": [
+            "current_facts"
+          ],
+          "access": "host_permitted",
+          "reason": "Match Chinese name, floor and unit; distinguish Causeway Bay from airport branches and check service charges."
+        }
+      ],
+      "notes": [
+        "Check the building floor and branch before comparing noodles, queues or service charges."
+      ]
+    },
+    "CN:shanghai": {
+      "name": "Shanghai",
+      "reviewed_on": "2026-12-31",
+      "sources": [
+        {
+          "name": "携程美食",
+          "domains": [
+            "ctrip.com"
+          ],
+          "roles": [
+            "local_opinion"
+          ],
+          "access": "search_or_user_content",
+          "reason": "Read Chinese dish-level visits; filter hotel publicity and unrelated comments, and retain each review date."
+        },
+        {
+          "name": "大众点评",
+          "domains": [
+            "dianping.com"
+          ],
+          "roles": [
+            "local_opinion"
+          ],
+          "access": "search_or_user_content",
+          "reason": "Indexed photos and snippets are leads; full reviews, app prompts and access challenges were not traversed."
+        },
+        {
+          "name": "米其林指南 · 上海",
+          "domains": [
+            "guide.michelin.com"
+          ],
+          "roles": [
+            "quality"
+          ],
+          "access": "search_or_user_content",
+          "reason": "Chinese inspector reviews distinguish 江浙菜, lunch dim sum and seasonal specialties at the exact venue."
+        },
+        {
+          "name": "Venue website",
+          "domains": [],
+          "roles": [
+            "current_facts"
+          ],
+          "access": "host_permitted",
+          "reason": "Check the official street number, lunch/dinner split and current seasonal menu rather than copied listings."
+        }
+      ],
+      "notes": [
+        "Confirm 浦东 versus 浦西 and the lunch break before treating a nearby listing as convenient."
+      ]
+    },
+    "CN:beijing": {
+      "name": "Beijing",
+      "reviewed_on": "2026-12-31",
+      "sources": [
+        {
+          "name": "携程美食",
+          "domains": [
+            "ctrip.com"
+          ],
+          "roles": [
+            "local_opinion"
+          ],
+          "access": "search_or_user_content",
+          "reason": "Compare Chinese duck, noodle and room reports; detailed older visits and brief recent ratings have different evidential value."
+        },
+        {
+          "name": "大众点评",
+          "domains": [
+            "dianping.com"
+          ],
+          "roles": [
+            "local_opinion"
+          ],
+          "access": "search_or_user_content",
+          "reason": "Use permitted indexed excerpts or shared reviews; sampled mobile page could not be read and advertised app-only details."
+        },
+        {
+          "name": "米其林指南 · 北京",
+          "domains": [
+            "guide.michelin.com"
+          ],
+          "roles": [
+            "quality"
+          ],
+          "access": "search_or_user_content",
+          "reason": "Chinese inspector descriptions separate roast duck, regional cooking and setting; do not infer awards from old reviews."
+        },
+        {
+          "name": "Venue website",
+          "domains": [],
+          "roles": [
+            "current_facts"
+          ],
+          "access": "host_permitted",
+          "reason": "Match the district and hotel floor, then check the actual sitting, menu and portion options."
+        }
+      ],
+      "notes": [
+        "For a small party confirm duck portion and total meal cost; lunch closing does not imply afternoon service."
+      ]
+    },
+    "CN:shenzhen": {
+      "name": "Shenzhen",
+      "reviewed_on": "2026-12-31",
+      "sources": [
+        {
+          "name": "携程美食",
+          "domains": [
+            "ctrip.com"
+          ],
+          "roles": [
+            "local_opinion"
+          ],
+          "access": "search_or_user_content",
+          "reason": "Compare Chinese portion, value and service accounts; separate disclosed hotel relationships from independent visits."
+        },
+        {
+          "name": "OpenRice 大灣區",
+          "domains": [
+            "openrice.com"
+          ],
+          "roles": [
+            "local_opinion"
+          ],
+          "access": "search_or_user_content",
+          "reason": "Cantonese cross-border reports add menu detail; sampled outlet had one old review, not broad consensus or a current discount."
+        },
+        {
+          "name": "大众点评",
+          "domains": [
+            "dianping.com"
+          ],
+          "roles": [
+            "local_opinion"
+          ],
+          "access": "search_or_user_content",
+          "reason": "Public indexed dish photos are leads only; do not infer full review access, current prices or ratings from photo counts."
+        },
+        {
+          "name": "MICHELIN Guide · Shenzhen",
+          "domains": [
+            "guide.michelin.com"
+          ],
+          "roles": [
+            "quality"
+          ],
+          "access": "search_or_user_content",
+          "reason": "English inspector review covers Cantonese cooking and dim sum; pair with Chinese venue names and local accounts."
+        },
+        {
+          "name": "Venue website",
+          "domains": [],
+          "roles": [
+            "current_facts"
+          ],
+          "access": "host_permitted",
+          "reason": "Match 福田 and hotel floor; official weekday and weekend lunch starts differ."
+        }
+      ],
+      "notes": [
+        "Check weekday versus weekend dim-sum hours and the exact 福田 branch before crossing town."
+      ]
+    },
+    "CN:guangzhou": {
+      "name": "Guangzhou",
+      "reviewed_on": "2026-12-31",
+      "sources": [
+        {
+          "name": "携程美食",
+          "domains": [
+            "ctrip.com"
+          ],
+          "roles": [
+            "local_opinion"
+          ],
+          "access": "search_or_user_content",
+          "reason": "Chinese and Cantonese tea-house reports disagree on dim sum and value; older bills cannot establish current fees."
+        },
+        {
+          "name": "OpenRice 大灣區",
+          "domains": [
+            "openrice.com"
+          ],
+          "roles": [
+            "local_opinion"
+          ],
+          "access": "search_or_user_content",
+          "reason": "Use visible Cantonese/Chinese tea-house listings as a secondary route; sparse or gated reviews do not establish consensus."
+        },
+        {
+          "name": "大众点评",
+          "domains": [
+            "dianping.com"
+          ],
+          "roles": [
+            "local_opinion"
+          ],
+          "access": "search_or_user_content",
+          "reason": "Indexed snippets expose tea-house leads, but app prompts and masked addresses limit what can be established."
+        },
+        {
+          "name": "广州日报 · 大洋网",
+          "domains": [
+            "news.dayoo.com"
+          ],
+          "roles": [
+            "quality",
+            "discovery"
+          ],
+          "access": "search_or_user_content",
+          "reason": "Named local reporters compare tea-house practices and branch-specific charges; distinguish reporting from promotion."
+        },
+        {
+          "name": "Venue website",
+          "domains": [],
+          "roles": [
+            "current_facts"
+          ],
+          "access": "host_permitted",
+          "reason": "Confirm 茶市, tea/service fees and the exact restaurant within a hotel; loading shells do not verify hours."
+        }
+      ],
+      "notes": [
+        "Before 饮茶, check 茶位费, service charges and the actual dim-sum sitting at this branch."
+      ]
+    },
+    "CN:chongqing": {
+      "name": "Chongqing",
+      "reviewed_on": "2026-12-31",
+      "sources": [
+        {
+          "name": "携程美食",
+          "domains": [
+            "ctrip.com"
+          ],
+          "roles": [
+            "local_opinion"
+          ],
+          "access": "search_or_user_content",
+          "reason": "Read Chinese dish and setting reports by exact branch; a small, undated visible sample is not resident consensus."
+        },
+        {
+          "name": "马蜂窝",
+          "domains": [
+            "mafengwo.cn"
+          ],
+          "roles": [
+            "local_opinion"
+          ],
+          "access": "search_or_user_content",
+          "reason": "Chinese visitor reports add hotpot heat, queues and shop-size comparisons; review dates and resident status may be unclear."
+        },
+        {
+          "name": "大众点评",
+          "domains": [
+            "dianping.com"
+          ],
+          "roles": [
+            "local_opinion"
+          ],
+          "access": "search_or_user_content",
+          "reason": "Search excerpts or shared material only; sampled mobile page was unreadable and exposed app-limited details in search."
+        },
+        {
+          "name": "第1眼TV · 华龙网",
+          "domains": [
+            "cqnews.net"
+          ],
+          "roles": [
+            "discovery"
+          ],
+          "access": "search_or_user_content",
+          "reason": "Named local reporting locates food streets beyond tourist cores; festival and official promotion are leads, not independent taste rankings."
+        },
+        {
+          "name": "Venue website",
+          "domains": [],
+          "roles": [
+            "current_facts"
+          ],
+          "access": "host_permitted",
+          "reason": "Check the river bank, street and restaurant within the hotel; distinguish dining hours from last orders."
+        }
+      ],
+      "notes": [
+        "Check the river bank and last order; ask for the actual spice level or non-hotpot alternative when relevant."
+      ]
+    },
+    "US:seattle": {
+      "name": "Seattle",
+      "reviewed_on": "2026-12-31",
+      "sources": [
+        {
+          "name": "r/AskSeattle and r/Seattle",
+          "domains": [
+            "reddit.com"
+          ],
+          "roles": [
+            "local_opinion"
+          ],
+          "access": "search_or_user_content",
+          "reason": "Compare char, sauce and portions by neighborhood; distinguish Seattle from Mill Creek and Shoreline."
+        },
+        {
+          "name": "Tripadvisor",
+          "domains": [
+            "tripadvisor.com"
+          ],
+          "roles": [
+            "local_opinion"
+          ],
+          "access": "search_or_user_content",
+          "reason": "Secondary guest reports for the exact storefront; small or undated samples cannot establish current consensus."
+        },
+        {
+          "name": "The Infatuation Seattle",
+          "domains": [
+            "theinfatuation.com"
+          ],
+          "roles": [
+            "quality"
+          ],
+          "access": "search_or_user_content",
+          "reason": "Kayla Sager-Riley gives dish and counter-service detail; match the reviewed address."
+        },
+        {
+          "name": "Eater Seattle",
+          "domains": [
+            "seattle.eater.com"
+          ],
+          "roles": [
+            "quality",
+            "discovery"
+          ],
+          "access": "search_or_user_content",
+          "reason": "Compare neighborhood teriyaki styles and branch locations; the regional map extends beyond Seattle."
+        },
+        {
+          "name": "Venue website",
+          "domains": [],
+          "roles": [
+            "current_facts"
+          ],
+          "access": "host_permitted",
+          "reason": "Use the actual storefront menu and posted closing time over review-platform hours."
+        }
+      ],
+      "notes": [
+        "Check the exact teriyaki shop and kitchen cutoff; nearby names and regional branches are not interchangeable."
+      ]
+    },
+    "CA:vancouver": {
+      "name": "Vancouver",
+      "reviewed_on": "2026-12-31",
+      "sources": [
+        {
+          "name": "r/askvan",
+          "domains": [
+            "reddit.com"
+          ],
+          "roles": [
+            "local_opinion"
+          ],
+          "access": "search_or_user_content",
+          "reason": "Compare dim sum preparation and service style; separate Vancouver proper from Richmond and Burnaby."
+        },
+        {
+          "name": "Tripadvisor",
+          "domains": [
+            "tripadvisor.com"
+          ],
+          "roles": [
+            "local_opinion"
+          ],
+          "access": "search_or_user_content",
+          "reason": "Use branch-matched guest accounts for dishes and service; visitor reports do not establish local consensus."
+        },
+        {
+          "name": "The Infatuation Vancouver",
+          "domains": [
+            "theinfatuation.com"
+          ],
+          "roles": [
+            "quality"
+          ],
+          "access": "search_or_user_content",
+          "reason": "Shelley Mason describes downtown Kirin; the 2019 review needs current menu and price checks."
+        },
+        {
+          "name": "Venue website",
+          "domains": [],
+          "roles": [
+            "current_facts"
+          ],
+          "access": "host_permitted",
+          "reason": "Select the precise branch and dine-in menu; frozen retail products are a separate offering."
+        }
+      ],
+      "notes": [
+        "For dim sum, confirm the lunch service and cart versus menu format at the exact branch."
+      ]
+    },
+    "CA:toronto": {
+      "name": "Toronto",
+      "reviewed_on": "2026-12-31",
+      "sources": [
+        {
+          "name": "r/FoodToronto",
+          "domains": [
+            "reddit.com"
+          ],
+          "roles": [
+            "local_opinion"
+          ],
+          "access": "search_or_user_content",
+          "reason": "Compare repeat visits, portions and pacing; keep disagreement rather than declaring a citywide favorite."
+        },
+        {
+          "name": "OpenTable",
+          "domains": [
+            "opentable.ca",
+            "opentable.com"
+          ],
+          "roles": [
+            "local_opinion"
+          ],
+          "access": "search_or_user_content",
+          "reason": "Read individual dated diner accounts for noise and pacing; ignore AI summaries and ranking as quality proof."
+        },
+        {
+          "name": "Tastet Toronto",
+          "domains": [
+            "tastet.ca"
+          ],
+          "roles": [
+            "quality"
+          ],
+          "access": "search_or_user_content",
+          "reason": "Daniel Neuhaus reports on seasonal cooking, Ontario wine and service; distinguish interviews from diner accounts."
+        },
+        {
+          "name": "Venue website",
+          "domains": [],
+          "roles": [
+            "current_facts"
+          ],
+          "access": "host_permitted",
+          "reason": "Check holiday notices, service windows, seating format and the actual entrance before ordinary weekly hours."
+        }
+      ],
+      "notes": [
+        "Before a show, match the meal format to the available time and check holiday exceptions."
+      ]
+    },
+    "CA:montréal": {
+      "name": "Montréal",
+      "reviewed_on": "2026-12-31",
+      "sources": [
+        {
+          "name": "RestoMontreal",
+          "domains": [
+            "restomontreal.ca"
+          ],
+          "roles": [
+            "local_opinion"
+          ],
+          "access": "search_or_user_content",
+          "reason": "Read dated French diner text by address; imported Google reviews and platform summaries are not independent visits."
+        },
+        {
+          "name": "r/MTLFoodLovers",
+          "domains": [
+            "reddit.com"
+          ],
+          "roles": [
+            "local_opinion"
+          ],
+          "access": "search_or_user_content",
+          "reason": "Compare specific bistro dishes and occasion fit; English visitor-heavy threads complement French research."
+        },
+        {
+          "name": "Tastet",
+          "domains": [
+            "tastet.ca"
+          ],
+          "roles": [
+            "quality"
+          ],
+          "access": "search_or_user_content",
+          "reason": "Jean-Philippe Tastet covers French bistro classics and room character; verify current menus separately."
+        },
+        {
+          "name": "Venue website",
+          "domains": [],
+          "roles": [
+            "current_facts"
+          ],
+          "access": "host_permitted",
+          "reason": "Check the French menu, address and service window; confirm holiday or late-kitchen exceptions."
+        }
+      ],
+      "notes": [
+        "For a late bistro meal, check kitchen service and noise; an iconic room need not suit quiet conversation."
+      ]
+    },
+    "IL:tel aviv": {
+      "name": "Tel Aviv",
+      "reviewed_on": "2026-12-31",
+      "sources": [
+        {
+          "name": "איזי Easy",
+          "domains": [
+            "easy.co.il"
+          ],
+          "roles": [
+            "local_opinion"
+          ],
+          "access": "search_or_user_content",
+          "reason": "Seek Hebrew dish, portion and service accounts; separate native comments from aggregated external ratings."
+        },
+        {
+          "name": "וואלה אוכל Walla Food",
+          "domains": [
+            "food.walla.co.il"
+          ],
+          "roles": [
+            "quality"
+          ],
+          "access": "search_or_user_content",
+          "reason": "Avi Efrati gives a concrete market-restaurant review; older dish and price observations need refresh."
+        },
+        {
+          "name": "אפרת אנזל Efrat Enzel",
+          "domains": [
+            "efratenzel.com"
+          ],
+          "roles": [
+            "quality"
+          ],
+          "access": "search_or_user_content",
+          "reason": "Hebrew specialist accounts help assess wine and informal seating; undated descriptions need current confirmation."
+        },
+        {
+          "name": "Venue-managed Ontopo pages",
+          "domains": [
+            "ontopo.com"
+          ],
+          "roles": [
+            "current_facts"
+          ],
+          "access": "host_permitted",
+          "reason": "Match Hebrew and English address, daily menu and kitchen breaks; availability does not prove food quality."
+        }
+      ],
+      "notes": [
+        "Near Carmel Market, check the kitchen break and current dishes separately from market or bar hours."
+      ]
+    },
+    "AE:dubai": {
+      "name": "Dubai",
+      "reviewed_on": "2026-12-31",
+      "sources": [
+        {
+          "name": "r/dubai",
+          "domains": [
+            "reddit.com"
+          ],
+          "roles": [
+            "local_opinion"
+          ],
+          "access": "search_or_user_content",
+          "reason": "Compare grill styles and neighborhoods; older broad recommendation threads are leads, not fresh visit consensus."
+        },
+        {
+          "name": "Tripadvisor",
+          "domains": [
+            "tripadvisor.com",
+            "ar.tripadvisor.com"
+          ],
+          "roles": [
+            "local_opinion"
+          ],
+          "access": "search_or_user_content",
+          "reason": "English and Arabic-language excerpts add guest disagreement; translations and duplicate listings are not independent visits."
+        },
+        {
+          "name": "What’s On Dubai",
+          "domains": [
+            "whatson.ae"
+          ],
+          "roles": [
+            "quality"
+          ],
+          "access": "search_or_user_content",
+          "reason": "Manaal Fatimah reports a specific grill meal; refresh hours and prices from older reviews."
+        },
+        {
+          "name": "Visit Dubai بالعربية",
+          "domains": [
+            "visitdubai.com"
+          ],
+          "roles": [
+            "discovery"
+          ],
+          "access": "search_or_user_content",
+          "reason": "Arabic tourism coverage helps identify the neighborhood and venue; promotion is not independent taste evidence."
+        },
+        {
+          "name": "Venue website or linked hosted page",
+          "domains": [],
+          "roles": [
+            "current_facts"
+          ],
+          "access": "host_permitted",
+          "reason": "Match the Bur Dubai contact details and split service; check Friday and holiday exceptions."
+        }
+      ],
+      "notes": [
+        "In Bur Dubai, check split lunch and dinner service and Friday exceptions before heading to a grill."
+      ]
+    },
+    "MY:kuala lumpur": {
+      "name": "Kuala Lumpur",
+      "reviewed_on": "2026-12-31",
+      "sources": [
+        {
+          "name": "Lowyat.NET",
+          "domains": [
+            "forum.lowyat.net"
+          ],
+          "roles": [
+            "local_opinion"
+          ],
+          "access": "search_or_user_content",
+          "reason": "Malay/English dish comparisons; discount old visits, banter and unsupported popularity claims."
+        },
+        {
+          "name": "Burpple KL",
+          "domains": [
+            "burpple.com"
+          ],
+          "roles": [
+            "local_opinion"
+          ],
+          "access": "search_or_user_content",
+          "reason": "Named dish reports and repeat visits; refresh older examples and separate Petaling Jaya from KL."
+        },
+        {
+          "name": "PTT Food",
+          "domains": [
+            "ptt.cc"
+          ],
+          "roles": [
+            "local_opinion"
+          ],
+          "access": "search_or_user_content",
+          "reason": "Chinese visitor meal reports supplement local voices; a travel report is not resident consensus."
+        },
+        {
+          "name": "SETHLUI Malaysia",
+          "domains": [
+            "sethlui.com"
+          ],
+          "roles": [
+            "quality"
+          ],
+          "access": "search_or_user_content",
+          "reason": "Iman Sofia and local writers compare dishes and setting; distinguish visits from promotions."
+        },
+        {
+          "name": "Venue website",
+          "domains": [],
+          "roles": [
+            "current_facts"
+          ],
+          "access": "host_permitted",
+          "reason": "Check exact branch, menu and seating charges; merchant takeaway prices do not establish dine-in prices."
+        }
+      ],
+      "notes": [
+        "Keep Petaling Jaya separate from KL proper; check air-conditioned seating charges when relevant."
+      ]
+    },
+    "VN:ho chi minh city": {
+      "name": "Ho Chi Minh City",
+      "reviewed_on": "2026-12-31",
+      "sources": [
+        {
+          "name": "Foody",
+          "domains": [
+            "foody.vn"
+          ],
+          "roles": [
+            "local_opinion"
+          ],
+          "access": "search_or_user_content",
+          "reason": "Search Vietnamese dish and address; compare dated dine-in reports and separate delivery feedback."
+        },
+        {
+          "name": "HappyCow",
+          "domains": [
+            "happycow.net"
+          ],
+          "roles": [
+            "local_opinion"
+          ],
+          "access": "search_or_user_content",
+          "reason": "Vegetarian guest detail and closure leads; old reviews cannot establish a relocated branch or vegan suitability."
+        },
+        {
+          "name": "Dân trí",
+          "domains": [
+            "dantri.com.vn"
+          ],
+          "roles": [
+            "quality"
+          ],
+          "access": "search_or_user_content",
+          "reason": "Mộc Khải reports venue visits and owner interviews; article prices remain dated examples."
+        },
+        {
+          "name": "MICHELIN Guide Vietnam",
+          "domains": [
+            "guide.michelin.com"
+          ],
+          "roles": [
+            "quality"
+          ],
+          "access": "search_or_user_content",
+          "reason": "Specialist dish context and named-venue reporting; do not infer current awards or hours from old articles."
+        },
+        {
+          "name": "Venue website",
+          "domains": [],
+          "roles": [
+            "current_facts"
+          ],
+          "access": "host_permitted",
+          "reason": "Read Vietnamese branch notices, street numbers and menu format; resolve moves and inconsistent addresses."
+        }
+      ],
+      "notes": [
+        "Match the street number and current branch; old district labels and relocated venues need a fresh check."
+      ]
+    },
+    "IN:delhi": {
+      "name": "Delhi",
+      "reviewed_on": "2026-12-31",
+      "sources": [
+        {
+          "name": "Hungry Onion",
+          "domains": [
+            "hungryonion.org"
+          ],
+          "roles": [
+            "local_opinion"
+          ],
+          "access": "search_or_user_content",
+          "reason": "Detailed meal comparisons with replies; Delhi examples checked are historical visitor reports, not current consensus."
+        },
+        {
+          "name": "Tripadvisor",
+          "domains": [
+            "tripadvisor.com"
+          ],
+          "roles": [
+            "local_opinion"
+          ],
+          "access": "search_or_user_content",
+          "reason": "Use dated dish-specific guest reports; reject wrong-business reviews and reconcile addresses before reuse."
+        },
+        {
+          "name": "Delhi Food Walks",
+          "domains": [
+            "blog.delhifoodwalks.com"
+          ],
+          "roles": [
+            "quality"
+          ],
+          "access": "search_or_user_content",
+          "reason": "Local specialist food writing with concrete dishes; a tour operator blog, with older examples requiring refresh."
+        },
+        {
+          "name": "HerZindagi Hindi",
+          "domains": [
+            "herzindagi.com"
+          ],
+          "roles": [
+            "discovery"
+          ],
+          "access": "search_or_user_content",
+          "reason": "Shadma Muskan offers Hindi neighborhood and dish leads; a roundup does not establish a recent visit."
+        },
+        {
+          "name": "Venue website",
+          "domains": [],
+          "roles": [
+            "current_facts"
+          ],
+          "access": "host_permitted",
+          "reason": "Match the original branch and check dish service windows separately from general opening hours."
+        }
+      ],
+      "notes": [
+        "For Old Delhi nihari, verify the dish service window and exact branch before planning a morning visit."
+      ]
+    },
+    "KR:busan": {
+      "name": "Busan",
+      "reviewed_on": "2026-12-31",
+      "sources": [
+        {
+          "name": "뽈레 Polle",
+          "domains": [
+            "polle.com"
+          ],
+          "roles": [
+            "local_opinion"
+          ],
+          "access": "search_or_user_content",
+          "reason": "Hangul branch-specific accounts compare broth, meat cuts and repeat visits; queue reports vary."
+        },
+        {
+          "name": "Naver Blogs",
+          "domains": [
+            "blog.naver.com",
+            "m.blog.naver.com"
+          ],
+          "roles": [
+            "local_opinion"
+          ],
+          "access": "search_or_user_content",
+          "reason": "Read detailed Korean meals and branch comparisons; check visit date and sponsorship disclosure."
+        },
+        {
+          "name": "미쉐린 가이드 부산",
+          "domains": [
+            "guide.michelin.com"
+          ],
+          "roles": [
+            "quality"
+          ],
+          "access": "search_or_user_content",
+          "reason": "아영 강 and guide inspectors explain broth styles and meal restrictions; confirm current branch facts."
+        },
+        {
+          "name": "Venue website",
+          "domains": [],
+          "roles": [
+            "current_facts"
+          ],
+          "access": "host_permitted",
+          "reason": "Check 본점 versus branches, published hours and queue notices; an unloaded widget supplies no live wait."
+        }
+      ],
+      "notes": [
+        "Check the exact branch, 혼밥 restrictions and 브레이크타임; published opening hours do not predict the queue."
+      ]
+    },
+    "AE:abu dhabi": {
+      "name": "Abu Dhabi",
+      "reviewed_on": "2026-12-31",
+      "sources": [
+        {
+          "name": "r/abudhabi",
+          "domains": [
+            "reddit.com"
+          ],
+          "roles": [
+            "local_opinion"
+          ],
+          "access": "search_or_user_content",
+          "reason": "Compare Emirati cooking with generic Arabic grills; older short recommendations are leads, not current consensus."
+        },
+        {
+          "name": "Experience Abu Dhabi guest reviews",
+          "domains": [
+            "visitabudhabi.ae"
+          ],
+          "roles": [
+            "local_opinion",
+            "discovery"
+          ],
+          "access": "search_or_user_content",
+          "reason": "Arabic Al Mrzab guest excerpts add dish and seating leads; tourism copy and imported reviews are separate evidence."
+        },
+        {
+          "name": "MICHELIN Guide Abu Dhabi",
+          "domains": [
+            "guide.michelin.com"
+          ],
+          "roles": [
+            "quality"
+          ],
+          "access": "search_or_user_content",
+          "reason": "Inspector accounts distinguish Al Mrzab home-style cooking from modern Emirati Erth; awards do not transfer."
+        },
+        {
+          "name": "Venue website",
+          "domains": [
+            "erthrestaurant.ae"
+          ],
+          "roles": [
+            "current_facts"
+          ],
+          "access": "host_permitted",
+          "reason": "Match Erth Al Hosn, not the hotel; conflicting weekend hours require confirmation."
+        }
+      ],
+      "notes": [
+        "Check the exact Abu Dhabi venue and meal window; Erth Al Hosn publishes conflicting weekend opening times."
+      ]
+    },
+    "SA:riyadh": {
+      "name": "Riyadh",
+      "reviewed_on": "2026-12-31",
+      "sources": [
+        {
+          "name": "Restaurant Guru diner excerpts",
+          "domains": [
+            "restaurantguru.com",
+            "ar.restaurantguru.com"
+          ],
+          "roles": [
+            "local_opinion"
+          ],
+          "access": "search_or_user_content",
+          "reason": "Arabic Najd Village visits disagree on food, portions and value; imported Google reports are not new independent samples."
+        },
+        {
+          "name": "r/SaudiForSaudis",
+          "domains": [
+            "reddit.com"
+          ],
+          "roles": [
+            "local_opinion"
+          ],
+          "access": "search_or_user_content",
+          "reason": "Arabic dish questions broaden Riyadh leads; short praise without a branch or visit is weak evidence."
+        },
+        {
+          "name": "Gault&Millau Saudi Arabia",
+          "domains": [
+            "sa.gaultmillau.com"
+          ],
+          "roles": [
+            "quality"
+          ],
+          "access": "search_or_user_content",
+          "reason": "The 2026 Najd Village review describes shared platters and floor seating; its broad address needs branch matching."
+        },
+        {
+          "name": "Venue website",
+          "domains": [
+            "najdvillage.com"
+          ],
+          "roles": [
+            "current_facts"
+          ],
+          "access": "host_permitted",
+          "reason": "Arabic contact page separates branches but contains conflicting hours; check the selected branch and Friday service."
+        }
+      ],
+      "notes": [
+        "Match the Najd Village branch and confirm floor seating, platter portions and Friday hours before choosing."
+      ]
+    },
+    "QA:doha": {
+      "name": "Doha",
+      "reviewed_on": "2026-12-31",
+      "sources": [
+        {
+          "name": "r/qatar",
+          "domains": [
+            "reddit.com"
+          ],
+          "roles": [
+            "local_opinion"
+          ],
+          "access": "search_or_user_content",
+          "reason": "Self-described resident breakfast visits identify Shay Al Shomous dishes; older accounts do not establish current hours."
+        },
+        {
+          "name": "Top-Rated diner excerpts",
+          "domains": [
+            "top-rated.online"
+          ],
+          "roles": [
+            "local_opinion"
+          ],
+          "access": "search_or_user_content",
+          "reason": "Arabic and English guest text compares karak, regag and service; imported reviews and missing visit dates limit consensus."
+        },
+        {
+          "name": "Visit Qatar · Rachel Morris",
+          "domains": [
+            "visitqatar.com"
+          ],
+          "roles": [
+            "quality",
+            "discovery"
+          ],
+          "access": "search_or_user_content",
+          "reason": "Named local food writer provides Arabic Souq Waqif and shawarma guidance; tourism-hosted reporting is not an independent award."
+        },
+        {
+          "name": "Venue website",
+          "domains": [
+            "parisarestaurants.com"
+          ],
+          "roles": [
+            "current_facts"
+          ],
+          "access": "host_permitted",
+          "reason": "Parisa locations distinguish Souq Waqif from Sharq Village and Al Messila service windows."
+        }
+      ],
+      "notes": [
+        "Check the precise Souq Waqif outlet and service window; do not transfer hotel-branch hours to the souq."
+      ]
+    },
+    "JO:amman": {
+      "name": "Amman",
+      "reviewed_on": "2026-12-31",
+      "sources": [
+        {
+          "name": "Wanderlog diner excerpts",
+          "domains": [
+            "wanderlog.com"
+          ],
+          "roles": [
+            "local_opinion"
+          ],
+          "access": "search_or_user_content",
+          "reason": "Arabic and English Sufra guest reports disagree on dishes and value; imported Google text is not independent consensus."
+        },
+        {
+          "name": "r/Amman",
+          "domains": [
+            "reddit.com"
+          ],
+          "roles": [
+            "local_opinion"
+          ],
+          "access": "search_or_user_content",
+          "reason": "Local-claiming replies suggest Jordanian dishes; visitor questions and short praise need recent branch evidence."
+        },
+        {
+          "name": "Jordan News · Zeid Odeh",
+          "domains": [
+            "jordannews.jo"
+          ],
+          "roles": [
+            "quality"
+          ],
+          "access": "search_or_user_content",
+          "reason": "A dated Sufra meal critiques soup sourness and arayes texture; the 2022 review cannot establish current dishes or prices."
+        },
+        {
+          "name": "Venue website",
+          "domains": [
+            "romerogroup.jo"
+          ],
+          "roles": [
+            "current_facts"
+          ],
+          "access": "host_permitted",
+          "reason": "Match Sufra at Jabal Amman building 26 and check current menu, hours and outdoor seating."
+        }
+      ],
+      "notes": [
+        "For Sufra in Jabal Amman, verify the daily dish and garden seating rather than assuming year-round terrace service."
       ]
     }
   },

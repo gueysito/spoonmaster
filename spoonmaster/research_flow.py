@@ -42,17 +42,18 @@ TARGETS = {
     "items": STRING,
     "minItems": 1,
     "maxItems": 12,
-    "description": "Exact public search queries or page URLs planned for native Hermes tools.",
+    "description": "Optional public search queries or page URLs planned for native Hermes tools.",
 }
 START = schema(
     "spoon_dine",
     (
         "For questions about one restaurant, set venue to its name or clues. Location and "
         "meal are optional then. For discovery, start with the stated area and intent "
-        "(meal), plus targets for initial native searches. Ask only for essential missing context. "
+        "(meal). Ask only for essential missing context. "
         "Include city and country_code when clear. Use local-language queries from the start. "
         "Use transcribed speech like text. No personal details in public queries. "
-        "If targets are missing, declare via spoon_research. "
+        "Native web_search/web_extract and research_search/research_read calls in the active "
+        "turn are captured automatically; no target pre-declaration via spoon_research is needed. "
         "Replace on changed intent. Cancel with action=cancel and request_id before acknowledging."
     ),
     {
@@ -76,10 +77,10 @@ START = schema(
 RESEARCH = schema(
     "spoon_research",
     (
-        "Declare additional targets before native searches or reads, or get source IDs and URLs "
-        "for this request. Resume unfinished requests by ID. Start a new "
-        "spoon_dine after presentation. Previously declared "
-        "targets remain active. Already surfaced URLs need no declaration. Never executes tools."
+        "Inspect captured evidence_ids and URLs or resume an unfinished request across turns by "
+        "ID. Native web_search/web_extract and research_search/research_read calls in the active "
+        "turn are captured automatically without pre-declaring targets. Optional targets remain "
+        "planning hints. Start a new spoon_dine after presentation. Never executes tools."
     ),
     {
         "request_id": STRING,
@@ -155,17 +156,25 @@ PRESENT = schema(
     (
         "For venue inquiries give the subject first. Use closed for permanent closures, "
         "temporary for a break or night off. Only then offer a verified nearby published_open "
-        "alternative with address and explain proximity. Rank up to three discovery picks. "
+        "alternative with address and explain proximity. Commit confidently to up to 3 distinct "
+        "discovery picks backed by evidence. Never pad the list. "
         "Include actual rejections and gaps for /why. Lead with personal fit, including "
-        "drinks or atmosphere. In food give one or two independently praised dishes or drinks. "
+        "drinks or atmosphere. In food make concrete calls for one or two independently praised "
+        "dishes or drinks. Never hedge with 'don't take my word for it' or 'treat as a lead'. "
         "Include branch address, approximate price with currency and basis, local hours for the "
         "requested time, and only material caveats. Omit unsupported details. Never promise "
         "allergy safety. Mark closures and conflicts. Hard distance limits need verified distance. "
         "For each venue use a short exact quote and its URL for that branch, or evidence_id "
         "and source_index from spoon_research. Keep quotes verbatim in their source language. "
         "Write display fields, unknowns and coverage in the user's language. "
-        "Mention uncertain hours and requested needs in that language. "
-        "No extra citation lookups."
+        "State specific unconfirmed details, such as hours or price, in one short phrase without "
+        "weakening the recommendation. Preserve unverified requested needs. With unavailable "
+        "web_extract or a search-only backend, use web_search snippets and citations after a few "
+        "parallel searches and call spoon_present promptly. No extra citation lookups. "
+        "Finish in 1-2 parallel search/extract rounds total, roughly 2-4 tool calls max. "
+        "Call spoon_present immediately once strong picks and dish evidence are available. "
+        "Do not run third or fourth follow-up rounds for minor gaps such as exact holiday hours; "
+        "state the remaining gap briefly and present."
     ),
     {
         "request_id": STRING,
@@ -194,6 +203,25 @@ def public_url(url):
 
 def normal(value):
     return " ".join(value.replace("\\n", "\n").replace("\\t", "\t").casefold().split())
+
+
+def citation_url(url):
+    """Ignore only trailing path slashes, preserving host, query and fragment identity."""
+    parts = urlsplit(url)
+    return parts._replace(path=parts.path.rstrip("/")).geturl()
+
+
+def prompt_profile(profile):
+    """Keep taste meaning in context and the full profile in request revision checks."""
+    if not profile or not profile.get("enabled"):
+        return None
+    return {
+        "enabled": True,
+        "prefs": [
+            {key: pref[key] for key in ("item", "kind", "polarity", "scope", "context")}
+            for pref in profile["prefs"]
+        ],
+    }
 
 
 def failed(value):
@@ -435,7 +463,7 @@ class ResearchFlow:
                 "request": args,
                 **({"my_places": saved} if saved else {}),
                 "current_utc": datetime.now(timezone.utc).isoformat(),
-                "taste_profile": profile if profile and profile.get("enabled") else None,
+                "taste_profile": prompt_profile(profile),
                 "source_priorities": priorities,
                 "instruction": DINING_GUIDANCE + (VENUE_GUIDANCE if args.get("venue") else ""),
             },
@@ -475,16 +503,9 @@ class ResearchFlow:
                 else:
                     if turn_id != record["turn_id"] or turn_id != self.turns.get(session_id):
                         return
-                    allowed = record["targets"].copy()
                     if tool_name in ("web_extract", "research_read"):
-                        for evidence in record["evidence"].values():
-                            allowed.update(evidence["sources"])
                         if not all(public_url(t) for t in targets):
                             return
-                        if not allowed.issuperset(targets):
-                            return
-                    elif normal(targets[0]) not in {normal(query) for query in allowed}:
-                        return
                 party = self.party_context(session_id, record["id"])
                 record["calls"] += 1
                 record["native_calls"][tool_call_id] = {
@@ -558,7 +579,7 @@ class ResearchFlow:
                 return
 
     def research(self, args, session_id=None, **kwargs):
-        """Bind new public targets or return a compact index. Hermes alone runs tools."""
+        """Resume a request or return a compact source index. Hermes alone runs tools."""
         if (
             not isinstance(args, dict)
             or set(args) - set(RESEARCH["parameters"]["properties"])
@@ -682,16 +703,19 @@ class ResearchFlow:
                         normalized_quote = normal(quote) if isinstance(quote, str) else None
                         evidence = record["evidence"].get(citation.get("evidence_id"))
                         if "evidence_id" not in citation and public_url(citation.get("url")):
-                            evidence = next(
+                            match = next(
                                 (
-                                    e
+                                    (e, url)
                                     for e in record["evidence"].values()
-                                    if citation["url"] in e["sources"]
+                                    for url in e["sources"]
+                                    if citation_url(citation["url"]) == citation_url(url)
                                     and normalized_quote is not None
-                                    and normalized_quote in source_text(e, citation["url"])
+                                    and normalized_quote in source_text(e, url)
                                 ),
                                 None,
                             )
+                            if match:
+                                evidence, citation["url"] = match
                         if evidence and evidence["party"] != party:
                             raise ValueError("companions_changed")
                         if evidence and "source_index" in citation:
@@ -699,10 +723,23 @@ class ResearchFlow:
                             if type(index) is not int or not 1 <= index <= len(evidence["sources"]):
                                 raise ValueError("invalid_source_index")
                             resolved = list(evidence["sources"])[index - 1]
-                            if "url" in citation and citation["url"] != resolved:
-                                raise ValueError("conflicting_source_reference")
+                            if "url" in citation:
+                                if not public_url(citation["url"]) or citation_url(
+                                    citation["url"]
+                                ) != citation_url(resolved):
+                                    raise ValueError("conflicting_source_reference")
                             citation["url"] = resolved
                         quote, url = citation.get("quote"), citation.get("url")
+                        if evidence and public_url(url) and url not in evidence["sources"]:
+                            url = next(
+                                (
+                                    source
+                                    for source in evidence["sources"]
+                                    if citation_url(source) == citation_url(url)
+                                ),
+                                url,
+                            )
+                            citation["url"] = url
                         issue = None
                         if not evidence:
                             issue = "No matching source. Check the URL, quote or spoon_research ID."
@@ -754,16 +791,21 @@ class ResearchFlow:
                     raise ValueError("preferences_changed_restart_with_current_context")
                 result = render(args, record["request"])
                 record["result"] = args
-                record["pending_output"] = (self.turns.get(session_id), result)
+                record["pending_output"] = (
+                    self.turns.get(session_id),
+                    result,
+                    copy.deepcopy(party),
+                )
             return json.dumps(
                 {
                     "text": result,
                     "delivered": False,
+                    "cards_auto_attached": True,
                     "instruction": (
-                        "Show every pick in the user's language. Explain ? as unconfirmed "
-                        "and ⚠ as an unverified request constraint. "
-                        "Translate remaining labels and "
-                        "caveats as needed. Preserve names, uncertainty, numbers and Maps URLs."
+                        "The formatted recommendation cards are attached automatically after "
+                        "your reply. Respond with ONLY one short, confident takeaway sentence "
+                        "under 25 words in the user's language. Do NOT repeat the restaurant "
+                        "cards, details, or links."
                     ),
                 },
                 ensure_ascii=False,
@@ -778,7 +820,7 @@ class ResearchFlow:
             )
 
     def finish_output(self, response_text="", session_id=None, turn_id=None, **kwargs):
-        """Restore missing place links only for this turn; never hold global streaming."""
+        """Attach cards once for this context, repairing links if cards are already present."""
         if not isinstance(response_text, str) or not turn_id:
             return None
         with self.lock:
@@ -787,7 +829,8 @@ class ResearchFlow:
                 return None
             try:
                 record = self._get(session_id)
-                self.party_context(session_id, record["id"])
+                if self.party_context(session_id, record["id"]) != pending[2]:
+                    return None
             except (ValueError, TasteError):
                 return None
             pending = record.pop("pending_output", None)
@@ -801,6 +844,22 @@ class ResearchFlow:
                 return None
             if profile != record["profile"]:
                 return None
+            headings, maps = [], []
+            for line in pending[1].splitlines():
+                if line.startswith("**"):
+                    headings.append(line.strip())
+                if line.startswith("[Google Maps]("):
+                    maps.append(line.removeprefix("[Google Maps](").removesuffix(")"))
+            if not (
+                pending[1] in response_text
+                or any(heading in response_text for heading in headings)
+                or any(url in response_text for url in maps)
+            ):
+                return (
+                    response_text.rstrip() + "\n\n" + pending[1]
+                    if response_text.strip()
+                    else pending[1]
+                )
             additions, label = [], "Restaurant"
             for line in pending[1].splitlines():
                 if line.startswith("**"):
@@ -873,43 +932,43 @@ def place_block(item, request, prefix):
     venue = request.get("venue")
     lines = [f"**{prefix}{plain(item['name'])}**", plain(item["why"], 1500)]
     if item["food"]:
-        lines.append(plain(item["food"]))
+        lines.append(f"Order: {plain(item['food'], 400)}")
     if item["open_status"] == "closed":
         if item["caveat"]:
-            lines.append(plain(item["caveat"], 1500))
+            lines.append(f"Note: {plain(item['caveat'], 1500)}")
         return "  \n".join(lines)
     location = (
         (request.get("city") or request.get("location", "")) if venue else request["location"]
     )
     address = item["address"]
-    query = ", ".join(
-        filter(
-            None,
-            (
-                item["name"],
-                address,
-                location if normal(location) not in normal(address) else "",
-            ),
-        )
-    )
+    query_parts = [part for part in (item["name"], address) if part]
+    for segment in location.split(","):
+        segment = segment.strip()
+        if segment and not re.search(
+            r"(?<!\w)" + re.escape(normal(segment)) + r"(?!\w)", normal(", ".join(query_parts))
+        ):
+            query_parts.append(segment)
+    query = ", ".join(query_parts)
     params = {"api": 1, "query": query}
     if item.get("place_id"):
         params["query_place_id"] = item["place_id"]
     maps = "https://www.google.com/maps/search/?" + urlencode(params)
-    price = plain(item["price"]) if item["price"] else "💰 ?"
-    hours = plain(item["hours"]) if item["hours"] else "🕒 ?"
+    price = plain(item["price"], 400) if item["price"] else "Unconfirmed"
+    hours = plain(item["hours"], 400) if item["hours"] else "Unconfirmed"
     if (
         item["open_status"] == "unknown"
         and any(char.isdigit() for char in item["hours"])
-        and "?" not in hours
+        and "unconfirmed" not in hours.casefold()
     ):
-        hours += " (?)"
-    if not venue or item["price"] or item["hours"]:
-        lines.append(f"{price} · {hours}")
+        hours += " (unconfirmed)"
+    if not venue or item["price"]:
+        lines.append(f"Price: {price}")
+    if not venue or item["hours"]:
+        lines.append(f"Hours: {hours}")
     if item["caveat"]:
-        lines.append(plain(item["caveat"], 1500))
+        lines.append(f"Note: {plain(item['caveat'], 1500)}")
     if item["constraint_fit"] == "unknown" and request.get("constraints"):
-        lines.append("⚠ (?)")
+        lines.append("Check: Confirm your specific request directly with the venue.")
     if not venue or address or item.get("place_id"):
         lines.append(f"[Google Maps]({maps})")
     return "  \n".join(lines)

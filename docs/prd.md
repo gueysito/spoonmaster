@@ -50,7 +50,9 @@ using address/domain/phone/native-name context. Never average incompatible ratin
 or count copied recommendations as independent agreement.
 
 Source priorities apply across all cities. Bundled lists cover Japan, Thailand,
-Indonesia, Bangkok, Bali and [23 cities](source-ladders.md#city-roadmap).
+Indonesia and [54 city/area guides](source-ladders.md#city-roadmap), including
+Bangkok and Bali. The original 23-city Phase 2 batch remains dated 2026-12-21;
+29 regional additions were reviewed on 2026-12-31.
 Follow the [destination SOP](destination-sop.md) for additions. Prioritize
 specific first-hand discussion, independent expertise, verified branch facts
 and relevant local circumstances. No destination depends on Reddit.
@@ -117,7 +119,8 @@ The [next-version sequence](../TRACKER.md#next-version-sequence) follows D-025.
 The tracker records completion by phase.
 
 - T11 simplifies the reply and research path as described above.
-- T18 includes all 23 selected cities in this release, using sources beyond
+- T18 includes the original 23 selected Phase 2 cities and the 29-city regional
+  expansion approved on 2026-12-31, using sources beyond
   Google Places and HotPepper. Each needs specialized local references, dated evidence,
   neighborhood/cuisine context, permitted access and fresh examples with sources
   recorded for verification. See the [city list](source-ladders.md#city-roadmap).
