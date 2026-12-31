@@ -13,11 +13,12 @@ Estimates are hours of build time; reforecast when a task passes twice its estim
 | Destination guidance and review fixes | done | [SOP](docs/destination-sop.md) and [source checks](docs/community-checks.md). Inspected non-Reddit alternatives in 26 guides, 39 aliases and 19 Bali areas. A simulated denial retained only the independent result. Neon High review informed general prompts, Unicode and Tokyo lookup, Bali fallback, review dates and off-hours guidance. Private source keys preserved. Live provider access and ranking remain field checks. |
 | My Places and local review priorities | done | Existing profile tool and local storage. Registration tests cover branch saves, tags, moving, cross-session city recall, pause, export, removal and deletion. Taste service tests cover cross-diner isolation. Live conversational recall and ranking remain Phase 4 checks. |
 | Named restaurant questions | done | One brief answer from name or clues. For closures, seek a nearby chef connection first, then the closest local match. Model-free tests cover one result, a successor and no verified match. Live selection remains unverified. |
-| Phase 3 personalization | done | Three optional questions, feedback invitation, occasion-aware recommendations, familiar flavors and editable drafts with memory off. [Implementation and limits](CURRENT-STATE.md#phase-3). |
+| Phase 3 personalization | done | Three optional questions, feedback invitation, occasion-aware recommendations, familiar flavors and editable drafts with memory off. [Implementation and limits](CURRENT-STATE.md#phases-3-and-4). |
 | Phase 1 and 2 review corrections | done | Scoped search continuation, browser and native reads, branch numbers, city guidance and lookup, quiz resume and translated hours. See [verification](CURRENT-STATE.md#review-corrections). |
 | Phase 4 research fallback and recommendation voice | done | Guidance forbids terminal/code research and search-engine browser scrapes, limits targeted browsing to 1-2 venue/menu pages and directs search-only backends to snippets and prompt presentation. Presentation commits to supported picks with brief specific unknowns. Two focused regressions added; 152 local tests run with two host-only skips; Ruff format/lint, standards and diff checks pass. Telegram behavior and latency still need owner retesting. |
 | Phase 4 latency optimization | implemented | Active-turn native evidence needs no target declaration; cards attach after one short takeaway with duplicate/link repair; guidance starts with 1-2 parallel searches and limits browser fallback to one critical-fact call. Compact tastes preserve meaning and full internal revision checks. Synthetic Tokyo payload with 16 preferences: 9,994 → 7,636 bytes (24% smaller). Local verification: 161 tests, 159 pass and two host-only skips; Ruff format/lint, standards and diff checks pass. Isolated Hermes doctor/validate could not start because the local runtime has no committed dependency environment; temporary-root teardown passed. Live Telegram latency remains unverified. |
 | Phase 4 readable cards and shorter research | implemented | Word-boundary ellipses; labeled Order/Price/Hours/Note/Check lines; 400-character food/price/hours fields; readable unknowns; Maps query location deduplication. Dining and presentation guidance cap research at 1-2 parallel rounds, roughly 2-4 calls, with immediate presentation once picks and dish evidence are strong. Nine focused regressions added and translated-hours expectation updated. Local verification: 170 tests, 168 pass and two host-only skips; Ruff format/lint, standards and diff checks pass. CURRENT-STATE remains 40 non-blank lines. Disposable Hermes doctor/validate pass (eight tools, six hooks); the extra host suite has two import errors because the test interpreter lacks ruamel.yaml. Profile deletion encountered sandbox process-inspection denial; final temporary-root removal and independent absence check pass. Live channel formatting and model adherence remain field checks. |
+| Phase 4 final triaged fixes | implemented | Country flags and sparing card anchors, Maps repair, rejection-only candidates, bounded quote repair and compact schemas/guidance; V5 decision D-027 and T14 P1/P2 fixes. Verification and limits are recorded below. No commit, push, host update or new dependency. |
 
 [D-025](DECISIONS.md#d-025-help-people-decide-where-to-go-2026-12-21) replaces
 the earlier card brief and moves profile merging to a later release.
@@ -95,7 +96,7 @@ Local-pilot exposure; estimate 6 hours total, reforecast before exceeding 12 hou
 | T12 | Fresh install, failure cases, privacy controls | After all included features are complete, verify the current PRD and next-version scope on a clean throwaway profile: fresh install, feature flows, failure handling, privacy controls and required native checks; link final Telegram evidence from V1/V2 and record remaining limits | 8 | in progress | D-024: final acceptance follows new features, with affected regression checks throughout development. Historical evidence follows; it does not verify the next version. Reforecast for owner-approved D-018 repairs. Dining transaction, bounded web/map recovery, meal relevance, distinct brands, saved explanations, selectable onboarding, ride links and canonical delivery implemented. 219 tests run locally (one host-only skip). Live native six-choice onboarding completes and saves; same-session `/why` returns the real ledger even on source failure. Tokyo returns three distinct options. Follow-up fixes cover footprint bounds, cross-city crowd baseline, immediate duplicate-call reuse and safe geocoder limits. Code `49d02ed`: all 219 tests pass on Hermes 3.14.9; doctor/validate/scanner pass with 12 tools and 3 hooks. Bali outage recovery returns a Korean BBQ option with Maps/Grab/Gojek links. Both test profiles and roots are independently verified absent. Owner-reported repairs are complete for CLI retest; Telegram V2 and remaining release checks stay separate. |
 | T12b | Discovery latency and repeat-request consistency | Live same-area search returns map candidates; a second cuisine seconds later still gets cards; no cooldown error paths; timeouts classified | 2 | done | D-019. Client/server deadlines 45/30 s from measured 33 to 38 s responses; 10-minute recentered area cache; waiting cooldowns and locks; map query beside the web pass; parallel finalist page reads; 504/socket timeouts report `source_timeout`. 230 local tests pass (one host-only skip), Ruff/standards/diff-check pass. Live Shibuya: first discovery 37.8 s with 853 venues (failed at 15 s before), second cuisine 0.0 s from cache. Hermes host rerun pending. |
 | T13 | README disclosures and catalog entry draft | Disclose host delegation, storage and capabilities; match the catalog entry to the release commit | 1 | done | README disclosures and catalog entry prepared against the public release. The source-led runtime has no direct Overpass backend. |
-| T14 | Security review at the public boundary | Review the completed release candidate for identity/data isolation, consent/export/deletion, source-text injection, host/browser permissions, sensitive-data leaks, input/URL handling, bounded calls and dependencies; assess other applicable public-exposure risks; record findings, fixes, affected retests and residual limits; resolve release-blocking findings before owner acceptance | TBD before review | planned | D-024: owner chose a substantial review at the end of feature work, after final functional/channel checks and before T17. Reforecast the former 1h placeholder; no security review or safety claim is established by this planning update. |
+| T14 | Security review at the public boundary | Review the completed release candidate for identity/data isolation, consent/export/deletion, source-text injection, host/browser permissions, sensitive-data leaks, input/URL handling, bounded calls and dependencies; assess other applicable public-exposure risks; record findings, fixes, affected retests and residual limits; resolve release-blocking findings before owner acceptance | Triaged scope | in progress | Approved P1 stale browser/presentation and P2 incomplete export fixes implemented and locally retested on 2026-12-31. See [scope, findings and residual limits](#t14-triaged-public-boundary-review-2026-12-31). Final host/channel acceptance remains open; isolated Hermes startup is blocked by its missing committed dependency environment. |
 | T15 | Public visibility, license, catalog PR | Owner approval for each | 1 | done | Public MIT release. Hermes merged [catalog PR #153203](https://github.com/NousResearch/hermes-agent/pull/153203) on 2026-11-12 with version 0.1.0 at `20d0b11`. |
 | T16 | Demo video, X post, submission form | Owner records, posts and submits | 2 | done | Owner confirmed demo and form submission on 2026-11-11. |
 | T13b | Catalog browser permission fix | No browser proxy; native guarded execution with request-bound post-tool evidence; regression/native checks; corrected disclosures and catalog pin | 2 | done | D-023; published `4ef303a`, catalog commit `77f897f`, [reviewer reply](https://github.com/NousResearch/hermes-agent/pull/153203#issuecomment-6812561666). 124 local tests (two host-only skips), all 124 native tests, doctor/validate/scanner, Ruff/standards/diff and catalog validation pass; synthetic native hook-to-citation/blocked-result checks and cleanup verified. See T15 for admission. |
@@ -134,7 +135,7 @@ profile; saved tastes unchanged. Local suite has one host-only skip.
 | V2 | Do Telegram expandable quotes, `ask_choice` buttons and `tel:` links work? | Final-stage channel checks after new features; verify display, button actions and phone-link taps; retain text/visible-number fallbacks | planned |
 | V3 | SemVer value for `requires_hermes` | [v2026.9.24 package metadata](https://github.com/NousResearch/hermes-agent/blob/v2026.9.24/pyproject.toml): 0.21.5; manifest declares >=0.21.5. Installed-runtime compatibility passed T3; a pristine minimum-version matrix was not run. | done |
 | V4 | Permitted free sources beyond Google Places and HotPepper | T18 research: compare broader local/regional sources and APIs for credibility, freshness, coverage, free access, terms and attribution; those two providers are candidates, not the source boundary | done · [Access comparison](docs/source-ladders.md#access-and-attribution-comparison). Use existing permitted host tools. No new API, account or payment. |
-| V5 | Tabelog access for Japan | Retain Tabelog as a source. Review terms and permitted routes late in the release. No bypass or assumed direct access. | planned |
+| V5 | Tabelog access for Japan | D-027: owner approved optional discovery leads/links and user-pasted text only. No scraping or logged-in browser automation. Skip routine weather calls to protect latency. | done |
 | V6 | Host web tool names for `dispatch_tool` | `web_search` with `query` and `limit` verified from the installed schema; public dispatcher/response contract inspected at 2bd378ed1b8d. Live provider call remains unverified. | done |
 | V7 | Sharing between private installs | Revisit with T10 only if needed | postponed |
 
@@ -287,3 +288,60 @@ baseline, global dates, 25 guides and prior aliases are preserved.
 | Hong Kong and mainland China | Hong Kong, Shanghai, Beijing, Shenzhen, Guangzhou, Chongqing | integrated |
 | Middle East | Tel Aviv, Dubai, Abu Dhabi, Riyadh, Doha, Amman | integrated |
 | South and Southeast Asia and Korea | Kuala Lumpur, Ho Chi Minh City, Delhi, Busan | integrated |
+
+
+## T14 triaged public-boundary review (2026-12-31)
+
+Scope: approved Phase 4 fixes against local `main` baseline `35c94d4`, through the
+public `register()` tools/commands and passive hooks. Inspected request/task/turn
+binding, owner-derived private reads, export/pause/deletion, retained URL/quote
+validation, card hygiene, source instructions and catalog registration. Checked the
+applicable access, input and data sections of the canonical security checklist.
+This is a scoped code/regression review, not final release or live-agent acceptance.
+No remote host, credential store, provider account or paid scanner was accessed.
+
+- **P1, stale cross-turn/cross-task work:** a queued browser callback could retain
+  evidence after the conversation moved, and presentation lacked task/current-turn
+  validation before stamping output for the newer turn. Both native hooks now
+  require the active request/current turn when tracked, preserving untracked browser
+  compatibility. Presentation requires the same task and rejects any supplied
+  mismatched turn or moved tracked turn with `request_changed_or_expired`; pending
+  output is bound to the request turn. Explicit same-task resume remains available.
+- **P2, incomplete portability:** `/spoon export` previously omitted saved companions,
+  city lists and locale memory choice. It now includes these alongside tastes and
+  places, including paused data, using the direct command's verified owner and
+  existing validated stores. City-list reads and memory mode share a read-only
+  transaction. No schema migration, new write path or cross-owner enumeration.
+- **Retests:** `test_tracked_browser_calls_reject_cross_turn_and_cross_task_capture`,
+  `test_stale_present_rejects_other_task_or_turn_without_pending_output` and
+  `test_export_includes_all_saved_data_for_only_the_command_owner_even_when_paused`
+  cover late callbacks, explicit resume, wrong tasks/turns, absent optional turn IDs,
+  two owners, sensitive saved companions, pause, empty storage and targeted deletion.
+  All three fail against the baseline code in a disposable copy for the expected
+  missing guards/fields and pass with the fixes. Recheck these invariants whenever
+  host context binding or private store/export routing changes.
+- **Grounding/catalog:** URL + verbatim quote is the default; rejected candidates may
+  omit `why` but still need evidence and a nonempty rejection. Quote repair returns
+  only that matched URL's retained text, capped at 600 characters, after party checks.
+  `/why`, branch conflict checks, source-language quotes and public host surfaces
+  remain intact. Runtime dependencies remain empty. No core patching, tool dispatch,
+  self-update, login automation, new provider or permission expansion.
+- **Size:** compact UTF-8 JSON for START/RESEARCH/PRESENT shrank 5,260 → 4,134 bytes;
+  DINING_GUIDANCE shrank 3,518 → 3,514 bytes. Combined: 8,778 → 7,648 bytes, 1,130
+  bytes / 12.9% smaller. Serialization uses `ensure_ascii=False` and separators
+  `(',', ':')`; figures exclude unchanged schemas, venue guidance and dynamic data.
+- **Local verification:** 181 tests run, 179 pass and two host-only skips; Ruff
+  format/check, repository standards and `git diff --check` pass. CURRENT-STATE
+  stays below 40 non-blank lines. All evidence applies to this uncommitted checkout.
+- **Hermes limitation:** `scripts/check-hermes.py` failed at runtime startup with
+  "no dependency environment is committed for this install" before doctor/validate
+  or host tests could execute. Temporary-root removal passed and absence was
+  independently checked. No host repair, installation or persistent test-profile
+  operation was attempted. T14 remains in progress for these host/channel limits.
+- **Residual limits:** the 12-operation retention cap does not bound host execution
+  time or spending; the 1-2 research-round cap is model guidance. Source text remains
+  untrusted, and prompts/quotation checks do not establish adversarial prompt-injection
+  immunity, source truth, semantic branch fit or allergy safety. Host permissions,
+  execution budgets, transcription, Telegram display, live latency/ranking and
+  external host-memory writes were not verified here. Host transcripts/backups and
+  SQLite's unencrypted local storage retain the README's stated limits.

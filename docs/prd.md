@@ -63,8 +63,9 @@ before saving. Source management
 never blocks meal selection and never authorizes additional website access.
 For unfamiliar cities, find credible local/cuisine sources alongside broad discovery.
 Investigate worthwhile alternatives instead of polishing a prematurely chosen shortlist.
-Prioritize the review communities locals use for that dish or drink. Start with
-Tabelog in Japan under its permitted access routes. Weigh convenience, personal
+Prioritize the review communities locals use for that dish or drink. Tabelog in Japan
+is an optional discovery lead/link or user-pasted text only (D-027), with no scraping
+or logged-in browser automation. Skip routine weather calls. Weigh convenience, personal
 fit and quality above low price unless the diner specifies a budget.
 Avoid duplicate context. Read details when a missing fact affects the decision.
 
@@ -126,8 +127,8 @@ The tracker records completion by phase.
   recorded for verification. See the [city list](source-ladders.md#city-roadmap).
 - I-23 uses familiar tastes to explain new food or drink options. I-21 drafts
   a review on request from the diner's own account, even with taste memory off.
-- T10/V7 profile merging is deferred. Keep Tabelog for Japan. Review permitted
-  access options in V5 before changing how the plugin uses it.
+- T10/V7 profile merging is deferred. V5 is complete under D-027's optional
+  Tabelog lead/link and user-pasted-text boundary.
 - Finish T12 acceptance and V1/V2 Telegram images, quotes, buttons and phone-link
   checks after all included features, then run the substantial T14 security review.
   Keep focused verification during development and retest affected behavior after fixes.

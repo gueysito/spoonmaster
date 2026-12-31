@@ -34,8 +34,9 @@ the chef's next local kitchen or one nearby place with a similar feel and menu.
    Present once strong picks and dish evidence are available. State minor gaps,
    such as exact holiday hours, briefly rather than running another round.
    Reviews from the platforms locals use
-   carry extra weight for specific dishes and drinks. In Japan that starts with
-   Tabelog search excerpts or content you share. Current
+   carry extra weight for specific dishes and drinks. Tabelog is optional in Japan:
+   discovery leads/links and text you paste, with no scraping or logged-in browser
+   automation. Routine weather calls are skipped. Current
    official pages help check hours and prices. Use at most one named browser call
    if both search and extraction fail on a critical venue fact. A denied action stays denied.
 3. `spoon_present` returns one shortlist, automatically attached after Hermes's brief
@@ -44,7 +45,8 @@ the chef's next local kitchen or one nearby place with a similar feel and menu.
    The model checks branch identity, relevance and freshness. Known closures,
    conflicts and repeated brands cannot fill slots. Uncertain details stay uncertain.
    Maps opens a sourced place ID when available, otherwise a name and address search.
-   Cards use labeled Order, Price, Hours, Note and Check lines as relevant, with
+   Cards use a country flag and sparing Order, Price, Hours, Note, Check and Maps
+   visual anchors as relevant, with
    readable unconfirmed details and location segments deduplicated in Maps queries.
 
 The plugin never dispatches a search or browser action. Passive hooks observe matching
@@ -84,7 +86,9 @@ even with memory off. Drafting never posts a review or saves preferences.
 Ambiguous dietary transcription must be clarified.
 
 - `/spoon enable`: turns on optional taste memory and learning, not restaurant search.
-- `/spoon profile`: shows readable saved tastes. `/spoon export` returns full structured data.
+- `/spoon profile`: shows readable saved tastes. `/spoon export` returns this identity's
+  full structured tastes, places, companions, city source lists and locale memory choice,
+  including saved data while paused.
 - `/spoon pause`: stops saved-taste use/learning while preserving the profile.
 - `/spoon confirm <id>`: makes a tentative preference lasting.
 - `/spoon correct <id> like|dislike|neutral` or `/spoon remove <id>`: edits one preference.

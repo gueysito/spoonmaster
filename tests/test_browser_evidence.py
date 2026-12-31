@@ -133,6 +133,31 @@ class BrowserEvidenceTests(unittest.TestCase):
         self.finish()
         self.assertNotIn("s", self.flow.requests)
 
+    def test_tracked_browser_calls_reject_cross_turn_and_cross_task_capture(self):
+        self.flow.observe(session_id="s", turn_id="turn", user_message="Find noodles")
+        self.start()
+        for change in ({"turn_id": "later"}, {"task_id": "other"}):
+            self.flow.before_tool(**{**self.event, **change})
+        self.assertEqual(self.flow.requests["s"]["calls"], 0)
+        self.flow.before_tool(**self.event)
+        self.finish(event={**self.event, "task_id": "other"})
+        self.assertFalse(self.flow.requests["s"]["evidence"])
+        self.flow.observe(session_id="s", turn_id="later", user_message="Different plans")
+        # Neither the old callback nor a new call on the old request may capture evidence.
+        self.finish()
+        for turn in ("turn", "later"):
+            self.flow.before_tool(**{**self.event, "turn_id": turn, "tool_call_id": turn})
+        self.assertEqual(self.flow.requests["s"]["calls"], 1)
+        self.assertFalse(self.flow.requests["s"]["evidence"])
+        # Even after explicit resume, an in-flight old-turn callback remains stale.
+        self.collect()
+        self.finish()
+        self.assertFalse(self.flow.requests["s"]["evidence"])
+        event = {**self.event, "turn_id": "later", "tool_call_id": "fresh"}
+        self.flow.before_tool(**event)
+        self.finish(event=event)
+        self.assertEqual(self.collect()["results"][0]["urls"], ["https://example.com/menu"])
+
     def test_replacement_cancel_reset_expiry_and_party_change_discard_late_results(self):
         for action in ["replace", "cancel", "reset", "expire", "party"]:
             self.now = 0

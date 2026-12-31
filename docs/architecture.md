@@ -91,8 +91,11 @@ No direct registry dispatch, provider discovery at installation or background sc
   Model guidance limits research to 1-2 parallel search/extract rounds total, roughly
   2-4 tool calls, followed by immediate presentation with brief remaining minor gaps.
   The retention ceiling does not enforce the model's research-round limit.
-- Present takes a public URL and short quote directly or resolves an evidence ID and source
-  index. Only trailing path slashes are ignored in URL matching; query and fragment values
+- Present defaults to a public URL and short verbatim quote; evidence IDs/source indexes
+  remain available when already known. `spoon_research` is for explicit cross-turn resume
+  or missing IDs. Quote mismatches return up to 600 characters of that matched URL's
+  retained text for repair, never unrelated sources. Only trailing path slashes are
+  ignored in URL matching; query and fragment values
   stay exact. The normalized verbatim quote must occur in that URL's excerpt. Check venue and address
   fields for conflicts when present. The model judges branch identity from page text,
   independence, timing, relevance and ranking. A matched quote alone cannot prove fit.
@@ -111,6 +114,8 @@ after binding eviction, and current identity/profile checks prevent stale privat
 The full profile remains internal for change checks; paused tastes return null.
 
 My Places shares the profile database, identity, revision and pause controls.
+Direct `/spoon export` includes saved tastes, places, companions, city source lists
+and locale memory status for the command's verified owner, including paused data.
 Hermes interprets explicit requests and supplies public branch fields and tags
 through `spoon_profile`. Move a bookmark by its owner-scoped ID. Saving or moving
 keeps the current comparison. Removal still invalidates it. During discovery,

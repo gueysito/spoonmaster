@@ -205,43 +205,61 @@ class LocaleStore(TasteStore):
                 ).fetchone()
             ):
                 return None
-            row = db.execute(
-                "SELECT data FROM locales WHERE owner=? AND city_key=?", (owner, key)
-            ).fetchone()
-            if not row:
-                return None
-            if len(row[0]) > 30_000:
-                raise TasteError("corrupt_locale")
-            item = json.loads(row[0])
-            if not isinstance(item, dict) or set(item) != {
-                "country_code",
-                "city",
-                "sources",
-                "reviewed_at",
-                "retrieved_at",
-            }:
-                raise TasteError("corrupt_locale")
-            if place(item["country_code"], item["city"]) != key or not valid_sources(
-                item["sources"]
-            ):
-                raise TasteError("corrupt_locale")
-            try:
-                reviewed = datetime.fromisoformat(item["reviewed_at"])
-                if reviewed.utcoffset() is None:
+            return self._read_city(db, owner, key)
+
+    def _read_city(self, db, owner, key):
+        row = db.execute(
+            "SELECT data FROM locales WHERE owner=? AND city_key=?", (owner, key)
+        ).fetchone()
+        if not row:
+            return None
+        if len(row[0]) > 30_000:
+            raise TasteError("corrupt_locale")
+        item = json.loads(row[0])
+        if not isinstance(item, dict) or set(item) != {
+            "country_code",
+            "city",
+            "sources",
+            "reviewed_at",
+            "retrieved_at",
+        }:
+            raise TasteError("corrupt_locale")
+        if place(item["country_code"], item["city"]) != key or not valid_sources(item["sources"]):
+            raise TasteError("corrupt_locale")
+        try:
+            reviewed = datetime.fromisoformat(item["reviewed_at"])
+            if reviewed.utcoffset() is None:
+                raise ValueError
+            if item["retrieved_at"] is not None:
+                retrieved = datetime.fromisoformat(item["retrieved_at"])
+                if retrieved.utcoffset() is None:
                     raise ValueError
-                if item["retrieved_at"] is not None:
-                    retrieved = datetime.fromisoformat(item["retrieved_at"])
-                    if retrieved.utcoffset() is None:
-                        raise ValueError
-            except (ValueError, TypeError):
-                raise TasteError("corrupt_locale") from None
-            age = datetime.now(timezone.utc) - reviewed
-            return {
-                **item,
-                "status": "confirmed"
-                if timedelta(0) <= age <= timedelta(days=30)
-                else "review_required",
-            }
+        except (ValueError, TypeError):
+            raise TasteError("corrupt_locale") from None
+        age = datetime.now(timezone.utc) - reviewed
+        return {
+            **item,
+            "status": "confirmed"
+            if timedelta(0) <= age <= timedelta(days=30)
+            else "review_required",
+        }
+
+    def export(self, owner):
+        with self.transaction(readonly=True) as db:
+            cities = []
+            if (
+                db is not None
+                and db.execute(
+                    "SELECT 1 FROM sqlite_master WHERE type='table' AND name='locales'"
+                ).fetchone()
+            ):
+                keys = db.execute(
+                    "SELECT city_key FROM locales WHERE owner=? ORDER BY city_key", (owner,)
+                ).fetchall()
+                if len(keys) > 20:
+                    raise TasteError("corrupt_locale")
+                cities = [self._read_city(db, owner, key) for (key,) in keys]
+            return {"city_sources": cities, "locale_memory": self._memory_mode(db, owner)}
 
     def save_city(self, owner, item, expected=None, *, automatic=False):
         key = place(item["country_code"], item["city"])

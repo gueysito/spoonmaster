@@ -7,10 +7,14 @@ from pathlib import Path
 from types import SimpleNamespace
 from unittest.mock import patch
 
+from spoonmaster.companions import CompanionStore
+from spoonmaster.locales import LocaleStore
 from spoonmaster.places import my_places
 from spoonmaster.research_flow import ResearchFlow
 from spoonmaster.taste import MAX_PLACES, TasteError
 from spoonmaster.taste_service import TasteService, owner_key, runtime_owner
+from tests.test_companions import FAMILY
+from tests.test_locales import SOURCES
 from tests.test_taste import pref
 
 
@@ -30,6 +34,67 @@ class TasteServiceTests(unittest.TestCase):
 
         self.dining = ResearchFlow(self.service)
         self.service.invalidate_context = self.dining.invalidate_tastes
+
+    def test_export_includes_all_saved_data_for_only_the_command_owner_even_when_paused(self):
+        empty = json.loads(self.command("export"))
+        self.assertEqual(empty["companions"], {})
+        self.assertEqual(empty["city_sources"], [])
+        self.assertEqual(empty["locale_memory"], "unset")
+        path = self.root / "taste.sqlite3"
+        for user, session, dish, city, memory in (
+            ("one", "first", "ramen", "Tokyo", True),
+            ("two", "other", "pasta", "Rome", False),
+        ):
+            self.command("enable", session=session, source=dm(user))
+            self.feedback([pref(dish)], session=session)
+            owner = owner_key(dm(user), None)
+            my_places(
+                self.service,
+                dict(
+                    action="places_save",
+                    country_code="JP",
+                    city=city,
+                    name=dish,
+                    address="1 Public Street",
+                    collection="try",
+                    tags=[dish],
+                ),
+                session,
+            )
+            CompanionStore(path).save_group(owner, user, FAMILY, None)
+            LocaleStore(path).save_city(
+                owner,
+                {"country_code": "JP", "city": city, "sources": SOURCES, "retrieved_at": None},
+            )
+            LocaleStore(path).set_memory(owner, memory)
+            self.command("pause", session=session, source=dm(user))
+        # Reuse an already-bound session with a different command identity: owner is host-derived.
+        for user, dish, city, memory in (
+            ("one", "ramen", "Tokyo", "on"),
+            ("two", "pasta", "Rome", "off"),
+        ):
+            exported = json.loads(self.command("export", source=dm(user)))
+            self.assertFalse(exported["profile"]["enabled"])
+            self.assertEqual([p["item"] for p in exported["profile"]["prefs"]], [dish])
+            self.assertEqual([p["name"] for p in exported["places"]], [dish])
+            self.assertEqual(
+                exported["companions"], CompanionStore(path).read(owner_key(dm(user), None))
+            )
+            self.assertEqual(set(exported["companions"]), {user})
+            self.assertEqual(exported["companions"][user]["household"], FAMILY)
+            self.assertEqual([c["city"] for c in exported["city_sources"]], [city])
+            self.assertEqual(exported["city_sources"][0]["sources"], SOURCES)
+            self.assertEqual(exported["locale_memory"], memory)
+        self.command("delete confirm")
+        cleared = json.loads(self.command("export"))
+        self.assertIsNone(cleared["profile"])
+        self.assertEqual(cleared["places"], [])
+        self.assertEqual(cleared["companions"], {})
+        self.assertEqual(cleared["city_sources"], [])
+        self.assertEqual(cleared["locale_memory"], "unset")
+        self.assertEqual(
+            json.loads(self.command("export", source=dm("two")))["locale_memory"], "off"
+        )
 
     def test_bookmarks_are_private_to_the_bound_diner(self):
         self.command("enable")

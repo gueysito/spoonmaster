@@ -155,7 +155,13 @@ class TasteService:
                 profile = store.read(owner)
                 result = {"profile": profile, "help": HELP}
                 if action == "export":
+                    # Local imports keep the service/store dependency direction unchanged.
+                    from .companions import CompanionStore
+                    from .locales import LocaleStore
+
                     result["places"] = store.places(owner, export=True)
+                    result["companions"] = CompanionStore(path).read(owner)
+                    result.update(LocaleStore(path).export(owner))
             elif action in ("enable", "pause") and len(parts) == 1:
                 result = store.control(owner, action)
             elif parts == ["delete", "confirm"]:

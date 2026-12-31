@@ -138,6 +138,7 @@ class NativeResearchTests(unittest.TestCase):
             self.flow.present(
                 {"request_id": self.identifier, "candidates": [], "coverage": "No verified match."},
                 session_id="s",
+                task_id="task",
             )
         )
         self.assertNotIn("error", result)

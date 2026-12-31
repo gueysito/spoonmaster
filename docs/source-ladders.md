@@ -172,8 +172,9 @@ when its conditions are met. Never bypass a paywall or a failed permission check
 
 ### Japan
 
-Lead with Tabelog excerpts or shared content for dish reputation, score and
-review count. Retty offers diner detail. Match resident critics and specialist
+Tabelog is an optional discovery lead/link or user-pasted text source (D-027),
+with no scraping or logged-in browser automation. Never infer review text from
+a search excerpt or link. Retty offers diner detail. Match resident critics and specialist
 writers to their actual coverage. Use Inside Kyoto for visitor questions in
 Kyoto. Check the venue, Gurunavi, NAVITIME and TableCheck for current service.
 Keep HotPepper disabled. Maps is a navigation link. Do not assume the diner
@@ -205,6 +206,9 @@ scout the local area. There is no nationwide Korean default.
 ## 3. Access tiers for restricted sites (Tabelog and similar)
 
 In order of preference. A source enters a ladder only through one of these:
+
+Tabelog's narrower D-027 lead/link and user-pasted-text boundary overrides the
+generic routes below; a shared URL does not authorize fetching its page.
 
 1. **User-provided:** the user shares a link or screenshot; the plugin reads what they
    shared, including through image input.

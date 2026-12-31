@@ -341,3 +341,14 @@ are welcome. Do not split the cities into later releases.
   A push to this repository publishes source. Changing the reviewed version
   requires a separate [catalog pull request](https://hermesagent.com/docs/developer-guide/plugins/catalog-submission)
   with owner approval.
+
+## D-027: Optional Tabelog leads and bounded research latency (2026-12-31)
+
+- Owner approved retaining Tabelog as an optional discovery lead/link and
+  user-pasted text only. No scraping or logged-in browser automation. Search
+  excerpts can supply discovery leads; never infer missing review text or treat
+  a link alone as evidence. Use other permitted local sources for gaps.
+- Skip routine weather calls to protect latency. Keep the existing 1-2 research
+  rounds and evidence requirements; state minor unknowns and present decisive picks.
+- This completes V5's access decision. No new account, paid source, browser
+  permission, live installation or catalog publication is authorized.

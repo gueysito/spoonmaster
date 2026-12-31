@@ -8,7 +8,7 @@ from types import SimpleNamespace
 from unittest.mock import Mock, patch
 from urllib.parse import parse_qs, urlsplit
 
-from spoonmaster.research_flow import PRESENT, ResearchFlow, normal
+from spoonmaster.research_flow import CANDIDATE, PRESENT, RESEARCH, START, ResearchFlow, normal
 from spoonmaster.taste import TasteError
 from spoonmaster.taste_service import TasteService
 
@@ -114,7 +114,7 @@ class ResearchFlowTests(unittest.TestCase):
         self.assertIn("captured automatically without pre-declaring targets", instruction)
         self.assertIn("session=browser_session", instruction)
         self.assertIn("Never bypass denial", instruction)
-        for guidance in (instruction, PRESENT["description"]):
+        for guidance in (instruction,):
             with self.subTest(guidance=guidance[:40]):
                 self.assertIn("web_extract", guidance)
                 self.assertIn("unavailable", guidance)
@@ -122,6 +122,64 @@ class ResearchFlowTests(unittest.TestCase):
                 self.assertRegex(guidance, r"web_search snippets and citations")
                 self.assertIn("call spoon_present", guidance)
         self.assertIn("do not loop", instruction)
+
+    def test_compact_schemas_keep_shared_guidance_in_dining_start(self):
+        self.assertNotIn("why", CANDIDATE["required"])
+        self.assertIn("why OR a nonempty rejection", PRESENT["description"])
+        for field in ("open_status", "constraint_fit", "brand", "caveat", "distance_m"):
+            self.assertIn(field, PRESENT["description"])
+        self.assertIn("Omit default/unused", PRESENT["description"])
+        self.assertIn("url + short exact quote", PRESENT["description"])
+        self.assertIn("missing IDs", PRESENT["description"])
+        self.assertIn("resuming", RESEARCH["description"])
+        self.assertNotIn("parallel", START["description"] + PRESENT["description"])
+
+    def test_rejected_candidate_can_omit_why_and_stays_in_ledger_only(self):
+        self.research()
+        rejected = self.candidate("Other noodles", rejection="Too far from the requested area.")
+        del rejected["why"]
+        reply = self.present([self.candidate(), rejected])
+        self.assertIn("text", reply)
+        self.assertNotIn("Other noodles", reply["text"])
+        ledger = self.flow.why(session_id="owner")
+        self.assertIn("Other noodles", ledger)
+        self.assertIn(rejected["rejection"], ledger)
+        for rejection in ("", "   "):
+            rejected["rejection"] = rejection
+            self.assertEqual(
+                self.present([rejected])["error"], "candidate_name_and_reason_required"
+            )
+
+    def test_quote_mismatch_returns_only_bounded_retained_text_for_matched_url(self):
+        self.body = {"url": "https://example.com/noodles", "text": "Fresh noodles. " * 100}
+        self.research()
+        for reference in ({}, {"evidence_id": "e1"}, {"evidence_id": "e1", "source_index": 1}):
+            citation = {"url": self.body["url"], "quote": "Invented dish", **reference}
+            result = self.present([self.candidate(evidence=[citation])])
+            self.assertEqual(result["error"], "citation_not_in_retrieved_evidence")
+            self.assertEqual(result["retained_excerpt"], self.body["text"][:600])
+            citation["quote"] = "Fresh noodles."
+            self.assertIn("text", self.present([self.candidate(evidence=[citation])]))
+        for reference in ({}, {"evidence_id": "e1"}):
+            citation = {"url": "https://example.org/other", "quote": "Invented", **reference}
+            result = self.present([self.candidate(evidence=[citation])])
+            self.assertNotIn("retained_excerpt", result)
+
+    def test_stale_present_rejects_other_task_or_turn_without_pending_output(self):
+        self.research()
+        args = {"request_id": self.request, "candidates": [self.candidate()], "coverage": "One."}
+        for context in ({"task_id": "other"}, {"turn_id": "turn2"}):
+            result = json.loads(self.flow.present(args, session_id="owner", **context))
+            self.assertEqual(result["error"], "request_changed_or_expired")
+            self.assertNotIn("pending_output", self.flow.requests["owner"])
+        self.flow.observe(session_id="owner", turn_id="turn2", user_message="New request")
+        for context in ({}, {"turn_id": "turn1"}, {"turn_id": "turn2"}):
+            result = json.loads(self.flow.present(args, session_id="owner", **context))
+            self.assertEqual(result["error"], "request_changed_or_expired")
+            self.assertNotIn("pending_output", self.flow.requests["owner"])
+        # Explicit resume admits the same task on its current turn, including legacy callers.
+        self.flow.research({"request_id": self.request}, session_id="owner")
+        self.assertIn("text", json.loads(self.flow.present(args, session_id="owner")))
 
     def test_search_snippets_support_confident_delivery_after_extraction_failure(self):
         self.research()
@@ -147,7 +205,7 @@ class ResearchFlowTests(unittest.TestCase):
             "Do NOT repeat",
         ):
             self.assertIn(phrase, reply["instruction"])
-        for guidance in (start["instruction"], PRESENT["description"]):
+        for guidance in (start["instruction"],):
             with self.subTest(guidance=guidance[:40]):
                 self.assertRegex(guidance.lower(), r"commit.*confiden|confiden.*commit")
                 self.assertIn("concrete", guidance)
@@ -157,7 +215,7 @@ class ResearchFlowTests(unittest.TestCase):
                 self.assertRegex(guidance, r"specific unconfirmed detail.*hours or price")
                 self.assertIn("one short phrase", guidance)
                 self.assertIn("without weakening the recommendation", guidance)
-        for guidance in (start["instruction"], PRESENT["description"]):
+        for guidance in (start["instruction"],):
             self.assertIn("up to 3 distinct", guidance)
             self.assertIn("pad the list", guidance)
 
@@ -244,9 +302,9 @@ class ResearchFlowTests(unittest.TestCase):
         self.assertIn("Noodle House", result["text"])
         self.assertIn("Unconfirmed", result["text"])
         url = next(
-            line.strip().removeprefix("[Google Maps](").removesuffix(")")
+            line.strip().removeprefix("📍 [Google Maps](").removesuffix(")")
             for line in result["text"].splitlines()
-            if line.startswith("[Google Maps]")
+            if line.startswith("📍 [Google Maps]")
         )
         self.assertIn("Noodle House", parse_qs(urlsplit(url).query)["query"][0])
         self.assertIn("Compared 1 places", self.flow.why(session_id="owner"))
@@ -503,7 +561,7 @@ class ResearchFlowTests(unittest.TestCase):
         reply = self.present([pick])
         self.assertIn("서울 국수", reply["text"])
         self.assertIn("caldos claros", reply["text"])
-        self.assertIn("Hours: De 12 a 15 h (unconfirmed)", reply["text"])
+        self.assertIn("🕒 **Hours:** De 12 a 15 h (unconfirmed)", reply["text"])
         self.assertNotIn("(?)", reply["text"])
         self.assertNotIn(self.body["text"], reply["text"])
         self.assertIn("user's language", reply["instruction"])
@@ -817,7 +875,9 @@ class ResearchFlowTests(unittest.TestCase):
         self.research()
         presented = self.present([self.candidate()])
         response = "\n".join(
-            line for line in presented["text"].splitlines() if not line.startswith("[Google Maps]")
+            line
+            for line in presented["text"].splitlines()
+            if not line.startswith("📍 [Google Maps]")
         )
         repaired = self.flow.finish_output(response, session_id="owner", turn_id="turn1")
         self.assertTrue(repaired.startswith(response.rstrip()))
@@ -826,7 +886,7 @@ class ResearchFlowTests(unittest.TestCase):
         # A rewritten card with the original Maps URL also must not get a second card.
         self.present([self.candidate()])
         maps = next(
-            line for line in presented["text"].splitlines() if line.startswith("[Google Maps]")
+            line for line in presented["text"].splitlines() if line.startswith("📍 [Google Maps]")
         )
         self.assertIsNone(
             self.flow.finish_output(
