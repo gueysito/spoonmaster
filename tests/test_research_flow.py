@@ -215,9 +215,10 @@ class ResearchFlowTests(unittest.TestCase):
                 self.assertRegex(guidance, r"specific unconfirmed detail.*hours or price")
                 self.assertIn("one short phrase", guidance)
                 self.assertIn("without weakening the recommendation", guidance)
-        for guidance in (start["instruction"],):
-            self.assertIn("up to 3 distinct", guidance)
-            self.assertIn("pad the list", guidance)
+        self.assertIn("Discovery default: target 3 distinct picks", start["instruction"])
+        self.assertIn("Give fewer only if evidence falls short", start["instruction"])
+        self.assertIn("pad the list", start["instruction"])
+        self.assertIn("evidence shortfall", reply["instruction"])
 
     def test_named_venue_without_known_city_gives_one_answer(self):
         start = json.loads(

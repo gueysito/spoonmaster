@@ -828,8 +828,9 @@ class ResearchFlow:
                     "instruction": (
                         "The formatted recommendation cards are attached automatically after "
                         "your reply. Respond with ONLY one short, confident takeaway sentence "
-                        "under 25 words in the user's language. Do NOT repeat the restaurant "
-                        "cards, details, or links."
+                        "under 25 words in the user's language. If the 3-pick cap or an "
+                        "evidence shortfall limited the count, say so briefly. Do NOT repeat "
+                        "the restaurant cards, details, or links."
                     ),
                 },
                 ensure_ascii=False,

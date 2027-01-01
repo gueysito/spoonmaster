@@ -66,7 +66,7 @@ Generated/vendor/archives/dist paths and the unchanged `.standards/` kit are exc
 - **Hermes tests** use script-created throwaway profiles with verified teardown.
   The sole persistent exception is **Spoonmaster Testing Profile** (`spoonmaster-test`)
   for owner-operated manual Telegram testing. Exclude it from routine cleanup.
-  Never target it with automated tests. See [testing boundaries](README.md#spoonmaster-testing-profile).
+  Never target it with automated tests. See [testing boundaries](docs/guide.md#spoonmaster-testing-profile).
   This exception grants no host access or permission to start or restart a gateway.
   Remote actions still require the owner's named authorization for each scope.
 - **Owner approval required** for: visibility change, license, catalog PR, X post,

@@ -5,11 +5,13 @@ Estimates are hours of build time; reforecast when a task passes twice its estim
 
 ## Next-version sequence
 
-**Phases 1–3 are implemented. Phase 4 is in progress.**
+**Phases 1–4 are signed off by the owner (2027-01-01). Stage 5, the 0.2.0 Marketplace update, is in progress.**
 
 | Checkpoint | Status | Evidence |
 |---|---|---|
-| Manual Telegram profile exception | done | [Testing boundaries](README.md#spoonmaster-testing-profile) allow one persistent owner test profile. Policy only. Provisioning, pairing and gateway changes are on hold pending the owner's go-ahead. |
+| Discovery count (2027-01-01) | implemented | Plan first searches for three distinct picks by default within 1-2 rounds. Respect counts, range tops, singular requests, venue rules and multi-stop needs. Explain shortfalls or the three-pick cap briefly. Prompt regression in `tests/test_research_flow.py`. Owner verified three picks on Telegram. |
+| T17 Marketplace 0.2.0 (2027-01-01) | in progress | Owner approved banner, card text, listing page and five screenshots rendered from real test results. README now leads with benefits; detail moved to [guide](docs/guide.md). Version 0.2.0. Catalog PR follows. |
+| Manual Telegram profile exception | done | [Testing boundaries](docs/guide.md#spoonmaster-testing-profile) allow one persistent owner test profile. Policy only. Provisioning, pairing and gateway changes are on hold pending the owner's go-ahead. |
 | Destination guidance and review fixes | done | [SOP](docs/destination-sop.md) and [source checks](docs/community-checks.md). Inspected non-Reddit alternatives in 26 guides, 39 aliases and 19 Bali areas. A simulated denial retained only the independent result. Neon High review informed general prompts, Unicode and Tokyo lookup, Bali fallback, review dates and off-hours guidance. Private source keys preserved. Live provider access and ranking remain field checks. |
 | My Places and local review priorities | done | Existing profile tool and local storage. Registration tests cover branch saves, tags, moving, cross-session city recall, pause, export, removal and deletion. Taste service tests cover cross-diner isolation. Live conversational recall and ranking remain Phase 4 checks. |
 | Named restaurant questions | done | One brief answer from name or clues. For closures, seek a nearby chef connection first, then the closest local match. Model-free tests cover one result, a successor and no verified match. Live selection remains unverified. |

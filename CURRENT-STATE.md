@@ -1,9 +1,9 @@
 # Current state
 
-## Main as of 2026-12-31
+## Main as of 2027-01-01
 
-- Approved Phase 4 fixes are uncommitted on local `main`, baseline `35c94d4`. No push or live-agent update.
-- Marketplace 0.1.0 remains separate from this checkout. [TRACKER](TRACKER.md) owns task evidence and remaining acceptance.
+- Version 0.2.0: owner signed off Phase 4 after live Telegram tests, including three picks by default.
+- Marketplace 0.1.0 stays live until Hermes merges the 0.2.0 catalog update. [TRACKER](TRACKER.md) owns task evidence.
 
 ## Phases 3 and 4
 
@@ -23,8 +23,5 @@
 
 ## Verification and next work
 
-- Local suite: 181 run, 179 pass, two host-only skips; Ruff format/lint, standards and diff checks pass.
-- Disposable Hermes verification stops before doctor/validate: the installed runtime lacks a committed dependency environment. Temporary root removed and absence checked; no host repair attempted.
-- T12 and V1/V2 still need live functional/channel acceptance. T14 remains in progress for host/channel limits; see its scoped review receipt.
-- Live latency, ranking, Telegram formatting, voice ingestion and external host-memory writes remain unverified. Host execution budgets and prompt-injection immunity are not guaranteed.
-- T17 presentation and a separately approved catalog update follow owner satisfaction. No publication was performed.
+- Owner live-tested on Telegram; voice ingestion, latency targets and external host-memory writes remain unmeasured.
+- Host execution budgets and prompt-injection immunity are not guaranteed.
